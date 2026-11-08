@@ -104,6 +104,7 @@ type CourseField = "season" | "year" | "letterGrade" | "percentGrade";
 type GpaCalculatorProps = {
   courses: DisplayUserCourse[];
   preview?: boolean;
+  onCoursesChange?: (courses: DisplayUserCourse[]) => void;
 };
 
 function dropdownWidth(label: string) {
@@ -131,7 +132,7 @@ function isPercentDraft(value: string) {
   return /^\d{1,3}(\.\d{0,2})?$/.test(value) && Number(value) <= 100;
 }
 
-export function GpaCalculator({ courses: loadedCourses, preview = false }: GpaCalculatorProps) {
+export function GpaCalculator({ courses: loadedCourses, preview = false, onCoursesChange }: GpaCalculatorProps) {
   const addCourseDialogRef = useRef<AddCourseDialogHandle>(null);
   const [courses, setCourses] = useState(loadedCourses);
   const [editing, setEditing] = useState(false);
@@ -157,7 +158,9 @@ export function GpaCalculator({ courses: loadedCourses, preview = false }: GpaCa
 
     try {
       if (!preview) await deleteUserCourse(id);
-      setCourses((current) => current.filter((course) => course.id !== id));
+      const remaining = courses.filter((course) => course.id !== id);
+      setCourses(remaining);
+      onCoursesChange?.(remaining);
       setWhatIfChanges((current) => {
         const next = { ...current };
         delete next[id];
@@ -232,6 +235,7 @@ export function GpaCalculator({ courses: loadedCourses, preview = false }: GpaCa
     try {
       const saved = preview ? courses : await updateUserCourses(courses);
       setCourses(saved);
+      onCoursesChange?.(saved);
       setEditing(false);
     } catch {
       setSaveError("Couldn't save these changes. Try again.");
@@ -256,10 +260,12 @@ export function GpaCalculator({ courses: loadedCourses, preview = false }: GpaCa
       if (courses.some((existing) => existing.courseName === course.courseName.trim())) {
         throw new Error("This course is already in your list.");
       }
-      setCourses((current) => [...current, {
+      const next = [...courses, {
         id: `demo-local-${crypto.randomUUID()}`, courseName: course.courseName.trim(),
         season: "Fall", year: defaultYear, letterGrade: "", percentGrade: "", credits: String(course.units ?? 3),
-      }]);
+      }];
+      setCourses(next);
+      onCoursesChange?.(next);
       return;
     }
     const saved = await addUserCourse({
@@ -272,8 +278,8 @@ export function GpaCalculator({ courses: loadedCourses, preview = false }: GpaCa
       throw new Error("This course is already in your list.");
     }
 
-    setCourses((current) => [
-      ...current,
+    const next = [
+      ...courses,
       {
         id: saved.course.id,
         courseName: course.courseName.trim(),
@@ -283,7 +289,9 @@ export function GpaCalculator({ courses: loadedCourses, preview = false }: GpaCa
         percentGrade: "",
         credits: saved.course.units,
       },
-    ]);
+    ];
+    setCourses(next);
+    onCoursesChange?.(next);
   }
 
   const displayCourses = courses.map((course) =>

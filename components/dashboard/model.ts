@@ -8,6 +8,7 @@ export type DashboardAssignment = {
   id: string;
   title: string;
   course: string;
+  courseId?: string | null;
   dueDate: string | null;
   completed: boolean;
 };

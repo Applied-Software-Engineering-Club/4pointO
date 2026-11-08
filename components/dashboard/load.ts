@@ -53,7 +53,7 @@ export async function loadDashboard(): Promise<DashboardData> {
   if (tasks.status === "fulfilled") {
     const syllabusCourses = courses.status === "fulfilled" ? courses.value : [];
     data.assignments = tasks.value.map((task) => ({
-      id: task.id, title: task.title, course: syllabusCourses.find((course) => course.id === task.courseId)?.courseNumber ?? "Assignment",
+      id: task.id, title: task.title, courseId: task.courseId, course: syllabusCourses.find((course) => course.id === task.courseId)?.courseNumber ?? "Assignment",
       dueDate: task.dueDate, completed: task.completed,
     }));
   }

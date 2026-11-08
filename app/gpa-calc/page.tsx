@@ -1,12 +1,12 @@
 import { listUserCourses } from "@/apps/calculator-app/backend/courses/listUserCourses";
-import { GpaCalculator } from "@/apps/calculator-app/frontend";
+import { GradesWorkspace } from "@/components/grades/GradesWorkspace";
 import { isLocalPreview } from "@/utils/preview";
 import { demoGpaCourses } from "@/utils/demo/fixtures";
 
 export const dynamic = "force-dynamic";
 
 export default async function GpaCalcPage() {
-  if (isLocalPreview()) return <GpaCalculator courses={demoGpaCourses} preview />;
+  if (isLocalPreview()) return <GradesWorkspace courses={demoGpaCourses} preview />;
   const courses = await listUserCourses();
-  return <GpaCalculator courses={courses} />;
+  return <GradesWorkspace courses={courses} />;
 }

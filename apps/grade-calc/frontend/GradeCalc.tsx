@@ -883,7 +883,7 @@ export function GradeCalc({ embedded = false }: { embedded?: boolean }) {
           <p className="text-sm text-neutral-500">Loading courses…</p>
         ) : null}
         {status === "error" ? (
-          <p className="text-sm text-red-700">Couldn't load your courses.</p>
+          <p className="text-sm text-red-700">Couldn’t load your courses.</p>
         ) : null}
         {status === "ready" && courses.length === 0 ? (
           <p className="text-sm text-neutral-500">

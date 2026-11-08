@@ -4,6 +4,8 @@ import { AccountMenu } from "@/components/AccountMenu";
 import { AuthDialog } from "@/components/AuthDialog";
 import { getAuthUser } from "@/utils/supabase/server";
 import { isLocalPreview } from "@/utils/preview";
+import { Brand } from "./Brand";
+import { HeaderTools } from "./HeaderTools";
 import { WorkspaceNav } from "./WorkspaceNav";
 
 function accountAvatar(metadata: Record<string, unknown> | undefined) {
@@ -22,13 +24,13 @@ export async function NavBar() {
           href="/"
           className="wordmark"
         >
-          4pointO
+          <Brand />
         </Link>
-        <span className="semester-context">{preview ? "Fall 2026 · Demo" : `${new Date().getMonth() < 6 ? "Spring" : "Fall"} ${new Date().getFullYear()}`}</span>
+        <span className="semester-context">{preview ? "Fall 2026 · Week 8" : `${new Date().getMonth() < 6 ? "Spring" : "Fall"} ${new Date().getFullYear()}`}</span>
       </div>
       <Suspense fallback={<div className="workspace-tabs" />}><WorkspaceNav /></Suspense>
-        <div className="header-account">
-          {preview ? <span className="demo-label"><span />Local demo preview.</span> : user ? (
+        <div className="header-account"><HeaderTools />
+          {preview ? <span className="profile-circle" aria-label="Sample profile for Maya" title="Sample workspace">MC</span> : user ? (
             <AccountMenu
               avatarUrl={accountAvatar(user.user_metadata)}
               email={user.email ?? null}
