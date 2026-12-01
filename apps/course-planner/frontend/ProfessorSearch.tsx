@@ -19,7 +19,8 @@ function averageRating(reviews: ProfessorResult["reviews"]) {
 
 export function ProfessorSearch() {
   const [name, setName] = useState("");
-  const [school, setSchool] = useState("SJSU");
+  const [course, setCourse] = useState("");
+  const [searchedCourse, setSearchedCourse] = useState("");
   const [results, setResults] = useState<ProfessorResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
@@ -45,7 +46,8 @@ export function ProfessorSearch() {
     setLoading(true);
 
     try {
-      setResults(await searchProfessors(name, school));
+      setSearchedCourse(course.trim());
+      setResults(await searchProfessors(name, course));
     } catch {
       setResults([]);
       setError("Couldn't search professors.");
@@ -77,16 +79,16 @@ export function ProfessorSearch() {
           <div>
             <label
               className="block text-sm font-medium text-neutral-900"
-              htmlFor="professor-school"
+              htmlFor="professor-course"
             >
-              School
+              Course
             </label>
             <input
-              id="professor-school"
+              id="professor-course"
               type="text"
-              value={school}
-              onChange={(event) => setSchool(event.target.value)}
-              placeholder="Enter school."
+              value={course}
+              onChange={(event) => setCourse(event.target.value)}
+              placeholder="Enter course code."
               className={inputClass}
             />
           </div>
@@ -108,23 +110,29 @@ export function ProfessorSearch() {
           <p className="text-sm text-neutral-500">No professors found</p>
         ) : (
           <ul className="flex flex-col gap-3">
-            {results.map((professor) => (
-              <li key={`${professor.school}-${professor.name}`}>
-                <button
-                  type="button"
-                  onClick={() => openProfessor(professor)}
-                  className="w-full rounded-xl border border-neutral-200 bg-neutral-50 p-3 text-left hover:bg-neutral-100"
-                >
-                  <p className="text-sm font-medium">{professor.name}</p>
-                  <p className="mt-1 text-xs text-neutral-500">{professor.school}</p>
-                  <p className="mt-2 text-xs text-neutral-500">
-                    {professor.reviews.length === 0
-                      ? "No reviews yet"
-                      : `${professor.reviews.length} ${professor.reviews.length === 1 ? "review" : "reviews"}`}
-                  </p>
-                </button>
-              </li>
-            ))}
+            {results.map((professor) => {
+              const courses =
+                searchedCourse ||
+                [...new Set(professor.reviews.map((review) => review.course))].join(", ");
+
+              return (
+                <li key={professor.id}>
+                  <button
+                    type="button"
+                    onClick={() => openProfessor(professor)}
+                    className="w-full rounded-xl border border-neutral-200 bg-neutral-50 p-3 text-left hover:bg-neutral-100"
+                  >
+                    <p className="text-sm font-medium">{professor.name}</p>
+                    {courses ? <p className="mt-1 text-xs text-neutral-500">{courses}</p> : null}
+                    <p className="mt-2 text-xs text-neutral-500">
+                      {professor.reviews.length === 0
+                        ? "No reviews yet"
+                        : `${professor.reviews.length} ${professor.reviews.length === 1 ? "review" : "reviews"}`}
+                    </p>
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>
@@ -137,7 +145,9 @@ export function ProfessorSearch() {
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="text-base font-semibold text-neutral-900">{selected?.name}</h2>
-            <p className="mt-1 text-xs text-neutral-500">{selected?.school}</p>
+            {searchedCourse ? (
+              <p className="mt-1 text-xs text-neutral-500">{searchedCourse}</p>
+            ) : null}
             {selected ? (
               <p className="mt-1 text-xs font-medium text-neutral-900">
                 {selected.reviews.length} {selected.reviews.length === 1 ? "review" : "reviews"}
@@ -159,9 +169,15 @@ export function ProfessorSearch() {
         </div>
         {selected ? (
           <CourseReviews
-            key={selected.name}
+            key={selected.id}
             professor={selected.name}
-            courses={[...new Set(selected.reviews.map((review) => review.course))]}
+            courses={
+              selected.reviews.length > 0
+                ? [...new Set(selected.reviews.map((review) => review.course))]
+                : searchedCourse
+                  ? [searchedCourse]
+                  : []
+            }
           />
         ) : null}
         <form
