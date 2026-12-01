@@ -1,14 +1,14 @@
-import { createRequire } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { PDF_MAX_PAGES, PDF_PARSE_TIMEOUT_MS } from "./limits";
 import { PdfReadError } from "./pdfReadError";
 
-const require = createRequire(import.meta.url);
+// require.resolve("pdfjs-dist/package.json") is rewritten to a numeric module id
+// during `next build`, which makes path.dirname throw ERR_INVALID_ARG_TYPE while
+// page data is collected. Point at the package directory directly instead.
 const standardFontDataUrl = pathToFileURL(
-  path.join(path.dirname(require.resolve("pdfjs-dist/package.json")), "standard_fonts") +
-    path.sep,
+  path.join(process.cwd(), "node_modules", "pdfjs-dist", "standard_fonts") + path.sep,
 ).href;
 
 const PDF_HEADER = [0x25, 0x50, 0x44, 0x46, 0x2d];
