@@ -1,22 +1,29 @@
-"""Scrape SJSU professor courses from the class schedule.
+"""Scrape SJSU professor courses from the class schedule and upsert Supabase.
 
-The snapshot is the input for a later database load. This script does not
-write to Supabase. It reads the public schedule page, whose table already
-lists each section's course and instructor. Several sections of the same
-course collapse into one professor-and-course pair. Staff and blank
-instructors are left out.
+It reads the public schedule page, whose table already lists each section's
+course and instructor. Several sections of the same course collapse into one
+professor-and-course pair. Staff and blank instructors are left out. The JSON
+file is a snapshot of that pass. The same rows are then upserted into
+public.professors and public.professor_courses.
+
+The service-role key bypasses row-level security. Keep it in .env.local.
+Do not prefix it with NEXT_PUBLIC_.
 
 The schedule is a single HTML page, so this script makes one request and
-does not use Playwright. Pass --url for an archived term.
+does not use Playwright. Pass --url for an archived term. A full run replaces
+that term's course rows. --prefix limits the replacement to those subjects.
+--limit only upserts a sample and does not delete other rows.
 
 Setup:
   python -m pip install -r utils/requirements.txt
+  Copy the project URL and service-role key into .env.local.
 
 Examples:
   python utils/scrape_professor_courses.py
   python utils/scrape_professor_courses.py --prefix CS
   python utils/scrape_professor_courses.py --prefix CS --limit 5 --output utils/data/professor-course-sample.json
   python utils/scrape_professor_courses.py --url https://www.sjsu.edu/classes/schedules/archive/summer-2025.php
+  python utils/scrape_professor_courses.py --skip-supabase
   python utils/scrape_professor_courses.py --self-test
 """
 
@@ -24,17 +31,22 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
+import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, quote, urlparse
 
 from bs4 import BeautifulSoup
 
 SCHEDULE_URL = "https://www.sjsu.edu/classes/schedules/fall-2026.php"
+ROOT = Path(__file__).resolve().parents[1]
 OUTPUT_PATH = Path(__file__).resolve().parent / "data" / "professor-courses.json"
+SCHOOL = "San José State University"
+BATCH_SIZE = 200
 USER_AGENT = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
@@ -186,6 +198,168 @@ def write_snapshot(path: Path, page_url: str, term: str | None, professors: list
     path.write_text(json.dumps(snapshot, indent=2) + "\n", encoding="utf-8")
 
 
+def load_env_file(path: Path) -> None:
+    if not path.is_file():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#") or "=" not in stripped:
+            continue
+        if stripped.startswith("export "):
+            stripped = stripped[len("export ") :]
+        key, value = stripped.split("=", 1)
+        key = key.strip()
+        value = value.strip().strip('"').strip("'")
+        if key and key not in os.environ:
+            os.environ[key] = value
+
+
+def supabase_env() -> tuple[str, str]:
+    load_env_file(ROOT / ".env.local")
+    load_env_file(ROOT / ".env")
+    url = os.environ.get("NEXT_PUBLIC_SUPABASE_URL", "").strip()
+    service_key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+    if not url or not service_key:
+        raise SystemExit(
+            "Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env.local."
+        )
+    return url, service_key
+
+
+def match_key(professor: dict) -> str:
+    email = (professor.get("email") or "").strip().lower()
+    if email:
+        return email
+    return "name:" + professor["name"].strip().lower()
+
+
+def professor_rows(professors: list[dict], updated_at: str) -> list[dict]:
+    rows = []
+    for professor in professors:
+        name = professor["name"].strip()
+        if not name or len(name) > 120:
+            continue
+        email = (professor.get("email") or "").strip().lower() or None
+        rows.append(
+            {
+                "match_key": match_key(professor),
+                "name": name,
+                "email": email,
+                "school": SCHOOL,
+                "updated_at": updated_at,
+            }
+        )
+    return rows
+
+
+def course_rows(
+    professors: list[dict],
+    ids_by_key: dict[str, str],
+    term: str,
+    source_url: str,
+    updated_at: str,
+) -> list[dict]:
+    rows = []
+    for professor in professors:
+        professor_id = ids_by_key.get(match_key(professor))
+        if professor_id is None:
+            continue
+        for course in professor["courses"]:
+            code = course["code"].strip()
+            title = course["title"].strip()
+            if not code or not title or len(code) > 40 or len(title) > 200:
+                continue
+            rows.append(
+                {
+                    "professor_id": professor_id,
+                    "term": term,
+                    "code": code,
+                    "title": title,
+                    "sections": course["sections"],
+                    "source_url": source_url,
+                    "updated_at": updated_at,
+                }
+            )
+    return rows
+
+
+def supabase_request(url: str, service_key: str, path: str, method: str, payload=None, prefer: str | None = None):
+    data = None if payload is None else json.dumps(payload).encode("utf-8")
+    headers = {
+        "apikey": service_key,
+        "Authorization": f"Bearer {service_key}",
+        "Content-Type": "application/json",
+    }
+    if prefer:
+        headers["Prefer"] = prefer
+    request = urllib.request.Request(
+        f"{url.rstrip('/')}/rest/v1/{path}",
+        data=data,
+        method=method,
+        headers=headers,
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            body = response.read()
+    except urllib.error.HTTPError as error:
+        detail = error.read().decode("utf-8", errors="replace")
+        raise SystemExit(f"Supabase returned {error.code}: {detail}") from error
+    if not body:
+        return None
+    return json.loads(body.decode("utf-8"))
+
+
+def upsert_batches(url: str, service_key: str, table: str, conflict: str, rows: list[dict]) -> list[dict]:
+    saved: list[dict] = []
+    for start in range(0, len(rows), BATCH_SIZE):
+        batch = rows[start : start + BATCH_SIZE]
+        result = supabase_request(
+            url,
+            service_key,
+            f"{table}?on_conflict={quote(conflict, safe=',')}",
+            "POST",
+            batch,
+            "resolution=merge-duplicates,return=representation",
+        )
+        if isinstance(result, list):
+            saved.extend(result)
+    return saved
+
+
+def delete_term_courses(url: str, service_key: str, term: str, prefixes: list[str] | None) -> None:
+    filters = [f"term=eq.{quote(term)}"]
+    if prefixes:
+        likes = ",".join(f"code.like.{quote(prefix + ' ')}*" for prefix in prefixes)
+        filters.append(f"or=({likes})")
+    supabase_request(url, service_key, "professor_courses?" + "&".join(filters), "DELETE")
+
+
+def load_supabase(
+    professors: list[dict],
+    term: str,
+    source_url: str,
+    prefixes: list[str] | None,
+    replace_term: bool,
+) -> None:
+    url, service_key = supabase_env()
+    updated_at = datetime.now(timezone.utc).isoformat()
+    people = professor_rows(professors, updated_at)
+    if not people:
+        raise SystemExit("No professors to load.")
+    saved = upsert_batches(url, service_key, "professors", "match_key", people)
+    ids_by_key = {row["match_key"]: row["id"] for row in saved}
+    if replace_term:
+        delete_term_courses(url, service_key, term, prefixes)
+    courses = course_rows(professors, ids_by_key, term, source_url, updated_at)
+    if courses:
+        upsert_batches(url, service_key, "professor_courses", "professor_id,term,code", courses)
+    print(
+        f"Upserted {len(saved)} professors and {len(courses)} courses into Supabase.",
+        file=sys.stderr,
+        flush=True,
+    )
+
+
 def fetch_html(page_url: str) -> str:
     request = urllib.request.Request(page_url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(request, timeout=60) as response:
@@ -272,6 +446,14 @@ def self_test() -> None:
         for course in professor["courses"]
     )
     assert "grace.hopper@sjsu.edu" in {professor["email"] for professor in cs_only}
+    rows = professor_rows(professors, "2026-12-01T00:00:00+00:00")
+    assert {row["match_key"] for row in rows} == {
+        "ada.lovelace@sjsu.edu",
+        "grace.hopper@sjsu.edu",
+    }
+    ids = {row["match_key"]: "professor-" + row["match_key"] for row in rows}
+    courses = course_rows(professors, ids, "Fall 2026", SCHEDULE_URL, "2026-12-01T00:00:00+00:00")
+    assert len(courses) == 5
     print("self-test ok", file=sys.stderr)
 
 
@@ -291,6 +473,11 @@ def parse_args() -> argparse.Namespace:
         help="Stop after this many professors. Useful for a sample of the JSON shape.",
     )
     parser.add_argument("--self-test", action="store_true", help="Check the parser against sample HTML and exit.")
+    parser.add_argument(
+        "--skip-supabase",
+        action="store_true",
+        help="Write the JSON snapshot only.",
+    )
     return parser.parse_args()
 
 
@@ -301,6 +488,8 @@ def main() -> None:
         return
     if args.limit is not None and args.limit < 1:
         raise SystemExit("--limit must be at least 1")
+    if not args.skip_supabase:
+        supabase_env()
     prefixes = parse_prefix_arg(args.prefix)
     html = fetch_html(args.url)
     term = parse_term(BeautifulSoup(html, "html.parser"), args.url)
@@ -312,6 +501,11 @@ def main() -> None:
         file=sys.stderr,
         flush=True,
     )
+    if args.skip_supabase:
+        return
+    if not term:
+        raise SystemExit("Schedule page has no term, so Supabase was not updated.")
+    load_supabase(professors, term, args.url, prefixes, replace_term=args.limit is None)
 
 
 if __name__ == "__main__":

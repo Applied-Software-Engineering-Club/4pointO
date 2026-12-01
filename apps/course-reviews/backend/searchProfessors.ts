@@ -1,16 +1,12 @@
 "use server";
 
-import professorData from "@/utils/data/professors.json";
 import { createClient } from "@/utils/supabase/server";
 import { normalizeReviewText } from "./review";
 
-// Temporary hardcoded roster (utils/data/professors.json) until a professors table exists.
-// Reviews are SJSU-only today, so only SJSU professors are matched against them.
-const REVIEWED_SCHOOL = "SJSU";
+// Names and courses come from public.professors and public.professor_courses.
 const MAX_RESULTS = 10;
 const MAX_TERM_LENGTH = 80;
-
-type RosterEntry = { name: string; school: string; schoolShort: string };
+const SCHOOL = "San José State University";
 
 export type ProfessorReview = {
   id: string;
@@ -21,6 +17,7 @@ export type ProfessorReview = {
 };
 
 export type ProfessorResult = {
+  id: string;
   name: string;
   school: string;
   reviews: ProfessorReview[];
@@ -40,33 +37,57 @@ function escapeIlike(value: string) {
 
 export async function searchProfessors(
   nameQuery: string,
-  schoolQuery: string,
+  courseQuery = "",
 ): Promise<ProfessorResult[]> {
   const name = fold(nameQuery);
-  const school = fold(schoolQuery);
+  const course = fold(courseQuery);
   if (!name) {
     return [];
   }
 
-  const matches = (professorData as RosterEntry[])
-    .filter(
-      (entry) =>
-        fold(entry.name).includes(name) &&
-        (!school ||
-          fold(entry.school).includes(school) ||
-          fold(entry.schoolShort).includes(school)),
-    )
-    .slice(0, MAX_RESULTS);
-
   const supabase = await createClient();
+  let query = supabase
+    .from("professors")
+    .select(course ? "id, name, school, professor_courses!inner(code)" : "id, name, school")
+    .ilike("name", `%${escapeIlike(name)}%`)
+    .order("name")
+    .limit(course ? MAX_RESULTS * 20 : MAX_RESULTS);
+
+  if (course) {
+    query = query.ilike("professor_courses.code", `%${escapeIlike(course)}%`);
+  }
+
+  const { data: roster, error: rosterError } = await query;
+  if (rosterError || !Array.isArray(roster)) {
+    throw new Error("Couldn't search professors.");
+  }
+
+  const seen = new Set<string>();
+  const matches: ProfessorResult[] = [];
+  for (const row of roster) {
+    if (matches.length >= MAX_RESULTS) {
+      break;
+    }
+    if (typeof row.id !== "string" || typeof row.name !== "string" || seen.has(row.id)) {
+      continue;
+    }
+    seen.add(row.id);
+    matches.push({
+      id: row.id,
+      name: row.name,
+      school: typeof row.school === "string" && row.school ? row.school : SCHOOL,
+      reviews: [],
+    });
+  }
+
   const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) {
+    return matches;
+  }
 
   return Promise.all(
     matches.map(async (entry): Promise<ProfessorResult> => {
-      const result = { name: entry.name, school: entry.school, reviews: [] as ProfessorReview[] };
-      if (!auth.user || entry.schoolShort !== REVIEWED_SCHOOL) {
-        return result;
-      }
+      const result = { ...entry, reviews: [] as ProfessorReview[] };
 
       const { data, error } = await supabase
         .from("reviews")
@@ -78,22 +99,26 @@ export async function searchProfessors(
         throw new Error("Couldn't search professors.");
       }
 
-      result.reviews = data.flatMap((row) =>
-        typeof row.id === "string" && typeof row.course === "string"
-          ? [
-              {
-                id: row.id,
-                course: row.course,
-                wouldTakeAgain: row.would_take_again === true,
-                message: typeof row.message === "string" ? row.message : "",
-                difficulty:
-                  Number.isInteger(row.difficulty) && row.difficulty >= 1 && row.difficulty <= 5
-                    ? (row.difficulty as number)
-                    : null,
-              },
-            ]
-          : [],
-      );
+      result.reviews = data.flatMap((row) => {
+        if (typeof row.id !== "string" || typeof row.course !== "string") {
+          return [];
+        }
+        if (course && !fold(row.course).includes(course)) {
+          return [];
+        }
+        return [
+          {
+            id: row.id,
+            course: row.course,
+            wouldTakeAgain: row.would_take_again === true,
+            message: typeof row.message === "string" ? row.message : "",
+            difficulty:
+              Number.isInteger(row.difficulty) && row.difficulty >= 1 && row.difficulty <= 5
+                ? (row.difficulty as number)
+                : null,
+          },
+        ];
+      });
       return result;
     }),
   );
