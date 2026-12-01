@@ -35,6 +35,26 @@ function escapeIlike(value: string) {
   return value.replace(/[\\%_]/g, (char) => `\\${char}`);
 }
 
+function professorResults(
+  rows: Array<{ id: string; name: string; school: string | null }>,
+): ProfessorResult[] {
+  const seen = new Set<string>();
+  const matches: ProfessorResult[] = [];
+  for (const row of rows) {
+    if (matches.length >= MAX_RESULTS || seen.has(row.id)) {
+      continue;
+    }
+    seen.add(row.id);
+    matches.push({
+      id: row.id,
+      name: row.name,
+      school: row.school || SCHOOL,
+      reviews: [],
+    });
+  }
+  return matches;
+}
+
 export async function searchProfessors(
   nameQuery: string,
   courseQuery = "",
@@ -46,39 +66,33 @@ export async function searchProfessors(
   }
 
   const supabase = await createClient();
-  let query = supabase
-    .from("professors")
-    .select(course ? "id, name, school, professor_courses!inner(code)" : "id, name, school")
-    .ilike("name", `%${escapeIlike(name)}%`)
-    .order("name")
-    .limit(course ? MAX_RESULTS * 20 : MAX_RESULTS);
+  const namePattern = `%${escapeIlike(name)}%`;
+  const roster = course
+    ? await supabase
+        .from("professors")
+        .select("id, name, school, professor_courses!inner(code)")
+        .ilike("name", namePattern)
+        .ilike("professor_courses.code", `%${escapeIlike(course)}%`)
+        .order("name")
+        .limit(MAX_RESULTS * 20)
+    : await supabase
+        .from("professors")
+        .select("id, name, school")
+        .ilike("name", namePattern)
+        .order("name")
+        .limit(MAX_RESULTS);
 
-  if (course) {
-    query = query.ilike("professor_courses.code", `%${escapeIlike(course)}%`);
-  }
-
-  const { data: roster, error: rosterError } = await query;
-  if (rosterError || !Array.isArray(roster)) {
+  if (roster.error || !Array.isArray(roster.data)) {
     throw new Error("Couldn't search professors.");
   }
 
-  const seen = new Set<string>();
-  const matches: ProfessorResult[] = [];
-  for (const row of roster) {
-    if (matches.length >= MAX_RESULTS) {
-      break;
-    }
-    if (typeof row.id !== "string" || typeof row.name !== "string" || seen.has(row.id)) {
-      continue;
-    }
-    seen.add(row.id);
-    matches.push({
-      id: row.id,
-      name: row.name,
-      school: typeof row.school === "string" && row.school ? row.school : SCHOOL,
-      reviews: [],
-    });
-  }
+  const matches = professorResults(
+    roster.data.flatMap((row) =>
+      typeof row.id === "string" && typeof row.name === "string"
+        ? [{ id: row.id, name: row.name, school: typeof row.school === "string" ? row.school : null }]
+        : [],
+    ),
+  );
 
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) {
