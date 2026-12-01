@@ -7,6 +7,7 @@ export default function Home() {
         <Widget name="GPA Calc" href="/gpa-calc" />
         <Widget name="Example" href="/example" />
         <Widget name="Course Planner" href="/course-planner" />
+        <Widget name="Rate My Professor" href="/rate-my-professor" />
         <Widget name="Syllabus Tracker" href="/syllabus-tracker" />
       </div>
     </main>

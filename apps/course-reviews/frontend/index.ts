@@ -1,0 +1,1 @@
+export { RateMyProfessor } from "./RateMyProfessor";
