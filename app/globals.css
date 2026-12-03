@@ -904,3 +904,45 @@ html[data-daypart="night"] .dashboard-card:not(.card-next):not(.card-focus) { bo
 .swatch-day { background: linear-gradient(135deg, #dcebfb, #fdeec7 60%, #dcefe2); }
 .swatch-dusk { background: linear-gradient(135deg, #ffb98a, #f4a0a4 55%, #c3b1ea); }
 .swatch-night { background: radial-gradient(1px 1px at 30% 30%, #fff, transparent), radial-gradient(1px 1px at 70% 55%, #fff, transparent), linear-gradient(135deg, #283065, #111522 60%, #3d2358); }
+
+/* ───────────────────────── Floating windows: apps open over the desktop ───────────────────────── */
+.floating-window { position: fixed; z-index: 25; left: var(--win-x); top: var(--win-y); width: var(--win-w); height: var(--win-h); display: flex; flex-direction: column; border-radius: 18px; background: var(--surface); color: var(--foreground); box-shadow: 0 0 0 1px #2223221a, 0 30px 80px #22232233, 0 8px 24px #2223221a; outline: none; animation: window-pop 360ms var(--ease-out) both; transform-origin: 50% 100%; }
+.floating-window.is-maximized { left: 12px; top: 72px; width: calc(100vw - 24px); height: calc(100dvh - 72px - 104px); transition: left 260ms var(--ease-out), top 260ms var(--ease-out), width 260ms var(--ease-out), height 260ms var(--ease-out); }
+.floating-window.is-closing { animation: window-fold 200ms ease-in forwards; pointer-events: none; }
+.floating-window.is-minimizing { animation: window-minimize 320ms cubic-bezier(.5, 0, .75, 0) forwards; pointer-events: none; }
+.floating-bar { display: flex; align-items: center; gap: 14px; padding: 10px 12px 10px 14px; border-bottom: 1px solid var(--border); border-radius: 18px 18px 0 0; background: color-mix(in srgb, var(--surface) 88%, var(--canvas)); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.floating-bar:active { cursor: grabbing; }
+.floating-title { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
+.floating-title strong { font-size: 13px; }
+.floating-title > span:last-child { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.floating-title .window-tile { width: 24px; height: 24px; border-radius: 8px; }
+.traffic-lights { display: flex; gap: 8px; }
+.light { width: 13px; height: 13px; padding: 0; border: 0; border-radius: 50%; box-shadow: inset 0 0 0 1px #0000001f; position: relative; cursor: pointer; }
+.light-close { background: #ff5f57; }
+.light-min { background: #febc2e; }
+.light-max { background: #28c840; }
+.light::after { position: absolute; inset: 0; display: grid; place-items: center; font-size: 10px; font-weight: 800; line-height: 1; color: #0000008c; opacity: 0; transition: opacity 120ms; }
+.light-close::after { content: '×'; }
+.light-min::after { content: '–'; }
+.light-max::after { content: '+'; }
+.traffic-lights:hover .light::after, .light:focus-visible::after { opacity: 1; }
+.floating-expand { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--muted); }
+.floating-expand:hover { background: #2223220d; color: var(--foreground); }
+.floating-expand svg { width: 15px; height: 15px; }
+.floating-body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; border-radius: 0 0 18px 18px; }
+.floating-body .app-window-body { min-height: 100%; }
+.floating-body > .bg-white, .floating-body > main { background: transparent; }
+.resize-edge { position: absolute; z-index: 2; touch-action: none; }
+.edge-e { top: 18px; bottom: 18px; right: -5px; width: 10px; cursor: ew-resize; }
+.edge-w { top: 18px; bottom: 18px; left: -5px; width: 10px; cursor: ew-resize; }
+.edge-s { left: 18px; right: 18px; bottom: -5px; height: 10px; cursor: ns-resize; }
+.edge-se { right: -6px; bottom: -6px; width: 22px; height: 22px; cursor: nwse-resize; }
+.edge-sw { left: -6px; bottom: -6px; width: 22px; height: 22px; cursor: nesw-resize; }
+@keyframes window-pop { from { opacity: 0; transform: translateY(28px) scale(.94); filter: blur(3px); } }
+@keyframes window-fold { to { opacity: 0; transform: translateY(18px) scale(.95); filter: blur(2px); } }
+@keyframes window-minimize { to { opacity: 0; transform: translate(var(--to-x, 0), var(--to-y, 60vh)) scale(.06); } }
+@media (max-width: 760px) {
+  .floating-window, .floating-window.is-maximized { left: 8px; top: 68px; width: calc(100vw - 16px); height: calc(100dvh - 68px - 92px); }
+  .floating-bar { cursor: default; }
+  .resize-edge, .floating-expand { display: none; }
+}
