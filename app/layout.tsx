@@ -6,6 +6,7 @@ import { NavBar } from "@/components/NavBar";
 import { BootSplash } from "@/components/os/BootSplash";
 import { bootScript } from "@/components/os/boot";
 import { Dock } from "@/components/os/Dock";
+import { SmoothScroll } from "@/components/os/SmoothScroll";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -30,6 +31,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      // Lets Next jump instantly on navigation while in-page links still glide.
+      data-scroll-behavior="smooth"
       className={`${jakarta.variable} ${lora.variable} h-full antialiased`}
       // The boot script marks a returning visit on <html> before React hydrates.
       suppressHydrationWarning
@@ -43,6 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <NavBar />
         <div id="workspace-content" className="workspace-content">{children}</div>
         <Suspense fallback={null}><Dock /></Suspense>
+        <SmoothScroll />
       </body>
     </html>
   );
