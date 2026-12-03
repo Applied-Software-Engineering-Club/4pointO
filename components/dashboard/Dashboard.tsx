@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useState, type PointerEvent } from "react";
+import { useCallback, useEffect, useState, type PointerEvent } from "react";
 import { format, parseISO } from "date-fns";
 import type { DashboardData } from "./model";
 import { Icon } from "./Icon";
@@ -25,6 +25,13 @@ export function Dashboard({ data, preview, view, mode, hour }: { data: Dashboard
   const [editing, setEditing] = useState(mode === "customize");
   const [empty, setEmpty] = useState(false);
   const [studyMode, setStudyMode] = useState(mode === "study");
+  // ?mode= is a one-time launch instruction from the dock; drop it so a refresh starts fresh.
+  useEffect(() => {
+    if (!mode) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("mode");
+    window.history.replaceState(null, "", `${url.pathname}${url.search}`);
+  }, [mode]);
   useOsActionListener(useCallback((action: OsAction) => {
     if (action === "study") { setEditing(false); setStudyMode((value) => !value); }
     else { setStudyMode(false); setEditing((value) => !value); }

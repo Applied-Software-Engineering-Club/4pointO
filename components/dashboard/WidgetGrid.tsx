@@ -1,34 +1,139 @@
 "use client";
-import { useId, useState, type CSSProperties, type ReactNode } from "react";
-import { DndContext, PointerSensor, KeyboardSensor, closestCenter, useSensor, useSensors, useDroppable, type DragEndEvent } from "@dnd-kit/core";
-import { SortableContext, useSortable, sortableKeyboardCoordinates, rectSortingStrategy, arrayMove } from "@dnd-kit/sortable";
+import { useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react";
+import { DndContext, KeyboardSensor, PointerSensor, closestCenter, pointerWithin, useDroppable, useSensor, useSensors, type CollisionDetection, type DragEndEvent, type DragOverEvent, type DragStartEvent } from "@dnd-kit/core";
+import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useLocalPreference } from "./useLocalPreference";
-export const widgetCatalog = { next: "Upcoming class", gpa: "Grades & GPA", degree: "Degree progress", assignments: "Assignments", calendar: "Calendar", notes: "Personal notes", courses: "Semester courses", focus: "Focus timer" } as const;
-export type WidgetId = keyof typeof widgetCatalog;
-type Placement = { id: WidgetId; column: number; size: "regular" | "expanded"; visible: boolean };
-const defaults: Record<string, WidgetId[][]> = { overview: [["next", "gpa", "degree"], ["assignments", "calendar"], ["notes", "courses", "focus"]], academic: [["next", "degree"], ["assignments", "calendar"], ["gpa", "courses"]], personal: [["notes"], ["calendar"], ["focus"]] };
-const layouts = Object.fromEntries(Object.entries(defaults).map(([view, columns]) => [view, [...columns.flatMap((ids, column) => ids.map((id) => ({ id, column, size: "regular" as const, visible: true }))), ...Object.keys(widgetCatalog).filter((id) => !columns.flat().includes(id as WidgetId)).map((id) => ({ id: id as WidgetId, column: 0, size: "regular" as const, visible: false }))]]));
-function isLayout(value: unknown): value is Placement[] { return Array.isArray(value) && value.length === 8 && new Set(value.map((item) => item?.id)).size === 8 && value.every((item) => item && item.id in widgetCatalog && Number.isInteger(item.column) && item.column >= 0 && item.column <= 2 && ["regular", "expanded"].includes(item.size) && typeof item.visible === "boolean"); }
-function WidgetShell({ item, order, editing, children, onHide, onResize }: { item: Placement; order: number; editing: boolean; children: ReactNode; onHide: () => void; onResize: () => void }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.id, disabled: !editing });
-  return <section ref={setNodeRef} id={`widget-${item.id}`} aria-label={widgetCatalog[item.id]} tabIndex={-1} style={{ transform: CSS.Transform.toString(transform), transition, zIndex: isDragging ? 5 : undefined, "--i": order } as CSSProperties} className={`dashboard-card card-${item.id} size-${item.size} ${editing ? "widget-editable" : ""} ${isDragging ? "widget-dragging" : ""}`}>
-    {editing && <div className="widget-edit-bar"><button className="drag-handle" aria-label={`Move ${widgetCatalog[item.id]}`} {...attributes} {...listeners}>⠿ <span>{widgetCatalog[item.id]}</span></button><button aria-label={`Resize ${widgetCatalog[item.id]}`} onClick={onResize}>{item.size === "expanded" ? "Compact" : "Expand"}</button><button aria-label={`Hide ${widgetCatalog[item.id]}`} onClick={onHide}>×</button></div>}{children}</section>;
+import { WidgetToolbox } from "./WidgetToolbox";
+import { isStoredLayout, normalizeLayout, placeWidget, sizeLabels, sizes, starterLayouts, widgetCatalog, type Placement, type WidgetId, type WidgetSize, type WorkspaceView } from "./widgets";
+
+export { widgetCatalog, type WidgetId } from "./widgets";
+
+const columns = [0, 1, 2];
+const isColumn = (id: unknown) => String(id).startsWith("column-");
+/** Prefer the widget under the pointer; fall back to its column, then to the nearest widget. */
+const collision: CollisionDetection = (args) => {
+  const within = pointerWithin(args);
+  const widgets = within.filter((hit) => !isColumn(hit.id));
+  return widgets.length ? widgets : within.length ? within : closestCenter(args);
+};
+
+function Grip() {
+  return <svg className="grip" viewBox="0 0 10 16" aria-hidden="true">{[3, 8, 13].flatMap((y) => [2.5, 7.5].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.4" />))}</svg>;
 }
-function WidgetColumn({ column, editing, children, empty }: { column: number; editing: boolean; children: ReactNode; empty: boolean }) {
-  const { setNodeRef, isOver } = useDroppable({ id: `column-${column}`, disabled: !editing || !empty });
-  return <div ref={setNodeRef} className={`widget-column ${editing && empty ? "empty-column" : ""} ${isOver ? "column-drop-target" : ""}`}>{children}{editing && empty && <p>Drop a widget here</p>}</div>;
+
+/** Drag the corner down/right to grow, up/left to shrink. Arrow keys do the same. */
+function ResizeHandle({ label, size, onSize }: { label: string; size: WidgetSize; onSize: (size: WidgetSize) => void }) {
+  const origin = useRef<{ x: number; y: number; index: number } | null>(null);
+  const step = (index: number) => sizes[Math.min(sizes.length - 1, Math.max(0, index))];
+  function down(event: PointerEvent<HTMLButtonElement>) {
+    event.currentTarget.setPointerCapture(event.pointerId);
+    origin.current = { x: event.clientX, y: event.clientY, index: sizes.indexOf(size) };
+  }
+  function move(event: PointerEvent<HTMLButtonElement>) {
+    if (!origin.current) return;
+    const next = step(origin.current.index + Math.round((event.clientX - origin.current.x + event.clientY - origin.current.y) / 90));
+    if (next !== size) onSize(next);
+  }
+  function key(event: KeyboardEvent<HTMLButtonElement>) {
+    const delta = ["ArrowDown", "ArrowRight"].includes(event.key) ? 1 : ["ArrowUp", "ArrowLeft"].includes(event.key) ? -1 : 0;
+    if (!delta) return;
+    event.preventDefault();
+    onSize(step(sizes.indexOf(size) + delta));
+  }
+  return <button type="button" className="resize-handle" aria-label={`Resize ${label}, currently ${sizeLabels[size]}. Arrow keys change the size.`} onPointerDown={down} onPointerMove={move} onPointerUp={() => { origin.current = null; }} onPointerCancel={() => { origin.current = null; }} onKeyDown={key}>
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14 6 6 14M14 10l-4 4" /></svg>
+    <span className="resize-badge" aria-hidden="true">{sizeLabels[size]}</span>
+  </button>;
 }
-export function WidgetGrid({ namespace, view, editing, onDone, studyMode, content }: { namespace: string; view: string; editing: boolean; onDone: () => void; studyMode: boolean; content: Record<WidgetId, ReactNode> }) {
-  const [layout, setLayout] = useLocalPreference<Placement[]>(`${namespace}.layout.${view}.v2`, layouts[view], isLayout);
+
+function WidgetShell({ item, order, editing, selected, onSelect, onHide, onSize, children }: { item: Placement; order: number; editing: boolean; selected: boolean; onSelect: () => void; onHide: () => void; onSize: (size: WidgetSize) => void; children: ReactNode }) {
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: item.id });
+  const label = widgetCatalog[item.id].label;
+  const handle = { ...attributes, ...listeners, ref: setActivatorNodeRef, "aria-roledescription": "movable widget" };
+  // While arranging, a click picks the widget instead of following its links.
+  function pick(event: MouseEvent<HTMLElement>) {
+    if (!editing) return;
+    onSelect();
+    if ((event.target as HTMLElement).closest("a")) event.preventDefault();
+  }
+  return <section ref={setNodeRef} id={`widget-${item.id}`} aria-label={label} tabIndex={-1} onClickCapture={pick}
+    style={{ transform: CSS.Translate.toString(transform), transition, "--i": order } as CSSProperties}
+    className={`dashboard-card card-${item.id} size-${item.size} ${editing ? "widget-editable" : ""} ${selected && editing ? "widget-selected" : ""} ${isDragging ? "widget-dragging" : ""}`}>
+    {editing
+      ? <div className="widget-edit-bar">
+        <button type="button" className="drag-handle" aria-label={`Move ${label}`} {...handle}><Grip /><span>{label}</span></button>
+        <span className="size-chips" role="group" aria-label={`${label} size`}>{sizes.map((size) => <button type="button" key={size} aria-pressed={item.size === size} aria-label={sizeLabels[size]} title={sizeLabels[size]} onClick={() => onSize(size)}>{size[0].toUpperCase()}</button>)}</span>
+        <button type="button" className="widget-hide" aria-label={`Hide ${label}`} onClick={onHide}>×</button>
+      </div>
+      : <button type="button" className="widget-grabber" aria-label={`Move ${label}`} title="Drag to move" {...handle}><Grip /></button>}
+    {children}
+    {editing && <ResizeHandle label={label} size={item.size} onSize={onSize} />}
+  </section>;
+}
+
+function WidgetColumn({ column, editing, ids, children }: { column: number; editing: boolean; ids: WidgetId[]; children: ReactNode }) {
+  const { setNodeRef, isOver } = useDroppable({ id: `column-${column}` });
+  return <SortableContext id={`stack-${column}`} items={ids} strategy={verticalListSortingStrategy}>
+    <div ref={setNodeRef} className={`widget-column ${!ids.length ? "empty-column" : ""} ${isOver ? "column-drop-target" : ""}`}>{children}{editing && !ids.length && <p>Drop a widget here</p>}</div>
+  </SortableContext>;
+}
+
+export function WidgetGrid({ namespace, view, editing, onDone, studyMode, content }: { namespace: string; view: WorkspaceView; editing: boolean; onDone: () => void; studyMode: boolean; content: Record<WidgetId, ReactNode> }) {
+  const [stored, setStored] = useLocalPreference<Placement[]>(`${namespace}.layout.${view}.v3`, starterLayouts[view], isStoredLayout);
+  const layout = useMemo(() => normalizeLayout(stored, view), [stored, view]);
+  const [selected, setSelected] = useState<WidgetId>(() => layout.find((item) => item.visible)?.id ?? "next");
+  const [activeId, setActiveId] = useState<WidgetId | null>(null);
+  const [savedTick, setSavedTick] = useState(0);
   const [announcement, setAnnouncement] = useState("");
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 7 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
   const id = useId();
   const visible = layout.filter((item) => studyMode ? ["assignments", "focus"].includes(item.id) : item.visible);
-  function update(id: WidgetId, patch: Partial<Placement>) { setLayout(layout.map((item) => item.id === id ? { ...item, ...patch } : item)); }
-  function onDragEnd({ active, over }: DragEndEvent) { if (!over || active.id === over.id) return; const from = layout.findIndex((item) => item.id === active.id); if (String(over.id).startsWith("column-")) { update(active.id as WidgetId, { column: Number(String(over.id).split("-")[1]) }); } else { const to = layout.findIndex((item) => item.id === over.id); const next = arrayMove(layout, from, to); setLayout(next.map((item) => item.id === active.id ? { ...item, column: layout[to].column } : item)); } setAnnouncement(`${widgetCatalog[active.id as WidgetId]} moved. Layout saved on this device.`); }
-  return <>{editing && <aside className="customize-controls" aria-label="Customize workspace"><div><strong>Your space. Your way.</strong><p>Drag a handle to rearrange. Use Space and arrow keys with a keyboard.</p></div><div className="widget-picker">{layout.map((item) => <button key={item.id} aria-pressed={item.visible} onClick={() => update(item.id, { visible: !item.visible })}>{item.visible ? "✓" : "+"} {widgetCatalog[item.id]}</button>)}</div><div className="customize-actions"><button className="text-button" onClick={() => setLayout(layouts[view])}>Restore layout</button><button className="button dark" onClick={onDone}>Done · saved locally</button></div></aside>}
-    <DndContext id={id} sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}><SortableContext items={visible.map((item) => item.id)} strategy={rectSortingStrategy}><div className={`dashboard-grid ${editing ? "is-customizing" : ""}`}>
-      {[0, 1, 2].map((column) => <WidgetColumn column={column} editing={editing} key={column} empty={!visible.some((item) => item.column === column)}>{visible.filter((item) => item.column === column).map((item) => <WidgetShell key={item.id} item={item} order={column + visible.filter((other) => other.column === column).indexOf(item) * 3} editing={editing} onHide={() => update(item.id, { visible: false })} onResize={() => update(item.id, { size: item.size === "regular" ? "expanded" : "regular" })}>{content[item.id]}</WidgetShell>)}</WidgetColumn>)}
-    </div></SortableContext></DndContext><p className="sr-only" role="status">{announcement}</p>{!visible.length && <div className="all-hidden"><h2>A little more breathing room.</h2><button className="button" onClick={() => setLayout(layouts[view])}>Restore widgets</button></div>}</>;
+
+  function save(next: Placement[], message?: string) {
+    setStored(next);
+    setSavedTick((tick) => tick + 1);
+    if (message) setAnnouncement(message);
+  }
+  function update(widget: WidgetId, patch: Partial<Placement>) {
+    save(layout.map((item) => item.id === widget ? { ...item, ...patch } : item), patch.visible === false ? `${widgetCatalog[widget].label} removed. Layout saved.` : patch.visible ? `${widgetCatalog[widget].label} added. Layout saved.` : undefined);
+  }
+  function move(widget: WidgetId, column: number, beforeId: WidgetId | null) {
+    save(placeWidget(layout, widget, column, beforeId).map((item) => item.id === widget ? { ...item, visible: true } : item), `${widgetCatalog[widget].label} moved. Layout saved.`);
+  }
+  function onDragStart({ active }: DragStartEvent) {
+    setActiveId(active.id as WidgetId);
+    setSelected(active.id as WidgetId);
+  }
+  // Crossing into another column moves the widget there right away, so its neighbours make room live.
+  function onDragOver({ active, over }: DragOverEvent) {
+    if (!over || active.id === over.id) return;
+    const moving = layout.find((item) => item.id === active.id);
+    const column = isColumn(over.id) ? Number(String(over.id).split("-")[1]) : layout.find((item) => item.id === over.id)?.column;
+    if (!moving || column === undefined || column === moving.column) return;
+    setStored(placeWidget(layout, moving.id, column, isColumn(over.id) ? null : over.id as WidgetId));
+  }
+  function onDragEnd({ active, over }: DragEndEvent) {
+    setActiveId(null);
+    const from = layout.findIndex((item) => item.id === active.id);
+    const to = over && !isColumn(over.id) ? layout.findIndex((item) => item.id === over.id) : -1;
+    const next = to >= 0 && from !== to && layout[from].column === layout[to].column ? arrayMove(layout, from, to) : layout;
+    save(next, `${widgetCatalog[active.id as WidgetId].label} moved. Layout saved on this device.`);
+  }
+
+  return <>
+    {editing && <WidgetToolbox view={view} layout={layout} selected={selected} onSelect={setSelected} onUpdate={update} onMove={move} onReset={() => save(starterLayouts[view], "Starter layout restored.")} onDone={onDone} savedTick={savedTick} />}
+    <DndContext id={id} sensors={sensors} collisionDetection={collision} onDragStart={onDragStart} onDragOver={onDragOver} onDragEnd={onDragEnd} onDragCancel={() => setActiveId(null)}>
+      <div className={`dashboard-grid ${editing ? "is-customizing" : ""} ${activeId ? "is-dragging" : ""}`}>
+        {columns.map((column) => {
+          const stack = visible.filter((item) => item.column === column);
+          return <WidgetColumn column={column} editing={editing} key={column} ids={stack.map((item) => item.id)}>
+            {stack.map((item, row) => <WidgetShell key={item.id} item={item} order={column + row * 3} editing={editing} selected={selected === item.id} onSelect={() => setSelected(item.id)} onHide={() => update(item.id, { visible: false })} onSize={(size) => update(item.id, { size })}>{content[item.id]}</WidgetShell>)}
+          </WidgetColumn>;
+        })}
+      </div>
+    </DndContext>
+    <p className="sr-only" role="status">{announcement}</p>
+    {!visible.length && <div className="all-hidden"><h2>A little more breathing room.</h2><button className="button" onClick={() => save(starterLayouts[view])}>Restore widgets</button></div>}
+  </>;
 }
