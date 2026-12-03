@@ -4,6 +4,7 @@ import { AccountMenu } from "@/components/AccountMenu";
 import { AuthDialog } from "@/components/AuthDialog";
 import { getAuthUser } from "@/utils/supabase/server";
 import { isLocalPreview } from "@/utils/preview";
+import { DemoLock } from "@/components/os/DemoLock";
 import { Brand } from "./Brand";
 import { HeaderTools } from "./HeaderTools";
 import { WorkspaceNav } from "./WorkspaceNav";
@@ -32,7 +33,7 @@ export async function NavBar() {
       </div>
       <Suspense fallback={<div className="workspace-tabs" />}><WorkspaceNav /></Suspense>
         <div className="header-account"><HeaderTools />
-          {preview ? <span className="profile-circle" aria-label="Sample profile for Maya" title="Sample workspace">MC</span> : user ? (
+          {preview ? <DemoLock /> : user ? (
             <AccountMenu
               avatarUrl={accountAvatar(user.user_metadata)}
               email={user.email ?? null}

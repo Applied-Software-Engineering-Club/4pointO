@@ -1,0 +1,27 @@
+/** The desktop wallpaper follows the time on campus unless the student picks one. No React here. */
+export type Daypart = "dawn" | "day" | "dusk" | "night";
+export type WallpaperChoice = "auto" | Daypart;
+
+export const wallpaperKey = "4pointo.wallpaper";
+export const wallpaperChoices: { id: WallpaperChoice; label: string }[] = [
+  { id: "auto", label: "Auto" },
+  { id: "dawn", label: "Sunrise" },
+  { id: "day", label: "Day" },
+  { id: "dusk", label: "Sunset" },
+  { id: "night", label: "Night" },
+];
+
+export function isWallpaperChoice(value: unknown): value is WallpaperChoice {
+  return wallpaperChoices.some((choice) => choice.id === value);
+}
+
+/** Sunrise 5:30–8, day 8–5, sunset 5–7:30, night after that, all in San José time. */
+export function daypartAt(date = new Date()): Daypart {
+  const [hour, minute] = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "numeric", hourCycle: "h23" })
+    .formatToParts(date).filter((part) => part.type === "hour" || part.type === "minute").map((part) => Number(part.value));
+  const time = hour + minute / 60;
+  return time >= 5.5 && time < 8 ? "dawn" : time >= 8 && time < 17 ? "day" : time >= 17 && time < 19.5 ? "dusk" : "night";
+}
+
+/** Same rules as daypartAt, run before first paint so the page never flashes the wrong sky. */
+export const wallpaperScript = `try{var c="auto";try{c=JSON.parse(localStorage.getItem("${wallpaperKey}"))||"auto"}catch(e){}var p=c;if(["dawn","day","dusk","night"].indexOf(c)<0){var f=new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",hour:"numeric",minute:"numeric",hourCycle:"h23"}).formatToParts(new Date()),h=0,m=0;f.forEach(function(x){if(x.type==="hour")h=+x.value;if(x.type==="minute")m=+x.value});var t=h+m/60;p=t>=5.5&&t<8?"dawn":t>=8&&t<17?"day":t>=17&&t<19.5?"dusk":"night"}document.documentElement.dataset.daypart=p}catch(e){}`;

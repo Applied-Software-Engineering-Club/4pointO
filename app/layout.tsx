@@ -7,6 +7,7 @@ import { BootSplash } from "@/components/os/BootSplash";
 import { bootScript } from "@/components/os/boot";
 import { Dock } from "@/components/os/Dock";
 import { SmoothScroll } from "@/components/os/SmoothScroll";
+import { Wallpaper } from "@/components/os/Wallpaper";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -27,7 +28,7 @@ export const metadata: Metadata = {
 // The account-aware shell is rendered at request time, without requiring build-time keys.
 export const dynamic = "force-dynamic";
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children, floating }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
@@ -41,10 +42,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Script id="4pointo-boot" strategy="beforeInteractive">{bootScript}</Script>
       </head>
       <body className="os-body flex min-h-full flex-col font-sans">
+        <Wallpaper />
         <BootSplash />
         <a className="skip-link" href="#workspace-content">Skip to content</a>
         <NavBar />
         <div id="workspace-content" className="workspace-content">{children}</div>
+        {floating}
         <Suspense fallback={null}><Dock /></Suspense>
         <SmoothScroll />
       </body>
