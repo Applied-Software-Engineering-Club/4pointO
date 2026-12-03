@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Lora, Plus_Jakarta_Sans } from "next/font/google";
+import Script from "next/script";
 import { Suspense } from "react";
 import { NavBar } from "@/components/NavBar";
 import { BootSplash } from "@/components/os/BootSplash";
@@ -34,7 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
+        <Script id="4pointo-boot" strategy="beforeInteractive">{bootScript}</Script>
       </head>
       <body className="os-body flex min-h-full flex-col font-sans">
         <BootSplash />
