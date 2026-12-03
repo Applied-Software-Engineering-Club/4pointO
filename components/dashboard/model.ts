@@ -31,6 +31,10 @@ export type DashboardData = {
   cumulativeGpa: number | null;
   nextClass: { title: string; code: string; professor: string; time: string; location: string; status: string } | null;
   degree: { completed: number; total: number; label: string } | null;
+  /** Professors from the student's own schedule, for one-tap Rate My Professor lookups. */
+  professors: { name: string; course: string }[];
+  /** Reviews are only readable with an SJSU account. */
+  signedIn: boolean;
   notice?: string;
 };
 export function emptyDashboard(date: string): DashboardData {
@@ -38,6 +42,6 @@ export function emptyDashboard(date: string): DashboardData {
   return {
     name: null, date, term: `${current.getMonth() < 6 ? "Spring" : "Fall"} ${current.getFullYear()}`,
     courses: [], assignments: [], events: [], semesterGpa: null, cumulativeGpa: null,
-    nextClass: null, degree: null,
+    nextClass: null, degree: null, professors: [], signedIn: false,
   };
 }
