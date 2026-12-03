@@ -12,11 +12,14 @@ import { celebrate, useCountUp } from "../os/motion";
 import { searchProfessors } from "@/apps/course-reviews/backend/searchProfessors";
 import { searchDemoProfessors } from "@/utils/demo/professors";
 import { ProfessorWidget, professorHref } from "./ProfessorWidget";
+import { FinalsWidget } from "./FinalsWidget";
 import type { WidgetId } from "./WidgetGrid";
+import { importedKey, isAssignments } from "../os/SyllabusDrop";
 
 const isString = (value: unknown): value is string => typeof value === "string";
 const isIds = (value: unknown): value is string[] => Array.isArray(value) && value.every((item) => typeof item === "string");
 const defaultIds: string[] = [];
+const noAssignments: DashboardData["assignments"] = [];
 const defaultNote = "“Start with the hard thing.\nThen get a really good coffee.”";
 
 function ArrowLink({ href, children }: { href: string; children: ReactNode }) {
@@ -31,6 +34,8 @@ export function useDashboardWidgets({ data, preview, studyMode, setStudyMode, em
   const namespace = `4pointo.${preview ? "demo" : "personal"}.v1`;
   const [note, setNote] = useLocalPreference(`${namespace}.note`, preview ? defaultNote : "", isString);
   const [completedIds, setCompletedIds] = useLocalPreference(`${namespace}.completed`, defaultIds, isIds);
+  // The demo has no database, so dates imported from a syllabus live on this device.
+  const [imported] = useLocalPreference(importedKey(namespace), noAssignments, isAssignments);
   const [completedView, setCompletedView] = useState(false);
   const [selectedDay, setSelectedDay] = useState((parseISO(data.date).getDay() + 6) % 7);
   const [noteSaved, setNoteSaved] = useState(false);
@@ -39,7 +44,7 @@ export function useDashboardWidgets({ data, preview, studyMode, setStudyMode, em
   const pendingTasks = useRef(new Set<string>());
   const [taskMessage, setTaskMessage] = useState("");
   const shown = empty ? emptyDashboard(data.date) : data;
-  const assignments = shown.assignments.map((task) => ({ ...task, completed: preview ? completedIds.includes(task.id) ? !task.completed : task.completed : liveCompleted[task.id] ?? task.completed }));
+  const assignments = [...shown.assignments, ...(preview && !empty ? imported : [])].sort((a, b) => (a.dueDate ?? "9").localeCompare(b.dueDate ?? "9")).map((task) => ({ ...task, completed: preview ? completedIds.includes(task.id) ? !task.completed : task.completed : liveCompleted[task.id] ?? task.completed }));
   async function toggleTask(id: string, origin: Element) {
     const task = assignments.find((item) => item.id === id);
     if (!task || pendingTasks.current.has(id)) return;
@@ -107,6 +112,7 @@ export function useDashboardWidgets({ data, preview, studyMode, setStudyMode, em
       {preview && <p className="metadata">Sample course grades · Separate from GPA</p>}
     </>,
     professor: <ProfessorWidget search={preview ? searchDemoProfessors : (name) => searchProfessors(name)} suggestions={shown.professors} signedIn={shown.signedIn} preview={preview} />,
+    finals: <FinalsWidget courses={shown.courses} />,
     focus: <FocusTimer studyMode={studyMode} onStudyMode={() => setStudyMode(!studyMode)} />,
   };
   return { content, shown, todayTasks, todayClasses, namespace };

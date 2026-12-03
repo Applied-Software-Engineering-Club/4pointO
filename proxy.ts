@@ -5,7 +5,9 @@ import { isLocalPreview } from "@/utils/preview";
 export async function proxy(request: NextRequest) {
   if (isLocalPreview()) {
     // Block all server-action/mutation entry points, including direct requests.
-    if (!["GET", "HEAD", "OPTIONS"].includes(request.method)) {
+    // The one exception reads an uploaded syllabus on this machine and writes nothing anywhere.
+    const localParse = request.method === "POST" && request.nextUrl.pathname === "/api/parse-syllabus" && !request.headers.has("next-action");
+    if (!localParse && !["GET", "HEAD", "OPTIONS"].includes(request.method)) {
       return new NextResponse("Remote actions are disabled in Local demo preview.", { status: 403 });
     }
     if (request.nextUrl.pathname.startsWith("/auth/")) {

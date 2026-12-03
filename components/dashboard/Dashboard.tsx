@@ -6,6 +6,7 @@ import { Icon } from "./Icon";
 import { WidgetGrid } from "./WidgetGrid";
 import { useDashboardWidgets } from "./useDashboardWidgets";
 import { RevealText } from "../os/motion";
+import { SyllabusDrop } from "../os/SyllabusDrop";
 import { useOsActionListener } from "../os/useOsAction";
 import type { OsAction } from "../os/apps";
 
@@ -44,6 +45,7 @@ export function Dashboard({ data, preview, view, mode, hour }: { data: Dashboard
     {studyMode && <p className="study-mode-status" role="status">Study mode is on · Just your timer and what’s next.</p>}
     <WidgetGrid namespace={namespace} view={view} editing={editing} onDone={() => setEditing(false)} studyMode={studyMode} content={content} />
     <div className="workspace-bottom"><span>{preview ? "Demo day" : "Today"} · {format(parseISO(data.date), "EEEE, MMMM d")}</span></div>
+    <SyllabusDrop preview={preview} namespace={namespace} today={data.date} />
     {preview && <div className="preview-footer"><span>Sample workspace · Changes stay on this device</span><button className="text-button" onClick={() => setEmpty(!empty)}>{empty ? "Show sample data" : "Explore empty states"}</button></div>}
   </main>;
 }
