@@ -490,7 +490,6 @@ html[data-booted] .boot-splash { display: none; }
 .boot-mark .brand-petals { animation: brand-spin 1s cubic-bezier(.65, 0, .35, 1) 640ms; }
 .boot-mark .brand-core { animation: petal-bloom 420ms var(--ease-spring) backwards; }
 .boot-word { font-size: 64px; font-weight: 850; letter-spacing: -4px; color: #201f1f; animation: boot-word 700ms var(--ease-out) 760ms backwards; }
-.boot-tagline { margin: 0; font-family: var(--font-lora), Georgia, serif; font-style: italic; font-size: 19px; color: var(--muted); animation: fade-up 600ms var(--ease-out) 1.05s backwards; }
 .boot-progress { width: 120px; height: 3px; border-radius: 3px; background: #e6e3da; overflow: hidden; }
 .boot-progress i { display: block; height: 100%; background: linear-gradient(90deg, var(--blue), var(--green), var(--yellow), var(--orange), var(--coral), var(--pink)); transform-origin: left; animation: bar-grow 1.5s var(--ease-out) backwards; }
 @keyframes boot-out { to { opacity: 0; visibility: hidden; transform: scale(1.04); } }
@@ -523,7 +522,6 @@ html[data-booted] .boot-splash { display: none; }
 .dock-item.is-open::after { content: ''; position: absolute; bottom: -5px; width: 4px; height: 4px; border-radius: 50%; background: var(--foreground); }
 .dock-item.is-launching .app-tile { animation: dock-bounce 650ms cubic-bezier(.3, 0, .3, 1); }
 .dock-divider { width: 1px; align-self: stretch; margin: 4px 5px 16px; background: var(--border); }
-.os-tagline { justify-self: start; margin: 0 0 12px; font-family: var(--font-lora), Georgia, serif; font-style: italic; font-size: 15px; color: #6b6c65; }
 .os-clock { justify-self: end; margin: 0 0 13px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
 @keyframes dock-rise { from { opacity: 0; transform: translateY(40px) scale(.96); } }
 @keyframes dock-bounce { 0%, 100% { translate: 0 0; } 28% { translate: 0 -16px; } 52% { translate: 0 0; } 72% { translate: 0 -6px; } }
@@ -611,7 +609,7 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; padding: 2px 5
 
 @media (max-width: 800px) {
   :root { --dock-height: 92px; }
-  .os-tagline, .os-clock { display: none; }
+  .os-clock { display: none; }
   .os-dock-layer { grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 24px 10px 10px; }
   .os-dock { max-width: 100%; overflow-x: auto; scrollbar-width: none; gap: 2px; padding: 7px 8px 6px; }
   .dock-slot { gap: 2px; }

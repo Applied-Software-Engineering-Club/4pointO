@@ -12,15 +12,15 @@ export type WidgetMeta = {
 };
 
 export const widgetCatalog = {
-  next: { label: "Upcoming class", category: "academic", tone: "blue", blurb: "Less running late. More knowing where to go.", preview: { eyebrow: "Up next", headline: "Algorithms", detail: "10:00 AM · Room 225" } },
-  gpa: { label: "Grades & GPA", category: "academic", tone: "yellow", blurb: "A clearer picture of your academic momentum.", preview: { eyebrow: "Semester snapshot", headline: "3.78", detail: "+0.04 · Try a grade scenario →" } },
-  degree: { label: "Degree progress", category: "planning", tone: "green", blurb: "See how far you’ve come, and what’s next.", preview: { eyebrow: "Your next chapter", headline: "60 / 120", detail: "credits complete" } },
-  assignments: { label: "Assignments", category: "academic", tone: "plain", blurb: "What’s due, checked off as you go.", preview: { eyebrow: "A little closer to done", headline: "3 due", detail: "this week" } },
-  calendar: { label: "Calendar", category: "planning", tone: "plain", blurb: "Classes, study blocks and life, in one week.", preview: { eyebrow: "Life, on one calendar", headline: "M T W T F", detail: "4 events today" } },
-  notes: { label: "Quick notes", category: "personal", tone: "pink", blurb: "A small space for your next big thought.", preview: { eyebrow: "A thought worth keeping", headline: "Good ideas need a place to land.", detail: "Personal · Auto-saved" } },
-  courses: { label: "Semester courses", category: "academic", tone: "plain", blurb: "Every class and where your grade stands.", preview: { eyebrow: "This semester", headline: "15 credits", detail: "5 courses" } },
-  professor: { label: "Rate My Professor", category: "planning", tone: "orange", blurb: "Know who you’re signing up for, before you enroll.", preview: { eyebrow: "Know before you enroll", headline: "92% would retake", detail: "Difficulty ●●●○○ · 12 reviews" } },
-  focus: { label: "Focus timer", category: "personal", tone: "focus", blurb: "Twenty-five minutes. One thing at a time.", preview: { eyebrow: "One thing at a time", headline: "25:00", detail: "Make room for deep work." } },
+  next: { label: "Upcoming class", category: "academic", tone: "blue", blurb: "Your next class, with the time and room.", preview: { eyebrow: "Up next", headline: "Algorithms", detail: "10:00 AM · Room 225" } },
+  gpa: { label: "Grades & GPA", category: "academic", tone: "yellow", blurb: "A clearer picture of your academic momentum.", preview: { eyebrow: "Semester GPA", headline: "3.78", detail: "+0.04 · Try a grade scenario →" } },
+  degree: { label: "Degree progress", category: "planning", tone: "green", blurb: "Credits completed toward your degree.", preview: { eyebrow: "Your next chapter", headline: "60 / 120", detail: "credits complete" } },
+  assignments: { label: "Assignments", category: "academic", tone: "plain", blurb: "Upcoming assignments you can check off.", preview: { eyebrow: "A little closer to done", headline: "3 due", detail: "this week" } },
+  calendar: { label: "Calendar", category: "planning", tone: "plain", blurb: "Your classes and events for the week.", preview: { eyebrow: "Life, on one calendar", headline: "M T W T F", detail: "4 events today" } },
+  notes: { label: "Quick notes", category: "personal", tone: "pink", blurb: "A small space for your next big thought.", preview: { eyebrow: "A thought worth keeping", headline: "Ask about the lab 4 extension", detail: "Personal · Auto-saved" } },
+  courses: { label: "Semester courses", category: "academic", tone: "plain", blurb: "Your classes this term and the grade in each.", preview: { eyebrow: "This semester", headline: "15 credits", detail: "5 courses" } },
+  professor: { label: "Rate My Professor", category: "planning", tone: "orange", blurb: "Look up SJSU professors and read student reviews.", preview: { eyebrow: "Prof. Rivera", headline: "92% would retake", detail: "Difficulty ●●●○○ · 12 reviews" } },
+  focus: { label: "Focus timer", category: "personal", tone: "focus", blurb: "A 25-minute focus timer.", preview: { eyebrow: "One thing at a time", headline: "25:00", detail: "Make room for deep work." } },
 } as const satisfies Record<string, WidgetMeta>;
 
 export type WidgetId = keyof typeof widgetCatalog;

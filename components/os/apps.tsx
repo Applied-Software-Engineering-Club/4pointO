@@ -17,8 +17,8 @@ export type OsApp = {
 export const osApps: OsApp[] = [
   { id: "courses", label: "Courses", tone: "blue", href: "/syllabus-tracker", description: "Courses, syllabi & assignments", keywords: "syllabus tasks assignments todo classes" },
   { id: "grades", label: "Grades", tone: "yellow", href: "/gpa-calc", description: "GPA & what-if scenarios", keywords: "gpa cgpa grades calculator scenario what-if" },
-  { id: "calendar", label: "Calendar", tone: "coral", href: "/syllabus-tracker?tab=calendar", description: "Your week at a glance", keywords: "schedule week calendar events" },
-  { id: "notes", label: "Notes", tone: "pink", href: "/?view=personal", description: "Your personal workspace", keywords: "notes personal ideas" },
+  { id: "calendar", label: "Calendar", tone: "coral", href: "/syllabus-tracker?tab=calendar", description: "This week’s classes and events", keywords: "schedule week calendar events" },
+  { id: "notes", label: "Notes", tone: "pink", href: "/?view=personal", description: "Personal notes", keywords: "notes personal ideas" },
   { id: "degree", label: "Degree", tone: "green", href: "/course-planner", description: "Planner, transcript & checklist", keywords: "degree planner transcript checklist requirements prerequisites" },
   { id: "professors", label: "Profs", tone: "orange", href: "/rate-my-professor", description: "Rate My Professor at SJSU", keywords: "rate my professor reviews teacher instructor difficulty" },
   { id: "study", label: "Study", tone: "charcoal", action: "study", description: "Focus timer & study mode", keywords: "focus timer pomodoro study mode" },

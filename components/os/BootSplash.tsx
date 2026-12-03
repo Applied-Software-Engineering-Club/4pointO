@@ -20,7 +20,6 @@ export function BootSplash() {
       <BrandMark className="boot-mark" />
       <span className="boot-word">4pointO</span>
     </div>
-    <p className="boot-tagline">Your space. Your pace.</p>
     <span className="boot-progress"><i /></span>
   </div>;
 }

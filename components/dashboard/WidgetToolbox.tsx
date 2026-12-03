@@ -48,7 +48,7 @@ export function WidgetToolbox({ view, layout, selected, onSelect, onUpdate, onMo
       <button type="button" className="icon-button" aria-label="Done editing" onClick={onDone}><Icon name="close" /></button>
     </div>
     <div className="toolbox-heading">
-      <div><h2 id="toolbox-title">A desktop that works like you.</h2><p>Add what matters. Resize, drag, and make room for the rest.</p></div>
+      <div><h2 id="toolbox-title">A desktop that works like you.</h2><p>Add, remove, resize and rearrange your widgets.</p></div>
       <div className="toolbox-heading-actions">
         <label className="workspace-select"><span>Editing workspace</span>
           <select value={view} onChange={(event) => router.push(event.target.value === "overview" ? "/?mode=customize" : `/?view=${event.target.value}&mode=customize`)}>
