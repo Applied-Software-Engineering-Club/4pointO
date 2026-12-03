@@ -9,6 +9,9 @@ import { Icon } from "./Icon";
 import { FocusTimer } from "./FocusTimer";
 import { useLocalPreference } from "./useLocalPreference";
 import { celebrate, useCountUp } from "../os/motion";
+import { searchProfessors } from "@/apps/course-reviews/backend/searchProfessors";
+import { searchDemoProfessors } from "@/utils/demo/professors";
+import { ProfessorWidget, professorHref } from "./ProfessorWidget";
 import type { WidgetId } from "./WidgetGrid";
 
 const isString = (value: unknown): value is string => typeof value === "string";
@@ -65,7 +68,7 @@ export function useDashboardWidgets({ data, preview, studyMode, setStudyMode, em
   const content: Record<WidgetId, ReactNode> = {
     next: <>
       <div className="card-heading"><span className="next-badge">{shown.nextClass?.status ?? "Your next class"}</span><Link href="/syllabus-tracker" className="icon-button" aria-label="Open courses"><Icon name="arrow" /></Link></div>
-      {shown.nextClass ? <><h2 className="next-title">{shown.nextClass.title}</h2><p className="next-course">{shown.nextClass.code} <span>·</span> {shown.nextClass.professor}</p><div className="next-bottom"><div><p className="class-time">{shown.nextClass.time}</p><p className="class-room">{shown.nextClass.location}</p></div><Link href="/syllabus-tracker" className="class-open" aria-label="View next class"><Icon name="arrow" /></Link></div></> : <Empty href="/syllabus-tracker" action="Open your courses">Your next class will feel right at home here. Add your schedule in the course tools.</Empty>}
+      {shown.nextClass ? <><h2 className="next-title">{shown.nextClass.title}</h2><p className="next-course">{shown.nextClass.code} <span>·</span> {shown.nextClass.professor === "Professor not provided" ? shown.nextClass.professor : <Link href={professorHref(shown.nextClass.professor)} className="next-professor" transitionTypes={["app-open"]} title="See what students say">{shown.nextClass.professor}</Link>}</p><div className="next-bottom"><div><p className="class-time">{shown.nextClass.time}</p><p className="class-room">{shown.nextClass.location}</p></div><Link href="/syllabus-tracker" className="class-open" aria-label="View next class"><Icon name="arrow" /></Link></div></> : <Empty href="/syllabus-tracker" action="Open your courses">Your next class will feel right at home here. Add your schedule in the course tools.</Empty>}
     </>,
     gpa: <>
       <div className="card-heading"><h2>Looking good{shown.name ? `, ${shown.name}` : ""}</h2><ArrowLink href="/gpa-calc">Grades</ArrowLink></div>
@@ -103,6 +106,7 @@ export function useDashboardWidgets({ data, preview, studyMode, setStudyMode, em
       <div className="course-tool-links"><ArrowLink href="/grade-calc">Grade calculator</ArrowLink><ArrowLink href="/syllabus-tracker">Syllabus tracker</ArrowLink></div>
       {preview && <p className="metadata">Sample course grades · Separate from GPA</p>}
     </>,
+    professor: <ProfessorWidget search={preview ? searchDemoProfessors : (name) => searchProfessors(name)} suggestions={shown.professors} signedIn={shown.signedIn} preview={preview} />,
     focus: <FocusTimer studyMode={studyMode} onStudyMode={() => setStudyMode(!studyMode)} />,
   };
   return { content, shown, todayTasks, todayClasses, namespace };

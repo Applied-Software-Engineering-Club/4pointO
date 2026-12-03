@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import {
   searchProfessors,
   type ProfessorResult,
@@ -17,16 +17,43 @@ function averageRating(reviews: ProfessorResult["reviews"]) {
     : Math.round((values.reduce((sum, value) => sum + value, 0) / values.length) * 10) / 10;
 }
 
-export function ProfessorSearch() {
-  const [name, setName] = useState("");
-  const [course, setCourse] = useState("");
-  const [searchedCourse, setSearchedCourse] = useState("");
+/** Links such as /rate-my-professor?name=Rivera open with that search already running. */
+export function ProfessorSearch({ initialName = "", initialCourse = "" }: { initialName?: string; initialCourse?: string }) {
+  const [name, setName] = useState(initialName);
+  const [course, setCourse] = useState(initialCourse);
+  const [searchedCourse, setSearchedCourse] = useState(initialCourse.trim());
   const [results, setResults] = useState<ProfessorResult[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [hasSearched, setHasSearched] = useState(false);
+  const [loading, setLoading] = useState(Boolean(initialName.trim()));
+  const [hasSearched, setHasSearched] = useState(Boolean(initialName.trim()));
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<ProfessorResult | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    if (!initialName.trim()) {
+      return;
+    }
+    let active = true;
+    searchProfessors(initialName, initialCourse)
+      .then((found) => {
+        if (active) {
+          setResults(found);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setError("Couldn't search professors.");
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setLoading(false);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [initialName, initialCourse]);
 
   function openProfessor(professor: ProfessorResult) {
     setSelected(professor);

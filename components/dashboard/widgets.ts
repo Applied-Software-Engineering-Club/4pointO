@@ -1,7 +1,7 @@
 /** The widget catalog and the per-workspace layout model. Pure data: no React here. */
 export type WidgetCategory = "academic" | "planning" | "personal";
 export type WidgetSize = "small" | "medium" | "large";
-export type WidgetTone = "blue" | "yellow" | "green" | "pink" | "focus" | "plain";
+export type WidgetTone = "blue" | "yellow" | "green" | "pink" | "orange" | "focus" | "plain";
 export type WidgetMeta = {
   label: string;
   category: WidgetCategory;
@@ -19,6 +19,7 @@ export const widgetCatalog = {
   calendar: { label: "Calendar", category: "planning", tone: "plain", blurb: "Classes, study blocks and life, in one week.", preview: { eyebrow: "Life, on one calendar", headline: "M T W T F", detail: "4 events today" } },
   notes: { label: "Quick notes", category: "personal", tone: "pink", blurb: "A small space for your next big thought.", preview: { eyebrow: "A thought worth keeping", headline: "Good ideas need a place to land.", detail: "Personal · Auto-saved" } },
   courses: { label: "Semester courses", category: "academic", tone: "plain", blurb: "Every class and where your grade stands.", preview: { eyebrow: "This semester", headline: "15 credits", detail: "5 courses" } },
+  professor: { label: "Rate My Professor", category: "planning", tone: "orange", blurb: "Know who you’re signing up for, before you enroll.", preview: { eyebrow: "Know before you enroll", headline: "92% would retake", detail: "Difficulty ●●●○○ · 12 reviews" } },
   focus: { label: "Focus timer", category: "personal", tone: "focus", blurb: "Twenty-five minutes. One thing at a time.", preview: { eyebrow: "One thing at a time", headline: "25:00", detail: "Make room for deep work." } },
 } as const satisfies Record<string, WidgetMeta>;
 
@@ -31,8 +32,8 @@ export type WorkspaceView = "overview" | "academic" | "personal";
 export type Placement = { id: WidgetId; column: number; size: WidgetSize; visible: boolean };
 
 const starter: Record<WorkspaceView, WidgetId[][]> = {
-  overview: [["next", "gpa", "degree"], ["assignments", "calendar"], ["notes", "courses", "focus"]],
-  academic: [["next", "degree"], ["assignments", "calendar"], ["gpa", "courses"]],
+  overview: [["next", "gpa", "degree"], ["assignments", "calendar", "professor"], ["notes", "courses", "focus"]],
+  academic: [["next", "degree"], ["assignments", "calendar"], ["gpa", "courses", "professor"]],
   personal: [["notes"], ["calendar"], ["focus"]],
 };
 
