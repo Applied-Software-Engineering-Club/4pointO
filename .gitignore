@@ -48,5 +48,9 @@ __pycache__/
 
 # full catalog snapshot; loaded into Supabase a few times a year
 utils/data/courses.json
+
+# local browser artifacts
+.dashboard-qa/
+
 # professor-course snapshot scraped from a class schedule
 utils/data/professor-courses.json

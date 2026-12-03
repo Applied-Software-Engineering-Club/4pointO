@@ -1,32 +1,48 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Lora, Plus_Jakarta_Sans } from "next/font/google";
+import Script from "next/script";
+import { Suspense } from "react";
 import { NavBar } from "@/components/NavBar";
+import { BootSplash } from "@/components/os/BootSplash";
+import { bootScript } from "@/components/os/boot";
+import { Dock } from "@/components/os/Dock";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const lora = Lora({
+  variable: "--font-lora",
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
   title: "4pointO",
-  description: "4pointO",
+  description: "Your classes, plans, and possibilities. All in one student workspace.",
 };
+
+// The account-aware shell is rendered at request time, without requiring build-time keys.
+export const dynamic = "force-dynamic";
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${jakarta.variable} ${lora.variable} h-full antialiased`}
+      // The boot script marks a returning visit on <html> before React hydrates.
+      suppressHydrationWarning
     >
-      <body className="flex min-h-full flex-col bg-white font-sans">
+      <head>
+        <Script id="4pointo-boot" strategy="beforeInteractive">{bootScript}</Script>
+      </head>
+      <body className="os-body flex min-h-full flex-col font-sans">
+        <BootSplash />
+        <a className="skip-link" href="#workspace-content">Skip to content</a>
         <NavBar />
-        {children}
+        <div id="workspace-content" className="workspace-content">{children}</div>
+        <Suspense fallback={null}><Dock /></Suspense>
       </body>
     </html>
   );

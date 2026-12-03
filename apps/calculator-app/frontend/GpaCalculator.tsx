@@ -13,6 +13,7 @@ import {
 } from "@/apps/calculator-app/backend/gpa";
 import { AddCourseDialog, type AddCourseDialogHandle } from "./AddCourseDialog";
 import { GpaResults } from "./GpaResults";
+import { searchDemoCourses } from "@/utils/demo/fixtures";
 
 function toGpaCourse(course: DisplayUserCourse): GpaCourse {
   return {
@@ -102,6 +103,8 @@ type CourseField = "season" | "year" | "letterGrade" | "percentGrade";
 
 type GpaCalculatorProps = {
   courses: DisplayUserCourse[];
+  preview?: boolean;
+  onCoursesChange?: (courses: DisplayUserCourse[]) => void;
 };
 
 function dropdownWidth(label: string) {
@@ -129,7 +132,7 @@ function isPercentDraft(value: string) {
   return /^\d{1,3}(\.\d{0,2})?$/.test(value) && Number(value) <= 100;
 }
 
-export function GpaCalculator({ courses: loadedCourses }: GpaCalculatorProps) {
+export function GpaCalculator({ courses: loadedCourses, preview = false, onCoursesChange }: GpaCalculatorProps) {
   const addCourseDialogRef = useRef<AddCourseDialogHandle>(null);
   const [courses, setCourses] = useState(loadedCourses);
   const [editing, setEditing] = useState(false);
@@ -154,8 +157,10 @@ export function GpaCalculator({ courses: loadedCourses }: GpaCalculatorProps) {
     setDeletingId(id);
 
     try {
-      await deleteUserCourse(id);
-      setCourses((current) => current.filter((course) => course.id !== id));
+      if (!preview) await deleteUserCourse(id);
+      const remaining = courses.filter((course) => course.id !== id);
+      setCourses(remaining);
+      onCoursesChange?.(remaining);
       setWhatIfChanges((current) => {
         const next = { ...current };
         delete next[id];
@@ -228,8 +233,9 @@ export function GpaCalculator({ courses: loadedCourses }: GpaCalculatorProps) {
     setSaveError(null);
 
     try {
-      const saved = await updateUserCourses(courses);
+      const saved = preview ? courses : await updateUserCourses(courses);
       setCourses(saved);
+      onCoursesChange?.(saved);
       setEditing(false);
     } catch {
       setSaveError("Couldn't save these changes. Try again.");
@@ -250,6 +256,18 @@ export function GpaCalculator({ courses: loadedCourses }: GpaCalculatorProps) {
   }
 
   async function appendCourse(course: CourseSelection) {
+    if (preview) {
+      if (courses.some((existing) => existing.courseName === course.courseName.trim())) {
+        throw new Error("This course is already in your list.");
+      }
+      const next = [...courses, {
+        id: `demo-local-${crypto.randomUUID()}`, courseName: course.courseName.trim(),
+        season: "Fall", year: defaultYear, letterGrade: "", percentGrade: "", credits: String(course.units ?? 3),
+      }];
+      setCourses(next);
+      onCoursesChange?.(next);
+      return;
+    }
     const saved = await addUserCourse({
       ...course,
       season: "Fall",
@@ -260,8 +278,8 @@ export function GpaCalculator({ courses: loadedCourses }: GpaCalculatorProps) {
       throw new Error("This course is already in your list.");
     }
 
-    setCourses((current) => [
-      ...current,
+    const next = [
+      ...courses,
       {
         id: saved.course.id,
         courseName: course.courseName.trim(),
@@ -271,7 +289,9 @@ export function GpaCalculator({ courses: loadedCourses }: GpaCalculatorProps) {
         percentGrade: "",
         credits: saved.course.units,
       },
-    ]);
+    ];
+    setCourses(next);
+    onCoursesChange?.(next);
   }
 
   const displayCourses = courses.map((course) =>
@@ -284,7 +304,8 @@ export function GpaCalculator({ courses: loadedCourses }: GpaCalculatorProps) {
   const cgpaResult = calculateCgpa(gpaCourses);
 
   return (
-    <main className="flex-1 bg-white px-6 py-6">
+    <main className="tool-page gpa-page flex-1 px-6 py-6">
+      {preview ? <p className="preview-tool-notice">Sample GPA data · Changes stay in memory and reset when you leave this page.</p> : null}
       <section aria-label="Course grades">
         <h1 className="text-lg font-semibold text-neutral-900">Courses</h1>
         <div className="mt-4 flex items-center justify-between gap-2">
@@ -324,7 +345,7 @@ export function GpaCalculator({ courses: loadedCourses }: GpaCalculatorProps) {
               <h2 className="text-sm font-semibold text-neutral-900">
                 {section.title}
               </h2>
-              <ul className="mt-3 grid grid-cols-3 gap-3">
+              <ul className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
                 {section.courses.map((course) => {
                   const adjusting = editing || whatIfEnabled;
 
@@ -482,7 +503,7 @@ export function GpaCalculator({ courses: loadedCourses }: GpaCalculatorProps) {
         cgpa={cgpaResult.gpa}
         totalUnits={cgpaResult.units}
       />
-      <AddCourseDialog ref={addCourseDialogRef} onAdd={appendCourse} />
+      <AddCourseDialog ref={addCourseDialogRef} onAdd={appendCourse} search={preview ? searchDemoCourses : undefined} />
     </main>
   );
 }
