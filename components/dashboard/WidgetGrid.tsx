@@ -1,6 +1,6 @@
 "use client";
 import { useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react";
-import { DndContext, KeyboardSensor, PointerSensor, closestCenter, pointerWithin, useDroppable, useSensor, useSensors, type CollisionDetection, type DragEndEvent, type DragOverEvent, type DragStartEvent } from "@dnd-kit/core";
+import { DndContext, KeyboardSensor, PointerSensor, type PointerSensorProps, closestCenter, pointerWithin, useDroppable, useSensor, useSensors, type CollisionDetection, type DragEndEvent, type DragOverEvent, type DragStartEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useLocalPreference } from "./useLocalPreference";
@@ -10,6 +10,26 @@ import { isStoredLayout, normalizeLayout, placeWidget, sizeLabels, sizes, starte
 export { widgetCatalog, type WidgetId } from "./widgets";
 
 const columns = [0, 1, 2];
+const holdDelay = 280;
+/** Controls inside a card keep working while arranging; holding them never picks the card up. */
+const holdIgnored = "button, input, textarea, select, label, [contenteditable], [data-drag-handle]";
+const canHold = (target: EventTarget | null) => target instanceof Element && !target.closest(holdIgnored);
+const isHandle = (target: EventTarget | null) => target instanceof Element && Boolean(target.closest("[data-drag-handle]"));
+const primaryPointerDown = PointerSensor.activators[0];
+type ActivatorEvent = Parameters<typeof primaryPointerDown.handler>[0];
+type ActivatorOptions = Parameters<typeof primaryPointerDown.handler>[1];
+/**
+ * One pointer sensor, two feels: grab handles pick a widget up as soon as it moves a few pixels;
+ * while customizing, pressing and holding anywhere else on a widget picks it up, like a phone home
+ * screen. (dnd-kit keeps one listener per event name, so this cannot be two separate sensors.)
+ */
+class WidgetPointerSensor extends PointerSensor {
+  constructor(props: PointerSensorProps) {
+    const activationConstraint = isHandle(props.event.target) ? { distance: 6 } : { delay: holdDelay, tolerance: 8 };
+    super({ ...props, options: { ...props.options, activationConstraint } });
+  }
+  static activators = [{ eventName: "onPointerDown" as const, handler: (event: ActivatorEvent, options: ActivatorOptions) => (isHandle(event.nativeEvent.target) || canHold(event.nativeEvent.target)) && primaryPointerDown.handler(event, options) }];
+}
 const isColumn = (id: unknown) => String(id).startsWith("column-");
 /** Prefer the widget under the pointer; fall back to its column, then to the nearest widget. */
 const collision: CollisionDetection = (args) => {
@@ -50,7 +70,23 @@ function ResizeHandle({ label, size, onSize }: { label: string; size: WidgetSize
 function WidgetShell({ item, order, editing, selected, onSelect, onHide, onSize, children }: { item: Placement; order: number; editing: boolean; selected: boolean; onSelect: () => void; onHide: () => void; onSize: (size: WidgetSize) => void; children: ReactNode }) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: item.id });
   const label = widgetCatalog[item.id].label;
-  const handle = { ...attributes, ...listeners, ref: setActivatorNodeRef, "aria-roledescription": "movable widget" };
+  const handle = { ...attributes, ...listeners, ref: setActivatorNodeRef, "aria-roledescription": "movable widget", "data-drag-handle": "" };
+  const [holding, setHolding] = useState(false);
+  const holdStart = useRef({ x: 0, y: 0 });
+  // Visual press while the hold timer runs. dnd-kit owns the real activation; this only mirrors it.
+  function holdDown(event: PointerEvent<HTMLElement>) {
+    if (editing && event.isPrimary && event.button === 0 && canHold(event.target)) {
+      holdStart.current = { x: event.clientX, y: event.clientY };
+      setHolding(true);
+      const release = () => setHolding(false);
+      window.addEventListener("pointerup", release, { once: true });
+      window.addEventListener("pointercancel", release, { once: true });
+    }
+    listeners?.onPointerDown?.(event);
+  }
+  function holdMove(event: PointerEvent<HTMLElement>) {
+    if (holding && !isDragging && Math.hypot(event.clientX - holdStart.current.x, event.clientY - holdStart.current.y) > 8) setHolding(false);
+  }
   // While arranging, a click picks the widget instead of following its links.
   function pick(event: MouseEvent<HTMLElement>) {
     if (!editing) return;
@@ -58,8 +94,10 @@ function WidgetShell({ item, order, editing, selected, onSelect, onHide, onSize,
     if ((event.target as HTMLElement).closest("a")) event.preventDefault();
   }
   return <section ref={setNodeRef} id={`widget-${item.id}`} aria-label={label} tabIndex={-1} onClickCapture={pick}
+    // Only the pointer listener goes on the card: keyboard drags stay on the handle, so typing in a note never moves it.
+    onPointerDown={editing ? holdDown : undefined} onPointerMove={editing ? holdMove : undefined}
     style={{ transform: CSS.Translate.toString(transform), transition, "--i": order } as CSSProperties}
-    className={`dashboard-card card-${item.id} size-${item.size} ${editing ? "widget-editable" : ""} ${selected && editing ? "widget-selected" : ""} ${isDragging ? "widget-dragging" : ""}`}>
+    className={`dashboard-card card-${item.id} size-${item.size} ${editing ? "widget-editable" : ""} ${selected && editing ? "widget-selected" : ""} ${isDragging ? "widget-dragging" : ""} ${holding && !isDragging ? "widget-holding" : ""}`}>
     {editing
       ? <div className="widget-edit-bar">
         <button type="button" className="drag-handle" aria-label={`Move ${label}`} {...handle}><Grip /><span>{label}</span></button>
@@ -86,7 +124,10 @@ export function WidgetGrid({ namespace, view, editing, onDone, studyMode, conten
   const [activeId, setActiveId] = useState<WidgetId | null>(null);
   const [savedTick, setSavedTick] = useState(0);
   const [announcement, setAnnouncement] = useState("");
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
+  const sensors = useSensors(
+    useSensor(WidgetPointerSensor),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
   const id = useId();
   const visible = layout.filter((item) => studyMode ? ["assignments", "focus"].includes(item.id) : item.visible);
 
@@ -104,6 +145,8 @@ export function WidgetGrid({ namespace, view, editing, onDone, studyMode, conten
   function onDragStart({ active }: DragStartEvent) {
     setActiveId(active.id as WidgetId);
     setSelected(active.id as WidgetId);
+    // A small tick on phones confirms the pickup, like a home-screen long press.
+    navigator.vibrate?.(12);
   }
   // Crossing into another column moves the widget there right away, so its neighbours make room live.
   function onDragOver({ active, over }: DragOverEvent) {

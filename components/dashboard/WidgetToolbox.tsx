@@ -63,7 +63,7 @@ export function WidgetToolbox({ view, layout, selected, onSelect, onUpdate, onMo
         <label className="toolbox-search"><Icon name="search" /><span className="sr-only">Find a widget</span><input type="search" placeholder="Find a widget" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
         <p className="toolbox-eyebrow">Your toolbox</p>
         <ul>{filters.map((item) => <li key={item.id}><button type="button" aria-pressed={filter === item.id} onClick={() => setFilter(item.id)}>{item.label}<span>{widgetIds.filter((id) => inFilter(id, item.id)).length}</span></button></li>)}</ul>
-        <div className="toolbox-tip"><Icon name="widgets" /><strong>Your rules.</strong><p>Grab a widget’s handle to move it. Drag a corner to resize it.</p><button type="button" className="text-button" onClick={onReset}>Reset to starter layout</button></div>
+        <div className="toolbox-tip"><Icon name="widgets" /><strong>Your rules.</strong><p>Press and hold any widget to pick it up. Drag a corner to resize it.</p><button type="button" className="text-button" onClick={onReset}>Reset to starter layout</button></div>
       </aside>
       <div className="toolbox-catalog">
         <div className="toolbox-catalog-head"><h3>Built for your everyday</h3><span>Showing {shown.length} of {widgetIds.length}</span></div>

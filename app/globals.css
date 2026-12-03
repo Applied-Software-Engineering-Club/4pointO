@@ -841,3 +841,12 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; padding: 2px 5
 .next-professor { text-decoration: underline; text-decoration-color: #ffffff80; text-underline-offset: 3px; }
 .next-professor:hover { text-decoration-color: white; }
 .size-small .professor-chips button:nth-child(n + 3), .size-small .professor-list li:nth-child(n + 3), .size-small .prof-detail blockquote { display: none; }
+
+/* Press and hold to pick up: the card sinks while the hold timer runs, then lifts into the drag. */
+.widget-editable { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.widget-editable textarea, .widget-editable input { user-select: text; -webkit-user-select: text; }
+.is-customizing .widget-holding { animation: none; scale: .965; box-shadow: 0 0 0 3px #259cf459, 0 6px 16px #2223221a !important; transition: scale 280ms cubic-bezier(.3, 0, .2, 1), box-shadow 280ms; cursor: grabbing; }
+.widget-holding::before { content: ''; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; background: conic-gradient(from -90deg, #259cf433 var(--hold, 0%), transparent 0); animation: hold-fill 280ms linear forwards; }
+@property --hold { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+@keyframes hold-fill { to { --hold: 100%; } }
+.widget-dragging { transition: scale 180ms var(--ease-spring), rotate 180ms var(--ease-spring), box-shadow 180ms; }
