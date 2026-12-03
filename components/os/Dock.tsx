@@ -54,7 +54,7 @@ export function Dock() {
   }
 
   return <div className="os-dock-layer">
-    <p className="os-tagline">Your space. Your pace.</p>
+    <span aria-hidden="true" />
     <nav className="os-dock" aria-label="Apps" onPointerMove={magnify} onPointerLeave={settle}>
       {osApps.map((app, index) => {
         const active = isActive(app, pathname, params);

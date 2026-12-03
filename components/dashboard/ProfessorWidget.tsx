@@ -71,7 +71,7 @@ export function ProfessorWidget({ search, suggestions, signedIn, preview }: { se
   }
 
   return <>
-    <div className="card-heading"><h2>Know before you enroll</h2><Link href={query ? professorHref(query) : "/rate-my-professor"} className="card-link" transitionTypes={["app-open"]}>Rate My Professor<Icon name="arrow" /></Link></div>
+    <div className="card-heading"><Link href={query ? professorHref(query) : "/rate-my-professor"} className="card-link" transitionTypes={["app-open"]}>Rate My Professor<Icon name="arrow" /></Link></div>
     <form className="professor-search" role="search" onSubmit={(event) => { event.preventDefault(); if (professorQuery(query).length >= 2) pick(query); }}>
       <Icon name="search" />
       <label htmlFor="professor-widget-search" className="sr-only">Search SJSU professors</label>
@@ -81,7 +81,7 @@ export function ProfessorWidget({ search, suggestions, signedIn, preview }: { se
     <div className="professor-results" aria-live="polite" aria-busy={status.state === "loading"}>
       {status.state === "idle" && (suggestions.length
         ? <><p className="professor-hint">Your professors this term</p><div className="professor-chips">{suggestions.slice(0, 4).map((item) => <button type="button" key={item.name} onClick={() => pick(item.name)}><span className={`prof-dot tile-${tone(professorQuery(item.name))}`} />{professorQuery(item.name)}<small>{item.course}</small></button>)}</div></>
-        : <p className="professor-hint">Search any SJSU professor by name to see what students say.</p>)}
+        : null)}
       {status.state === "loading" && !status.results.length && <ul className="professor-list" aria-hidden="true">{[0, 1].map((row) => <li key={row} className="prof-skeleton"><i /><span /></li>)}</ul>}
       {status.state === "error" && <p className="professor-hint">Couldn’t reach professor search. Try again in a moment.</p>}
       {status.state !== "idle" && status.state !== "error" && status.results.length > 0 && <ul className={`professor-list ${status.state === "loading" ? "is-stale" : ""}`}>

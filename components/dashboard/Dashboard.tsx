@@ -10,7 +10,7 @@ import { useOsActionListener } from "../os/useOsAction";
 import type { OsAction } from "../os/apps";
 
 function greeting(hour: number) {
-  return hour < 5 ? "Burning the midnight oil" : hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  return hour >= 5 && hour < 12 ? "Good morning" : hour >= 12 && hour < 17 ? "Good afternoon" : "Good evening";
 }
 /** Colored widgets catch a soft light under the pointer, like glass on a desk. */
 function spotlight(event: PointerEvent<HTMLElement>) {
