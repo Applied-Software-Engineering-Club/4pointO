@@ -1,11 +1,13 @@
 "use client";
 
 import { useRef, useState, type FormEvent, type MouseEvent } from "react";
-import {
-  searchCourses,
-  type CatalogCourse,
-} from "@/apps/calculator-app/backend/course-service";
+import { searchCourses } from "@/apps/calculator-app/backend/courses/searchCourses";
+import type { CatalogCourse } from "@/apps/calculator-app/backend/course-service";
 import type { TranscriptCourse } from "@/apps/course-planner/backend/parseTranscript";
+import { auditDegree, type DegreeProgram } from "@/apps/course-planner/backend/degreeAudit";
+import csProgram from "@/utils/data/programs/computer-science-bs.json";
+import { DegreeChecklist } from "./DegreeChecklist";
+import { ProfessorSearch } from "./ProfessorSearch";
 
 function unitsLabel(course: CatalogCourse) {
   return course.units_min === course.units_max
@@ -21,6 +23,10 @@ const seasonOrder: Record<string, number> = {
   Summer: 2,
   Fall: 3,
 };
+
+const recordTabs = ["Taken courses", "Checklist"] as const;
+
+type RecordTab = (typeof recordTabs)[number];
 
 function termRank(title: string) {
   const [season, year = ""] = title.split(" ");
@@ -53,7 +59,9 @@ export function CoursePlanner() {
   const [hasSearched, setHasSearched] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
   const [planned, setPlanned] = useState<CatalogCourse[]>([]);
+  const [selectedCourse, setSelectedCourse] = useState<CatalogCourse | null>(null);
   const [previousCourses, setPreviousCourses] = useState<PreviousCourse[]>([]);
+  const [recordTab, setRecordTab] = useState<RecordTab>("Taken courses");
   const [transcriptStatus, setTranscriptStatus] = useState<
     "idle" | "reading" | "error"
   >("idle");
@@ -63,7 +71,8 @@ export function CoursePlanner() {
 
   const plannedIds = new Set(planned.map((course) => course.catalog_course_id));
 
-  function openCourseModal() {
+  function openCourseModal(course: CatalogCourse) {
+    setSelectedCourse(course);
     dialogRef.current?.showModal();
   }
 
@@ -96,11 +105,9 @@ export function CoursePlanner() {
     try {
       const normalized = query.trim();
       setResults(normalized ? await searchCourses(normalized) : []);
-    } catch (error) {
+    } catch {
       setResults([]);
-      setSearchError(
-        error instanceof Error ? error.message : "Unable to search courses.",
-      );
+      setSearchError("Couldn't search courses.");
     } finally {
       setLoading(false);
     }
@@ -169,6 +176,10 @@ export function CoursePlanner() {
   }
 
   const previousTerms = coursesByTerm(previousCourses);
+  const audit =
+    previousCourses.length > 0
+      ? auditDegree(csProgram as unknown as DegreeProgram, previousCourses)
+      : null;  
 
   return (
     <main className="flex-1 bg-white px-6 py-6">
@@ -182,7 +193,9 @@ export function CoursePlanner() {
           Upload Transcript
         </button>
       </div>
-      <form className="mt-4 max-w-lg" onSubmit={runSearch}>
+      <div className="mt-4 grid grid-cols-1 gap-8 lg:grid-cols-2">
+      <div className="min-w-0">
+      <form className="max-w-lg" onSubmit={runSearch}>
         <label
           className="block text-sm font-medium text-neutral-900"
           htmlFor="course-search"
@@ -226,7 +239,7 @@ export function CoursePlanner() {
                 >
                   <button
                     type="button"
-                    onClick={openCourseModal}
+                    onClick={() => openCourseModal(course)}
                     className="w-full text-left"
                   >
                     <p className="text-sm font-medium">{course.code}</p>
@@ -249,69 +262,129 @@ export function CoursePlanner() {
           </ul>
         )}
       </div>
+      </div>
+      <div className="min-w-0 max-w-lg">
+        <ProfessorSearch />
+      </div>
+      </div>
 
-      {previousTerms.length > 0 ? (
-        <section className="mt-8" aria-label="Previous courses">
-          <h2 className="text-sm font-semibold text-neutral-900">Previous courses</h2>
-          <div className="mt-6 flex flex-col gap-8">
-            {previousTerms.map((section) => (
-              <section key={section.title} aria-label={section.title}>
-                <h3 className="text-sm font-semibold text-neutral-900">
-                  {section.title}
-                </h3>
-                <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {section.courses.map((course) => (
-                    <li
-                      key={course.id}
-                      className="rounded-xl border border-neutral-200 bg-neutral-50 p-4"
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <h4 className="text-base font-semibold text-neutral-900">
-                          {course.code}
-                        </h4>
-                        <button
-                          type="button"
-                          aria-label={`Remove ${course.code}`}
-                          onClick={() => removePreviousCourse(course.id)}
-                          className="inline-flex size-6 shrink-0 items-center justify-center text-lg leading-none font-semibold text-red-600 hover:text-red-700"
+      <div className="mt-8">
+        <div
+          role="tablist"
+          aria-label="Course records"
+          className="inline-flex rounded-xl border border-neutral-200 bg-white p-1 shadow-sm"
+        >
+          {recordTabs.map((name) => {
+            const selected = recordTab === name;
+            const tabId = name === "Taken courses" ? "record-tab-courses" : "record-tab-checklist";
+            const panelId = name === "Taken courses" ? "record-panel-courses" : "record-panel-checklist";
+
+            return (
+              <button
+                key={name}
+                type="button"
+                role="tab"
+                id={tabId}
+                aria-selected={selected}
+                aria-controls={panelId}
+                onClick={() => setRecordTab(name)}
+                className={
+                  selected
+                    ? "rounded-lg bg-neutral-900 px-4 py-1.5 text-sm font-medium text-white"
+                    : "rounded-lg px-4 py-1.5 text-sm font-medium text-neutral-900 hover:bg-neutral-50"
+                }
+              >
+                {name}
+              </button>
+            );
+          })}
+        </div>
+        {recordTab === "Taken courses" ? (
+          <section
+            id="record-panel-courses"
+            role="tabpanel"
+            aria-labelledby="record-tab-courses"
+            className="mt-6"
+          >
+            {previousTerms.length === 0 ? (
+              <p className="text-sm text-neutral-500">
+                Upload a transcript to see courses you have taken.
+              </p>
+            ) : (
+              <div className="flex flex-col gap-8">
+                {previousTerms.map((section) => (
+                  <section key={section.title} aria-label={section.title}>
+                    <h2 className="text-sm font-semibold text-neutral-900">
+                      {section.title}
+                    </h2>
+                    <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                      {section.courses.map((course) => (
+                        <li
+                          key={course.id}
+                          className="rounded-xl border border-neutral-200 bg-neutral-50 p-4"
                         >
-                          ×
-                        </button>
-                      </div>
-                      {course.title ? (
-                        <p className="mt-1 text-sm text-neutral-600">{course.title}</p>
-                      ) : null}
-                      <div className="mt-4 grid grid-cols-3 gap-3">
-                        <div>
-                          <p className="text-xs font-medium text-neutral-500">
-                            Letter grade
-                          </p>
-                          <p className="mt-1 text-sm font-medium text-neutral-900">
-                            {course.letterGrade || "—"}
-                          </p>
-                        </div>
-                        <div>
-                          <p className="text-xs font-medium text-neutral-500">Credits</p>
-                          <p className="mt-1 text-sm font-medium text-neutral-900">
-                            {course.units || "—"}
-                          </p>
-                        </div>
-                        <div>
-                          <p className="text-xs font-medium text-neutral-500">Grade points</p>
-                          <p className="mt-1 text-sm font-medium text-neutral-900">
-                            {course.points || "—"}
-                          </p>
-                        </div>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))}
+                          <div className="flex items-start justify-between gap-3">
+                            <h3 className="text-base font-semibold text-neutral-900">
+                              {course.code}
+                            </h3>
+                            <button
+                              type="button"
+                              aria-label={`Remove ${course.code}`}
+                              onClick={() => removePreviousCourse(course.id)}
+                              className="inline-flex size-6 shrink-0 items-center justify-center text-lg leading-none font-semibold text-red-600 hover:text-red-700"
+                            >
+                              ×
+                            </button>
+                          </div>
+                          {course.title ? (
+                            <p className="mt-1 text-sm text-neutral-600">{course.title}</p>
+                          ) : null}
+                          <div className="mt-4 grid grid-cols-3 gap-3">
+                            <div>
+                              <p className="text-xs font-medium text-neutral-500">
+                                Letter grade
+                              </p>
+                              <p className="mt-1 text-sm font-medium text-neutral-900">
+                                {course.letterGrade || "—"}
+                              </p>
+                            </div>
+                            <div>
+                              <p className="text-xs font-medium text-neutral-500">Credits</p>
+                              <p className="mt-1 text-sm font-medium text-neutral-900">
+                                {course.units || "—"}
+                              </p>
+                            </div>
+                            <div>
+                              <p className="text-xs font-medium text-neutral-500">Grade points</p>
+                              <p className="mt-1 text-sm font-medium text-neutral-900">
+                                {course.points || "—"}
+                              </p>
+                            </div>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                ))}
+              </div>
+            )}
+          </section>
+        ) : (
+          <div
+            id="record-panel-checklist"
+            role="tabpanel"
+            aria-labelledby="record-tab-checklist"
+          >
+            {audit ? (
+              <DegreeChecklist audit={audit} />
+            ) : (
+              <p className="mt-6 text-sm text-neutral-500">
+                Upload a transcript to see your degree checklist.
+              </p>
+            )}
           </div>
-        </section>
-      ) : null}
-
+        )}
+      </div>
       <section className="mt-8" aria-label="Planned courses">
         <h2 className="text-sm font-semibold text-neutral-900">Your plan</h2>
         {planned.length === 0 ? (
@@ -328,7 +401,7 @@ export function CoursePlanner() {
                 <div className="flex items-start justify-between gap-3">
                   <button
                     type="button"
-                    onClick={openCourseModal}
+                    onClick={() => openCourseModal(course)}
                     className="min-w-0 flex-1 text-left"
                   >
                     <h3 className="text-base font-semibold text-neutral-900">
@@ -369,6 +442,16 @@ export function CoursePlanner() {
             ×
           </button>
         </div>
+        {selectedCourse ? (
+          <section aria-label="Prerequisites">
+            <h2 className="text-sm font-semibold text-neutral-900">Prerequisites</h2>
+            <p className="mt-1 text-sm whitespace-pre-wrap text-neutral-600">
+              {selectedCourse.prerequisites ?? "None listed"}
+            </p>
+            <h2 className="mt-4 text-sm font-semibold text-neutral-900">Minimum grade</h2>
+            <p className="mt-1 text-sm text-neutral-600">C-</p>
+          </section>
+        ) : null}
       </dialog>
       <dialog
         ref={transcriptDialogRef}

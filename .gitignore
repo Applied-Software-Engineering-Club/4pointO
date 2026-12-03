@@ -51,3 +51,6 @@ utils/data/courses.json
 
 # local browser artifacts
 .dashboard-qa/
+
+# professor-course snapshot scraped from a class schedule
+utils/data/professor-courses.json
