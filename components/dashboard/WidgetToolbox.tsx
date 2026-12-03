@@ -35,7 +35,7 @@ export function WidgetToolbox({ view, layout, selected, onSelect, onUpdate, onMo
   const placement = (id: WidgetId) => layout.find((item) => item.id === id)!;
   const inFilter = (id: WidgetId, which: Filter) => which === "all" || (which === "added" ? placement(id).visible : widgetCatalog[id].category === which);
   const term = query.trim().toLowerCase();
-  const shown = widgetIds.filter((id) => inFilter(id, filter) && `${widgetCatalog[id].label} ${widgetCatalog[id].blurb}`.toLowerCase().includes(term));
+  const shown = widgetIds.filter((id) => inFilter(id, filter) && widgetCatalog[id].label.toLowerCase().includes(term));
   const current = placement(selected);
   const meta = widgetCatalog[selected];
   const stack = layout.filter((item) => item.visible && item.column === current.column).map((item) => item.id);
@@ -48,7 +48,7 @@ export function WidgetToolbox({ view, layout, selected, onSelect, onUpdate, onMo
       <button type="button" className="icon-button" aria-label="Done editing" onClick={onDone}><Icon name="close" /></button>
     </div>
     <div className="toolbox-heading">
-      <div><h2 id="toolbox-title">A desktop that works like you.</h2><p>Add, remove, resize and rearrange your widgets.</p></div>
+      <div><h2 id="toolbox-title">A desktop that works like you.</h2></div>
       <div className="toolbox-heading-actions">
         <label className="workspace-select"><span>Editing workspace</span>
           <select value={view} onChange={(event) => router.push(event.target.value === "overview" ? "/?mode=customize" : `/?view=${event.target.value}&mode=customize`)}>
@@ -76,7 +76,6 @@ export function WidgetToolbox({ view, layout, selected, onSelect, onUpdate, onMo
                 <span className="preview-eyebrow">{info.preview.eyebrow}</span><strong>{info.preview.headline}</strong><span>{info.preview.detail}</span>
               </button>
               <div className="toolbox-card-meta"><h4>{info.label}</h4>{selected === id && <span className="chip">Selected</span>}</div>
-              <p>{info.blurb}</p>
               <div className="toolbox-card-foot">
                 <span className="size-scale" aria-label={`Size: ${sizeLabels[item.size]}`}>{sizes.map((size) => <b key={size} className={item.size === size ? "on" : ""}>{size[0].toUpperCase()}</b>)}</span>
                 {item.visible

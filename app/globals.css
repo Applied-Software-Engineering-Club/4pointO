@@ -545,7 +545,6 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; padding: 2px 5
 .command-palette .search-results small { font-size: 10px; color: var(--muted); }
 .command-palette .search-results li > .icon { width: 14px; height: 14px; opacity: 0; transform: translate(-4px, 4px); transition: opacity 150ms, transform 150ms; }
 .command-palette .search-results li.is-active > .icon { opacity: 1; transform: none; }
-.palette-empty { padding: 20px 12px; font-size: 12px; color: var(--muted); }
 .palette-footer { display: flex; gap: 16px; margin: 0; padding: 9px 12px 5px; border-top: 1px solid var(--border); font-size: 10px; color: var(--muted); }
 .palette-footer span { display: inline-flex; align-items: center; gap: 4px; }
 .notification-panel { animation: palette-in 200ms var(--ease-out); transform-origin: top right; }
