@@ -8,6 +8,7 @@ import { emptyDashboard, type DashboardData } from "./model";
 import { Icon } from "./Icon";
 import { FocusTimer } from "./FocusTimer";
 import { useLocalPreference } from "./useLocalPreference";
+import { celebrate, useCountUp } from "../os/motion";
 import type { WidgetId } from "./WidgetGrid";
 
 const isString = (value: unknown): value is string => typeof value === "string";
@@ -36,9 +37,11 @@ export function useDashboardWidgets({ data, preview, studyMode, setStudyMode, em
   const [taskMessage, setTaskMessage] = useState("");
   const shown = empty ? emptyDashboard(data.date) : data;
   const assignments = shown.assignments.map((task) => ({ ...task, completed: preview ? completedIds.includes(task.id) ? !task.completed : task.completed : liveCompleted[task.id] ?? task.completed }));
-  async function toggleTask(id: string) {
+  async function toggleTask(id: string, origin: Element) {
     const task = assignments.find((item) => item.id === id);
     if (!task || pendingTasks.current.has(id)) return;
+    // Finishing the last thing on the list deserves a bigger moment than finishing one.
+    if (!task.completed) celebrate(origin, assignments.filter((item) => !item.completed).length === 1 ? { pieces: 42, spread: 1.7 } : {});
     if (preview) { setCompletedIds(completedIds.includes(id) ? completedIds.filter((item) => item !== id) : [...completedIds, id]); return; }
     pendingTasks.current.add(id);
     setLiveCompleted((current) => ({ ...current, [id]: !task.completed }));
@@ -46,6 +49,7 @@ export function useDashboardWidgets({ data, preview, studyMode, setStudyMode, em
     catch { setLiveCompleted((current) => ({ ...current, [id]: task.completed })); setTaskMessage("Couldn’t save this assignment. Try again."); }
     finally { pendingTasks.current.delete(id); }
   }
+  const semesterGpa = useCountUp(shown.semesterGpa);
   const upcoming = assignments.filter((task) => !task.completed);
   const completed = assignments.filter((task) => task.completed);
   const todayTasks = upcoming.filter((task) => task.dueDate?.slice(0, 10) === data.date).length;
@@ -65,7 +69,7 @@ export function useDashboardWidgets({ data, preview, studyMode, setStudyMode, em
     </>,
     gpa: <>
       <div className="card-heading"><h2>Looking good{shown.name ? `, ${shown.name}` : ""}</h2><ArrowLink href="/gpa-calc">Grades</ArrowLink></div>
-      {shown.semesterGpa === null && shown.cumulativeGpa === null ? <Empty href="/gpa-calc" action="Open GPA calculator">A fresh start. Add your courses and grades to see your GPA.</Empty> : <><div className="gpa-metric"><span className="gpa-number">{shown.semesterGpa?.toFixed(2) ?? "—"}</span><div><strong>Semester GPA ↗</strong><span>{shown.term} · 4.00 scale</span></div></div><p className="gpa-secondary">Cumulative GPA <strong>{shown.cumulativeGpa?.toFixed(2) ?? "Not available"}</strong>{preview && <span> · Sample data</span>}</p><Link href="/gpa-calc" className="what-if">What could your next A change?<Icon name="arrow" /></Link></>}
+      {shown.semesterGpa === null && shown.cumulativeGpa === null ? <Empty href="/gpa-calc" action="Open GPA calculator">A fresh start. Add your courses and grades to see your GPA.</Empty> : <><div className="gpa-metric"><span className="gpa-number" aria-label={shown.semesterGpa?.toFixed(2) ?? "Not available"}>{semesterGpa?.toFixed(2) ?? "—"}</span><div><strong>Semester GPA ↗</strong><span>{shown.term} · 4.00 scale</span></div></div><p className="gpa-secondary">Cumulative GPA <strong>{shown.cumulativeGpa?.toFixed(2) ?? "Not available"}</strong>{preview && <span> · Sample data</span>}</p><Link href="/gpa-calc" className="what-if">What could your next A change?<Icon name="arrow" /></Link></>}
     </>,
     degree: <>
       <div className="card-heading"><h2>Your next chapter</h2><ArrowLink href="/course-planner">Open planner</ArrowLink></div>
@@ -75,7 +79,7 @@ export function useDashboardWidgets({ data, preview, studyMode, setStudyMode, em
       <div className="card-heading"><h2>A little closer to done</h2><ArrowLink href="/syllabus-tracker">All assignments</ArrowLink></div>
       <div className="assignment-tabs" aria-label="Assignment view"><button aria-pressed={!completedView} onClick={() => setCompletedView(false)}>Upcoming <span>{upcoming.length}</span></button><button aria-pressed={completedView} onClick={() => setCompletedView(true)}>Completed <span>{completed.length}</span></button></div>
       {(completedView ? completed : assignments).length ? <ul className="assignment-list">{(completedView ? completed : [...upcoming, ...completed]).slice(0, 4).map((task) => <li key={task.id} className={task.completed ? "task-complete" : ""}>
-        <input type="checkbox" checked={task.completed} aria-label={`Mark ${task.title} ${task.completed ? "upcoming" : "complete"}`} onChange={() => void toggleTask(task.id)} />
+        <input type="checkbox" checked={task.completed} aria-label={`Mark ${task.title} ${task.completed ? "upcoming" : "complete"}`} onChange={(event) => void toggleTask(task.id, event.currentTarget)} />
         <div className="task-copy"><p>{task.title}</p><span>{task.course} · {task.dueDate ? format(parseISO(task.dueDate), "EEE, MMM d · h:mm a") : "No due date"}</span></div><span className={`status-chip ${task.completed ? "done" : ""}`}>{task.completed ? "Done" : "High"}</span>
       </li>)}</ul> : <Empty>{completedView ? "Completed work will appear here. One thing at a time." : "A little breathing room. No upcoming assignments."}</Empty>}
       <p className="metadata assignment-footer">{preview ? "Sample assignments · Check off to try it locally" : "Manage completion in the syllabus tracker"}</p>

@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { Lora, Plus_Jakarta_Sans } from "next/font/google";
+import { Suspense } from "react";
 import { NavBar } from "@/components/NavBar";
+import { BootSplash } from "@/components/os/BootSplash";
+import { bootScript } from "@/components/os/boot";
+import { Dock } from "@/components/os/Dock";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -26,11 +30,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       className={`${jakarta.variable} ${lora.variable} h-full antialiased`}
+      // The boot script marks a returning visit on <html> before React hydrates.
+      suppressHydrationWarning
     >
-      <body className="flex min-h-full flex-col font-sans">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
+      </head>
+      <body className="os-body flex min-h-full flex-col font-sans">
+        <BootSplash />
         <a className="skip-link" href="#workspace-content">Skip to content</a>
         <NavBar />
         <div id="workspace-content" className="workspace-content">{children}</div>
+        <Suspense fallback={null}><Dock /></Suspense>
       </body>
     </html>
   );

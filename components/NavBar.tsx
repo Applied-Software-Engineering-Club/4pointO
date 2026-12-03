@@ -18,11 +18,13 @@ export async function NavBar() {
   const user = preview ? null : await getAuthUser();
 
   return (
-    <header className="workspace-header">
+    <header className="workspace-header" style={{ viewTransitionName: "os-header" }}>
       <div className="header-brand">
         <Link
           href="/"
           className="wordmark"
+          aria-label="4pointO desktop"
+          transitionTypes={["app-close"]}
         >
           <Brand />
         </Link>

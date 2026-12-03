@@ -2,11 +2,13 @@ import { listUserCourses } from "@/apps/calculator-app/backend/courses/listUserC
 import { GradesWorkspace } from "@/components/grades/GradesWorkspace";
 import { isLocalPreview } from "@/utils/preview";
 import { demoGpaCourses } from "@/utils/demo/fixtures";
+import { AppWindow } from "@/components/os/AppWindow";
 
 export const dynamic = "force-dynamic";
 
 export default async function GpaCalcPage() {
-  if (isLocalPreview()) return <GradesWorkspace courses={demoGpaCourses} preview />;
+  // Grades keeps its own toolbar, so its window has no title bar of its own.
+  if (isLocalPreview()) return <AppWindow app="grades" chrome={false}><GradesWorkspace courses={demoGpaCourses} preview /></AppWindow>;
   const courses = await listUserCourses();
-  return <GradesWorkspace courses={courses} />;
+  return <AppWindow app="grades" chrome={false}><GradesWorkspace courses={courses} /></AppWindow>;
 }
