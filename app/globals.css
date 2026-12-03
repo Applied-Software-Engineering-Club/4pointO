@@ -30,7 +30,10 @@
   --font-serif: var(--font-lora), Georgia, serif;
 }
 * { box-sizing: border-box; }
-html { scroll-padding-bottom: 120px; }
+html { scroll-padding-bottom: 120px; scroll-behavior: smooth; }
+/* Scroll everywhere, without visible scroll bars. */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; width: 0; height: 0; }
 body { margin: 0; background: var(--canvas); color: var(--foreground); font-family: var(--font-jakarta), Arial, sans-serif; font-size: 14px; -webkit-font-smoothing: antialiased; }
 button, input, textarea, select { font: inherit; }
 button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
