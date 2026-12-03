@@ -18,6 +18,7 @@ export const widgetCatalog = {
   calendar: { label: "Calendar", category: "planning", tone: "plain", preview: { eyebrow: "Life, on one calendar", headline: "M T W T F", detail: "4 events today" } },
   notes: { label: "Quick notes", category: "personal", tone: "pink", preview: { eyebrow: "A thought worth keeping", headline: "Ask about the lab 4 extension", detail: "Personal · Auto-saved" } },
   courses: { label: "Semester courses", category: "academic", tone: "plain", preview: { eyebrow: "This semester", headline: "15 credits", detail: "5 courses" } },
+  finals: { label: "Finals", category: "academic", tone: "plain", preview: { eyebrow: "CS 146 · final is 25%", headline: "84%", detail: "needed for an A-" } },
   professor: { label: "Rate My Professor", category: "planning", tone: "orange", preview: { eyebrow: "Prof. Rivera", headline: "92% would retake", detail: "Difficulty ●●●○○ · 12 reviews" } },
   focus: { label: "Focus timer", category: "personal", tone: "focus", preview: { eyebrow: "One thing at a time", headline: "25:00", detail: "Make room for deep work." } },
 } as const satisfies Record<string, WidgetMeta>;
@@ -32,7 +33,7 @@ export type Placement = { id: WidgetId; column: number; size: WidgetSize; visibl
 
 const starter: Record<WorkspaceView, WidgetId[][]> = {
   overview: [["next", "gpa", "degree"], ["assignments", "calendar", "professor"], ["notes", "courses", "focus"]],
-  academic: [["next", "degree"], ["assignments", "calendar"], ["gpa", "courses", "professor"]],
+  academic: [["next", "degree"], ["assignments", "calendar", "finals"], ["gpa", "courses", "professor"]],
   personal: [["notes"], ["calendar"], ["focus"]],
 };
 

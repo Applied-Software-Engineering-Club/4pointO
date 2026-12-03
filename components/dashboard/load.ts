@@ -49,6 +49,7 @@ export async function loadDashboard(): Promise<DashboardData> {
     data.cumulativeGpa = calculateCgpa(mapped).gpa;
     data.courses = gpa.value.filter((course) => `${course.season} ${course.year}` === data.term).map((course) => ({
       id: course.id, code: course.courseName, title: "", grade: [course.percentGrade ? `${course.percentGrade}%` : "", course.letterGrade].filter(Boolean).join(" · ") || "No grade yet",
+      percent: course.percentGrade && Number.isFinite(Number(course.percentGrade)) ? Number(course.percentGrade) : null,
     }));
   }
   if (tasks.status === "fulfilled") {

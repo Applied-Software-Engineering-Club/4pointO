@@ -3,6 +3,8 @@ export type DashboardCourse = {
   code: string;
   title: string;
   grade: string;
+  /** Current percentage in the course, when the student has entered one. */
+  percent: number | null;
 };
 export type DashboardAssignment = {
   id: string;

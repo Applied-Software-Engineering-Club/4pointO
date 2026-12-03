@@ -19,6 +19,7 @@ export const demoDashboard: DashboardData = {
     id: course.id, code: course.courseName,
     title: ["Data structures & algorithms", "Computer architecture", "Linear algebra", "Elementary statistics", "Computers, ethics & society"][index],
     grade: `${course.percentGrade}% · ${course.letterGrade}`,
+    percent: Number(course.percentGrade),
   })),
   assignments: [
     { id: "demo-task-1", title: "Graph problem set", course: "CS 146", dueDate: "2026-10-19T23:59:00", completed: false },
