@@ -34,6 +34,7 @@ export async function loadDashboard(): Promise<DashboardData> {
   const data = emptyDashboard(date);
   const user = await getAuthUser();
   if (!user) return data;
+  data.signedIn = true;
   const name = user.user_metadata?.full_name ?? user.user_metadata?.name;
   data.name = typeof name === "string" ? name.split(" ")[0] : null;
   const [gpa, courses, tasks, schedule] = await Promise.allSettled([
@@ -65,6 +66,13 @@ export async function loadDashboard(): Promise<DashboardData> {
     const currentDay = (new Date(`${date}T12:00:00`).getDay() + 6) % 7;
     const clockParts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(now);
     const currentMinute = Number(clockParts.find((part) => part.type === "hour")?.value) * 60 + Number(clockParts.find((part) => part.type === "minute")?.value);
+    const seen = new Set<string>();
+    data.professors = courses.value.flatMap((course) => {
+      const name = course.professorName?.trim();
+      if (!name || seen.has(name.toLowerCase())) return [];
+      seen.add(name.toLowerCase());
+      return [{ name, course: course.courseNumber }];
+    });
     const classSlots = courses.value.flatMap((course) => {
       const start = minutes(course.courseStart), end = minutes(course.courseEnd);
       if (start === null || end === null || end <= start) return [];

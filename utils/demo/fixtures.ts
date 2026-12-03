@@ -41,6 +41,8 @@ export const demoDashboard: DashboardData = {
     time: "10:00–11:15 AM", location: "MacQuarrie 225 · Lecture 15", status: "Up next · Demo schedule",
   },
   degree: { completed: 60, total: 120, label: "B.S. Computer Science" },
+  professors: [{ name: "Elena Rivera", course: "CS 146" }, { name: "Marcus Chen", course: "CS 147" }, { name: "Priya Natarajan", course: "MATH 129A" }],
+  signedIn: true,
 };
 export async function searchDemoCourses(query: string): Promise<CatalogCourse[]> {
   return demoDashboard.courses.filter((course) => `${course.code} ${course.title}`.toLowerCase().includes(query.toLowerCase())).map((course) => ({

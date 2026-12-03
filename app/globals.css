@@ -786,3 +786,58 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; padding: 2px 5
   .toolbox-cards { grid-template-columns: minmax(0, 1fr); max-height: none; }
   .toolbox-inspector { display: block; }
 }
+
+/* ───────────────────────── Rate My Professor widget ───────────────────────── */
+.card-professor { background: var(--soft-orange); border-color: transparent; color: #4a2a0c; }
+.card-professor .card-link { color: #8a4a12; }
+.preview-orange { background: var(--soft-orange); color: #4a2a0c; }
+.preview-orange strong { font-size: 24px; }
+.mini-orange { background: var(--orange); }
+.professor-search { position: relative; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 14px; background: #fffefacc; box-shadow: inset 0 0 0 1px #ff851f26; transition: box-shadow 180ms, background 180ms; }
+.professor-search:focus-within { background: var(--surface); box-shadow: inset 0 0 0 2px var(--orange), 0 6px 18px #ff851f1f; }
+.professor-search .icon { width: 15px; height: 15px; color: #a0612a; }
+.professor-search input { flex: 1; min-width: 0; padding: 11px 0; border: 0; background: transparent; font-size: 12px; color: var(--foreground); }
+.professor-search input:focus-visible { outline: none !important; }
+.search-spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #ff851f40; border-top-color: var(--orange); animation: brand-spin 700ms linear infinite; }
+.professor-results { min-height: 64px; margin-top: 12px; }
+.professor-hint { margin: 0 0 8px; font-size: 10px; color: #8a5a2e; }
+.professor-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.professor-chips button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px 6px 7px; border: 0; border-radius: 20px; background: #fffefab3; font-size: 10.5px; font-weight: 600; color: #3b2410; animation: fade-up 320ms var(--ease-out) backwards; }
+.professor-chips button:nth-child(2) { animation-delay: 50ms; }
+.professor-chips button:nth-child(3) { animation-delay: 100ms; }
+.professor-chips button:nth-child(4) { animation-delay: 150ms; }
+.professor-chips button:hover { background: var(--surface); translate: 0 -1px; box-shadow: 0 4px 10px #ff851f1f; }
+.professor-chips small { font-size: 9px; font-weight: 500; color: #8a5a2e; }
+.prof-dot { width: 8px; height: 8px; border-radius: 50%; box-shadow: none; }
+.professor-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; transition: opacity 200ms; }
+.professor-list.is-stale { opacity: .55; }
+.professor-list > li { border-radius: 14px; background: #fffefab3; animation: fade-up 300ms var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 50ms); overflow: hidden; }
+.prof-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; background: transparent; text-align: left; }
+.prof-row:hover { background: #fffefa; }
+.prof-avatar { width: 30px; height: 30px; border-radius: 10px; font-size: 10px; font-weight: 800; letter-spacing: .3px; }
+.prof-main { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.prof-main strong { font-size: 12px; font-weight: 600; }
+.prof-main small { font-size: 9.5px; color: #8a5a2e; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.take-again { padding: 4px 7px; border-radius: 7px; background: var(--soft-green); color: #1f6640; font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.prof-detail { padding: 2px 12px 12px; animation: fade-up 260ms var(--ease-out); }
+.prof-detail dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 4px 0 10px; }
+.prof-detail dl > div { padding: 8px; border-radius: 10px; background: var(--soft-orange); }
+.prof-detail dt { font-size: 8.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; color: #8a5a2e; }
+.prof-detail dd { display: flex; align-items: center; gap: 6px; margin: 4px 0 0; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.difficulty-meter { display: inline-flex; gap: 2px; }
+.difficulty-meter i { width: 4px; height: 10px; border-radius: 2px; background: #ff851f33; }
+.difficulty-meter i.on { background: var(--orange); }
+.prof-detail blockquote { margin: 0 0 10px; font-family: var(--font-lora), Georgia, serif; font-size: 13px; line-height: 1.5; color: #3b2410; }
+.prof-detail cite { display: block; margin-top: 4px; font-family: var(--font-jakarta), Arial, sans-serif; font-style: normal; font-size: 9px; color: #8a5a2e; }
+.prof-open { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 700; color: #b0520a; }
+.prof-open .icon { width: 11px; height: 11px; transition: transform 180ms; }
+.prof-open:hover .icon { transform: translate(2px, -2px); }
+.prof-skeleton { display: flex; align-items: center; gap: 10px; padding: 8px 10px; }
+.prof-skeleton i { width: 30px; height: 30px; border-radius: 10px; }
+.prof-skeleton span { flex: 1; height: 12px; border-radius: 6px; }
+.prof-skeleton i, .prof-skeleton span { background: linear-gradient(90deg, #ffe0c4 0%, #fff3e6 50%, #ffe0c4 100%) 0 0 / 200% 100%; animation: shimmer 1.1s linear infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+.card-professor .metadata { color: #8a5a2e; }
+.next-professor { text-decoration: underline; text-decoration-color: #ffffff80; text-underline-offset: 3px; }
+.next-professor:hover { text-decoration-color: white; }
+.size-small .professor-chips button:nth-child(n + 3), .size-small .professor-list li:nth-child(n + 3), .size-small .prof-detail blockquote { display: none; }
