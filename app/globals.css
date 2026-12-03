@@ -850,3 +850,57 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; padding: 2px 5
 @property --hold { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
 @keyframes hold-fill { to { --hold: 100%; } }
 .widget-dragging { transition: scale 180ms var(--ease-spring), rotate 180ms var(--ease-spring), box-shadow 180ms; }
+
+/* ───────────────────────── Wallpaper: the sky follows the time on campus ───────────────────────── */
+@property --wall-base { syntax: '<color>'; inherits: true; initial-value: #f5f2eb; }
+@property --wall-a { syntax: '<color>'; inherits: true; initial-value: #dcebfb; }
+@property --wall-b { syntax: '<color>'; inherits: true; initial-value: #fdeec7; }
+@property --wall-c { syntax: '<color>'; inherits: true; initial-value: #dcefe2; }
+@property --on-wall { syntax: '<color>'; inherits: true; initial-value: #222322; }
+@property --on-wall-muted { syntax: '<color>'; inherits: true; initial-value: #74756e; }
+:root, html[data-daypart="day"] { --wall-base: #f5f2eb; --wall-a: #dcebfb; --wall-b: #fdeec7; --wall-c: #dcefe2; --on-wall: #222322; --on-wall-muted: #74756e; }
+html[data-daypart="dawn"] { --wall-base: #f7ede6; --wall-a: #ffcfb3; --wall-b: #e6d5f3; --wall-c: #cfe3f6; --on-wall: #2a2522; --on-wall-muted: #7d716a; }
+html[data-daypart="dusk"] { --wall-base: #f6e2d3; --wall-a: #ffb98a; --wall-b: #f4a0a4; --wall-c: #c3b1ea; --on-wall: #2b201c; --on-wall-muted: #80695e; }
+html[data-daypart="night"] { --wall-base: #111522; --wall-a: #283065; --wall-b: #163a55; --wall-c: #3d2358; --on-wall: #f1efe8; --on-wall-muted: #a3a7b8; }
+html { background: var(--wall-base); transition: --wall-base 2.4s ease, --wall-a 2.4s ease, --wall-b 2.4s ease, --wall-c 2.4s ease, --on-wall 2.4s ease, --on-wall-muted 2.4s ease; }
+body.os-body, .os-body:has(.is-studying) { background: transparent; }
+.wallpaper { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--wall-base); transition: filter 600ms; }
+.wall-blob { position: absolute; width: 64vmax; height: 64vmax; border-radius: 50%; background: radial-gradient(closest-side, var(--wall-a), transparent); opacity: .9; will-change: translate; animation: drift-a 38s ease-in-out infinite alternate; }
+.blob-a { top: -24vmax; left: -16vmax; }
+.blob-b { top: -14vmax; right: -20vmax; background: radial-gradient(closest-side, var(--wall-b), transparent); animation-name: drift-b; animation-duration: 47s; }
+.blob-c { bottom: -30vmax; left: 18vw; background: radial-gradient(closest-side, var(--wall-c), transparent); animation-name: drift-c; animation-duration: 55s; }
+.wall-stars { position: absolute; inset: 0; opacity: 0; transition: opacity 2.4s ease; background-image:
+  radial-gradient(1.2px 1.2px at 8% 14%, #fff, transparent), radial-gradient(1px 1px at 21% 32%, #fff, transparent), radial-gradient(1.4px 1.4px at 34% 9%, #fff, transparent),
+  radial-gradient(1px 1px at 47% 24%, #fff, transparent), radial-gradient(1.2px 1.2px at 61% 12%, #fff, transparent), radial-gradient(1px 1px at 72% 36%, #fff, transparent),
+  radial-gradient(1.5px 1.5px at 84% 18%, #fff, transparent), radial-gradient(1px 1px at 93% 41%, #fff, transparent), radial-gradient(1px 1px at 14% 58%, #fff, transparent),
+  radial-gradient(1.2px 1.2px at 39% 66%, #fff, transparent), radial-gradient(1px 1px at 66% 72%, #fff, transparent), radial-gradient(1.3px 1.3px at 88% 64%, #fff, transparent); }
+html[data-daypart="night"] .wall-stars { opacity: .75; animation: twinkle 7s ease-in-out infinite alternate; }
+.os-body:has(.is-studying) .wallpaper { filter: saturate(.35) brightness(.98); }
+@keyframes drift-a { to { translate: 9vw 7vh; scale: 1.08; } }
+@keyframes drift-b { to { translate: -8vw 10vh; scale: .94; } }
+@keyframes drift-c { to { translate: -12vw -6vh; scale: 1.1; } }
+@keyframes twinkle { to { opacity: .45; } }
+
+/* Things that sit straight on the sky take its text color; cards and panels keep their own. */
+.workspace-header { background: color-mix(in srgb, var(--wall-base) 72%, transparent); border-bottom-color: color-mix(in srgb, var(--on-wall) 10%, transparent); }
+.brand-lockup, .greeting-row h1, .workspace-header .icon-button, .header-auth .auth-link { color: var(--on-wall); }
+.semester-context { color: var(--on-wall-muted); border-left-color: color-mix(in srgb, var(--on-wall) 14%, transparent); }
+.os-clock, .workspace-bottom, .preview-footer, .preview-footer .text-button, .data-notice, .study-mode-status { color: var(--on-wall-muted); }
+.os-dock-layer { background: linear-gradient(to top, var(--wall-base) 30%, transparent); }
+html[data-daypart="night"] .workspace-tabs { background: #ffffff17; }
+html[data-daypart="night"] .workspace-tabs a { color: var(--on-wall); }
+html[data-daypart="night"] .workspace-tabs a[aria-current] { color: var(--foreground); }
+html[data-daypart="night"] .workspace-header .icon-button:hover { background: #ffffff1a; }
+html[data-daypart="night"] .greeting-actions .button.dark { background: var(--surface); color: var(--foreground); border-color: var(--surface); }
+html[data-daypart="night"] .dashboard-card:not(.card-next):not(.card-focus) { box-shadow: 0 10px 40px #0000004d; }
+
+/* Wallpaper picker in Customize. */
+.wallpaper-picker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0 0 16px; }
+.wallpaper-picker button { display: flex; align-items: center; gap: 7px; padding: 7px 8px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface); font-size: 10.5px; font-weight: 600; text-align: left; transition: border-color 160ms, box-shadow 160ms; }
+.wallpaper-picker button[aria-pressed="true"] { border-color: var(--foreground); box-shadow: 0 0 0 1px var(--foreground); }
+.swatch { width: 18px; height: 18px; border-radius: 6px; flex-shrink: 0; box-shadow: inset 0 0 0 1px #0000000f; }
+.swatch-auto { background: conic-gradient(from 200deg, #ffcfb3, #dcebfb, #ffb98a, #283065, #ffcfb3); }
+.swatch-dawn { background: linear-gradient(135deg, #ffcfb3, #e6d5f3 60%, #cfe3f6); }
+.swatch-day { background: linear-gradient(135deg, #dcebfb, #fdeec7 60%, #dcefe2); }
+.swatch-dusk { background: linear-gradient(135deg, #ffb98a, #f4a0a4 55%, #c3b1ea); }
+.swatch-night { background: radial-gradient(1px 1px at 30% 30%, #fff, transparent), radial-gradient(1px 1px at 70% 55%, #fff, transparent), linear-gradient(135deg, #283065, #111522 60%, #3d2358); }

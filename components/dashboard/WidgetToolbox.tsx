@@ -2,6 +2,8 @@
 import { useRouter } from "next/navigation";
 import { useState, type CSSProperties } from "react";
 import { AppTile } from "../os/apps";
+import { wallpaperChoices } from "../os/daypart";
+import { useWallpaperChoice } from "../os/Wallpaper";
 import { Icon } from "./Icon";
 import { columnLabels, sizeLabels, sizes, widgetCatalog, widgetIds, type Placement, type WidgetId, type WorkspaceView } from "./widgets";
 
@@ -32,6 +34,7 @@ export function WidgetToolbox({ view, layout, selected, onSelect, onUpdate, onMo
   const router = useRouter();
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
+  const [wallpaper, setWallpaper] = useWallpaperChoice();
   const placement = (id: WidgetId) => layout.find((item) => item.id === id)!;
   const inFilter = (id: WidgetId, which: Filter) => which === "all" || (which === "added" ? placement(id).visible : widgetCatalog[id].category === which);
   const term = query.trim().toLowerCase();
@@ -63,6 +66,8 @@ export function WidgetToolbox({ view, layout, selected, onSelect, onUpdate, onMo
         <label className="toolbox-search"><Icon name="search" /><span className="sr-only">Find a widget</span><input type="search" placeholder="Find a widget" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
         <p className="toolbox-eyebrow">Your toolbox</p>
         <ul>{filters.map((item) => <li key={item.id}><button type="button" aria-pressed={filter === item.id} onClick={() => setFilter(item.id)}>{item.label}<span>{widgetIds.filter((id) => inFilter(id, item.id)).length}</span></button></li>)}</ul>
+        <p className="toolbox-eyebrow">Wallpaper</p>
+        <div className="wallpaper-picker" role="group" aria-label="Wallpaper">{wallpaperChoices.map((choice) => <button type="button" key={choice.id} aria-pressed={wallpaper === choice.id} onClick={() => setWallpaper(choice.id)}><i className={`swatch swatch-${choice.id}`} />{choice.label}</button>)}</div>
         <div className="toolbox-tip"><Icon name="widgets" /><strong>Your rules.</strong><p>Press and hold any widget to pick it up. Drag a corner to resize it.</p><button type="button" className="text-button" onClick={onReset}>Reset to starter layout</button></div>
       </aside>
       <div className="toolbox-catalog">

@@ -7,6 +7,7 @@ import { BootSplash } from "@/components/os/BootSplash";
 import { bootScript } from "@/components/os/boot";
 import { Dock } from "@/components/os/Dock";
 import { SmoothScroll } from "@/components/os/SmoothScroll";
+import { Wallpaper } from "@/components/os/Wallpaper";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Script id="4pointo-boot" strategy="beforeInteractive">{bootScript}</Script>
       </head>
       <body className="os-body flex min-h-full flex-col font-sans">
+        <Wallpaper />
         <BootSplash />
         <a className="skip-link" href="#workspace-content">Skip to content</a>
         <NavBar />
