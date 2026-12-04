@@ -1,9 +1,11 @@
 "use client";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "./dashboard/Icon";
 import { AppTile, osApps, type AppId, type OsAction } from "./os/apps";
 import { useRunOsAction } from "./os/useOsAction";
+import { markNoticesSeen, useNotices } from "./os/notices";
 
 type Command = { id: string; label: string; hint: string; app: AppId; keywords: string; href?: string; action?: OsAction };
 const commands: Command[] = [
@@ -19,6 +21,21 @@ export function HeaderTools() {
   const [query, setQuery] = useState("");
   const [cursor, setCursor] = useState(0);
   const [notifications, setNotifications] = useState(false);
+  const { notices, unseen } = useNotices();
+  const bell = useRef<HTMLDivElement>(null);
+  function toggleNotifications() {
+    if (!notifications) markNoticesSeen(notices);
+    setNotifications(!notifications);
+  }
+  // Like any menu: Esc or a click elsewhere puts it away.
+  useEffect(() => {
+    if (!notifications) return;
+    const away = (event: PointerEvent) => { if (!bell.current?.contains(event.target as Node)) setNotifications(false); };
+    const escape = (event: globalThis.KeyboardEvent) => { if (event.key === "Escape") setNotifications(false); };
+    window.addEventListener("pointerdown", away);
+    window.addEventListener("keydown", escape);
+    return () => { window.removeEventListener("pointerdown", away); window.removeEventListener("keydown", escape); };
+  }, [notifications]);
   const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
   const results = commands.filter((command) => terms.every((term) => `${command.label} ${command.hint} ${command.keywords}`.toLowerCase().includes(term)));
   const active = Math.min(cursor, Math.max(results.length - 1, 0));
@@ -53,7 +70,13 @@ export function HeaderTools() {
   }, []);
 
   return <><button className="launcher-button" aria-label="Search apps and pages" aria-keyshortcuts="Control+K Meta+K" onClick={open}><Icon name="search" /><span>Search</span><kbd>⌘K</kbd></button>
-    <div className="notification-anchor"><button className="icon-button" aria-label="Notifications" aria-expanded={notifications} onClick={() => setNotifications(!notifications)}><svg className="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M18 8a6 6 0 0 0-12 0c0 8-2 8-2 9h16c0-1-2-1-2-9ZM10 21h4"/></svg></button>{notifications && <div className="notification-panel"><strong>No notifications</strong><button className="text-button" onClick={() => setNotifications(false)}>Dismiss</button></div>}</div>
+    <div className="notification-anchor" ref={bell}><button className="icon-button" aria-label={unseen ? `Notifications, ${unseen} new` : "Notifications"} aria-expanded={notifications} onClick={toggleNotifications}><svg className="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M18 8a6 6 0 0 0-12 0c0 8-2 8-2 9h16c0-1-2-1-2-9ZM10 21h4"/></svg>{unseen > 0 && <span className="notification-badge" aria-hidden="true">{unseen > 9 ? "9+" : unseen}</span>}</button>
+      {notifications && <div className="notification-panel" role="region" aria-label="Notifications">
+        <strong>{notices.length ? "Coming up" : "Nothing due soon"}</strong>
+        {notices.length > 0 && <ul className="notice-list">{notices.map((notice) => <li key={notice.id}><Link href="/syllabus-tracker" transitionTypes={["app-open"]} onClick={() => setNotifications(false)}>
+          <i className={`notice-dot ${notice.tone}`} aria-hidden="true" /><span><b>{notice.title}</b><small>{notice.course} · {notice.when}</small></span>
+        </Link></li>)}</ul>}
+      </div>}</div>
     <dialog ref={search} className="customize-dialog search-dialog command-palette" aria-label="Search apps and pages" onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}>
       <div className="palette-input"><Icon name="search" /><input autoFocus role="combobox" aria-expanded="true" aria-controls="palette-results" aria-activedescendant={results[active] ? `palette-${results[active].id}` : undefined} aria-label="Search apps and pages" value={query} onChange={(e) => { setQuery(e.target.value); setCursor(0); }} onKeyDown={onKeyDown} /><kbd>esc</kbd></div>
       <ul id="palette-results" role="listbox" className="search-results">{results.map((command, index) => <li key={command.id} id={`palette-${command.id}`} role="option" aria-selected={index === active} className={index === active ? "is-active" : ""} onPointerMove={() => setCursor(index)} onClick={() => choose(command)}><AppTile id={command.app} /><span><strong>{command.label}</strong><small>{command.hint}</small></span><Icon name="arrow" /></li>)}</ul>

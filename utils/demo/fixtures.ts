@@ -26,6 +26,8 @@ export const demoDashboard: DashboardData = {
     { id: "demo-task-2", title: "Probability practice", course: "STAT 95", dueDate: "2026-10-19T17:00:00", completed: false },
     { id: "demo-task-3", title: "Cache simulator", course: "CS 147", dueDate: "2026-10-19T18:00:00", completed: false },
     { id: "demo-task-4", title: "Ethics response", course: "PHIL 134", dueDate: "2026-10-18T09:00:00", completed: true },
+    { id: "demo-task-5", title: "Eigenvalues worksheet", course: "MATH 129A", dueDate: "2026-10-21T23:59:00", completed: false },
+    { id: "demo-task-6", title: "Midterm 2", course: "CS 147", dueDate: "2026-10-23T10:30:00", completed: false },
   ],
   events: [
     { id: "demo-event-1", title: "Algorithms · MacQuarrie 225", day: 0, start: 600, end: 675, kind: "class" },

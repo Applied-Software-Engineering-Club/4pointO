@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { updateTodoItem } from "@/apps/syllabus-tracker/backend/todo/updateTodoItem";
-import { addDays, differenceInCalendarDays, format, parseISO, startOfWeek } from "date-fns";
+import { addDays, format, parseISO, startOfWeek } from "date-fns";
 import { emptyDashboard, type DashboardData } from "./model";
 import { Icon } from "./Icon";
 import { FocusTimer } from "./FocusTimer";
@@ -15,6 +15,8 @@ import { ProfessorWidget, professorHref } from "./ProfessorWidget";
 import { FinalsWidget } from "./FinalsWidget";
 import type { WidgetId } from "./WidgetGrid";
 import { importedKey, isAssignments } from "../os/SyllabusDrop";
+import { publishNotices } from "../os/notices";
+import { buildNotices, daysUntil, isExam } from "./deadlines";
 
 const isString = (value: unknown): value is string => typeof value === "string";
 const isIds = (value: unknown): value is string[] => Array.isArray(value) && value.every((item) => typeof item === "string");
@@ -28,7 +30,7 @@ function ArrowLink({ href, children }: { href: string; children: ReactNode }) {
 /** How soon it's due, measured from the dashboard's own date so the demo day works too. */
 function dueChip(dueDate: string | null, today: string) {
   if (!dueDate) return { label: "No date", tone: "later" };
-  const days = differenceInCalendarDays(parseISO(dueDate.slice(0, 10)), parseISO(today));
+  const days = daysUntil(dueDate, today);
   if (days < 0) return { label: "Late", tone: "late" };
   if (days === 0) return { label: "Today", tone: "today" };
   if (days === 1) return { label: "Tomorrow", tone: "soon" };
@@ -82,7 +84,20 @@ export function useDashboardWidgets({ data, preview, studyMode, setStudyMode, em
   const todayClasses = shown.events.filter((event) => event.day === (parseISO(data.date).getDay() + 6) % 7 && event.kind === "class").length;
   const weekStart = startOfWeek(parseISO(data.date), { weekStartsOn: 1 });
   const selectedDate = addDays(weekStart, selectedDay);
-  const todayEvents = shown.events.filter((event) => event.day === selectedDay).sort((a, b) => a.start - b.start);
+  const dayKey = format(selectedDate, "yyyy-MM-dd");
+  // Deadlines sit on the calendar beside classes: date-only ones lead the day, timed ones fall in order.
+  const agenda = [
+    ...upcoming.filter((task) => task.dueDate?.slice(0, 10) === dayKey).map((task) => {
+      const timed = task.dueDate!.length > 10 ? parseISO(task.dueDate!) : null;
+      return { id: `due-${task.id}`, at: timed ? timed.getHours() * 60 + timed.getMinutes() : -1, time: timed ? format(timed, "h:mm a") : "Due", title: task.title, side: task.course, kind: isExam(task.title) ? "exam" : "due" };
+    }),
+    ...shown.events.filter((event) => event.day === selectedDay).map((event) => ({ id: event.id, at: event.start, time: clock(event.start), title: event.title, side: clock(event.end), kind: event.kind })),
+  ].sort((a, b) => a.at - b.at);
+  const dueOn = (index: number) => upcoming.filter((task) => task.dueDate?.slice(0, 10) === format(addDays(weekStart, index), "yyyy-MM-dd")).length;
+  const notices = buildNotices(assignments, data.date);
+  const noticeKey = JSON.stringify(notices);
+  // The header lives outside the desktop, so it hears about deadlines through a small shared store.
+  useEffect(() => { publishNotices(JSON.parse(noticeKey)); }, [noticeKey]);
   function saveNote(value: string) {
     setNote(value); setNoteSaved(true);
     try { setStorageStatus(window.localStorage.getItem(`${namespace}.note`) ? "Saved on this device" : "Saved for this visit only"); }
@@ -113,10 +128,10 @@ export function useDashboardWidgets({ data, preview, studyMode, setStudyMode, em
     </>,
     calendar: <>
       <div className="card-heading"><h2>Calendar</h2><ArrowLink href="/syllabus-tracker?tab=calendar">{format(selectedDate, "MMMM yyyy")}</ArrowLink></div>
-      <div className="week-days" aria-label="Choose a day">{["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day, index) => <button key={day} aria-pressed={selectedDay === index} aria-label={format(addDays(weekStart, index), "EEEE, MMMM d, yyyy")} onClick={() => setSelectedDay(index)}>{day.slice(0, 1)} {format(addDays(weekStart, index), "d")}</button>)}</div>
+      <div className="week-days" aria-label="Choose a day">{["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day, index) => <button key={day} aria-pressed={selectedDay === index} aria-label={`${format(addDays(weekStart, index), "EEEE, MMMM d, yyyy")}${dueOn(index) ? `, ${dueOn(index)} due` : ""}`} onClick={() => setSelectedDay(index)}>{day.slice(0, 1)} {format(addDays(weekStart, index), "d")}{dueOn(index) > 0 && <i className="due-dot" aria-hidden="true" />}</button>)}</div>
       <p className="sr-only">Schedule for {format(selectedDate, "EEEE, MMMM d, yyyy")}</p>
-      {todayEvents.length ? <ol className="calendar-events">{todayEvents.slice(0, 5).map((event) => <li key={event.id}><time>{clock(event.start)}</time><span className={`event-block event-${event.kind}`}><span>{event.title}</span><span className="event-duration">{clock(event.end)}</span></span></li>)}</ol> : <Empty>Nothing on {format(selectedDate, "EEEE")}.</Empty>}
-      <div className="calendar-key"><span><i className="key-class" />Classes</span><span><i className="key-study" />Study</span><span><i className="key-personal" />Personal</span></div>
+      {agenda.length ? <ol className="calendar-events">{agenda.slice(0, 5).map((item) => <li key={item.id}><time>{item.time}</time><span className={`event-block event-${item.kind}`}><span>{item.title}</span><span className="event-duration">{item.side}</span></span></li>)}</ol> : <Empty>Nothing on {format(selectedDate, "EEEE")}.</Empty>}
+      <div className="calendar-key"><span><i className="key-class" />Classes</span><span><i className="key-study" />Study</span><span><i className="key-personal" />Personal</span><span><i className="key-due" />Due</span></div>
     </>,
     notes: <>
       <div className="card-heading"><h2>Notes</h2><label htmlFor="personal-note" className="note-edit">Edit note<Icon name="note" /></label></div>
