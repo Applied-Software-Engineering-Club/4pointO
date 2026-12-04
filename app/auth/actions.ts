@@ -44,6 +44,15 @@ export async function signUp(
   formData: FormData,
 ): Promise<AuthState> {
   const { email, password } = credentials(formData);
+  const firstName = String(formData.get("firstName") ?? "").trim().replace(/\s+/g, " ");
+
+  if (!firstName) {
+    return { error: "Enter your first name.", message: null };
+  }
+
+  if (firstName.length > 40) {
+    return { error: "First name must be 40 characters or fewer.", message: null };
+  }
 
   if (!isSjsuEmail(email)) {
     return { error: "Use your SJSU email address (@sjsu.edu).", message: null };
@@ -64,6 +73,7 @@ export async function signUp(
     password,
     options: {
       emailRedirectTo: `${origin}/auth/callback`,
+      data: { first_name: firstName },
     },
   });
 

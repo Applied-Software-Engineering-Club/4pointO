@@ -105,6 +105,22 @@ function AuthForm({
 
   return (
     <form action={formAction} className="lock-form">
+      {mode === "sign-up" ? (
+        <>
+          <label htmlFor="sign-up-first-name" className="lock-label">
+            First name
+          </label>
+          <input
+            id="sign-up-first-name"
+            name="firstName"
+            type="text"
+            required
+            maxLength={40}
+            autoComplete="given-name"
+            className="lock-field"
+          />
+        </>
+      ) : null}
       <label htmlFor={`${mode}-email`} className="lock-label">
         {mode === "sign-up" ? "SJSU email" : "Email"}
       </label>

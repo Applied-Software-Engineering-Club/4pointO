@@ -6,6 +6,7 @@ import { listUserCourses } from "@/apps/syllabus-tracker/backend/courses/listUse
 import { listTodoItems } from "@/apps/syllabus-tracker/backend/todo/listTodoItems";
 import { listScheduleEvents } from "@/apps/syllabus-tracker/backend/schedule/listScheduleEvents";
 import { emptyDashboard, type DashboardData } from "./model";
+import { accountFirstName } from "@/utils/auth/accountName";
 
 const weekdayNumbers: Record<string, number> = {
   mon: 0, monday: 0, tue: 1, tues: 1, tuesday: 1, wed: 2, wednesday: 2,
@@ -35,8 +36,7 @@ export async function loadDashboard(): Promise<DashboardData> {
   const user = await getAuthUser();
   if (!user) return data;
   data.signedIn = true;
-  const name = user.user_metadata?.full_name ?? user.user_metadata?.name;
-  data.name = typeof name === "string" ? name.split(" ")[0] : null;
+  data.name = accountFirstName(user.user_metadata, user.email);
   const [gpa, courses, tasks, schedule] = await Promise.allSettled([
     listGpaCourses(), listUserCourses(), listTodoItems(), listScheduleEvents(),
   ]);
