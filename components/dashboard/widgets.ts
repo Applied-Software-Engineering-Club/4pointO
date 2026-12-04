@@ -6,21 +6,21 @@ export type WidgetMeta = {
   label: string;
   category: WidgetCategory;
   tone: WidgetTone;
-  /** Illustration for the toolbox card. Not real data. */
-  preview: { eyebrow: string; headline: string; detail: string };
+  /** One line under the name in the Customize list. */
+  description: string;
 };
 
 export const widgetCatalog = {
-  next: { label: "Upcoming class", category: "academic", tone: "blue", preview: { eyebrow: "Up next", headline: "Algorithms", detail: "10:00 AM · Room 225" } },
-  gpa: { label: "Grades & GPA", category: "academic", tone: "plain", preview: { eyebrow: "Semester GPA", headline: "3.78", detail: "+0.04 this term" } },
-  degree: { label: "Degree progress", category: "planning", tone: "plain", preview: { eyebrow: "B.S. Computer Science", headline: "60 / 120", detail: "credits complete" } },
-  assignments: { label: "Assignments", category: "academic", tone: "plain", preview: { eyebrow: "Assignments", headline: "3 due", detail: "this week" } },
-  calendar: { label: "Calendar", category: "planning", tone: "plain", preview: { eyebrow: "Calendar", headline: "M T W T F", detail: "4 events today" } },
-  notes: { label: "Quick notes", category: "personal", tone: "plain", preview: { eyebrow: "Notes", headline: "Ask about the lab 4 extension", detail: "Personal · Auto-saved" } },
-  courses: { label: "Semester courses", category: "academic", tone: "plain", preview: { eyebrow: "This semester", headline: "15 credits", detail: "5 courses" } },
-  finals: { label: "Finals", category: "academic", tone: "plain", preview: { eyebrow: "CS 146 · final is 25%", headline: "84%", detail: "needed for an A-" } },
-  professor: { label: "Rate My Professor", category: "planning", tone: "plain", preview: { eyebrow: "Prof. Rivera", headline: "92% would retake", detail: "Difficulty ●●●○○ · 12 reviews" } },
-  focus: { label: "Focus timer", category: "personal", tone: "focus", preview: { eyebrow: "Focus", headline: "25:00", detail: "25 min session" } },
+  next: { label: "Upcoming class", category: "academic", tone: "blue", description: "Your next class and its room" },
+  gpa: { label: "Grades & GPA", category: "academic", tone: "plain", description: "Semester GPA and grades" },
+  degree: { label: "Degree progress", category: "planning", tone: "plain", description: "Credits toward your degree" },
+  assignments: { label: "Assignments", category: "academic", tone: "plain", description: "What's due this week" },
+  calendar: { label: "Calendar", category: "planning", tone: "plain", description: "This week's classes and events" },
+  notes: { label: "Quick notes", category: "personal", tone: "plain", description: "Notes that save as you type" },
+  courses: { label: "Semester courses", category: "academic", tone: "plain", description: "This semester's classes" },
+  finals: { label: "Finals", category: "academic", tone: "plain", description: "What you need on each final" },
+  professor: { label: "Rate My Professor", category: "planning", tone: "plain", description: "Ratings for your professors" },
+  focus: { label: "Focus timer", category: "personal", tone: "focus", description: "A timer for study sessions" },
 } as const satisfies Record<string, WidgetMeta>;
 
 export type WidgetId = keyof typeof widgetCatalog;
