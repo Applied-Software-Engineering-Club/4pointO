@@ -3,7 +3,8 @@ import { calculateCgpa } from "@/apps/calculator-app/backend/gpa";
 import type { CatalogCourse } from "@/apps/calculator-app/backend/course-service";
 import type { DashboardData } from "@/components/dashboard/model";
 
-// Deliberately non-database identifiers. This module is never loaded by real data access.
+// Deliberately non-database identifiers. Shown in the local demo and, moved to today, to visitors
+// who haven't signed in (see components/dashboard/sample.ts). Never written anywhere.
 export const demoGpaCourses: DisplayUserCourse[] = [
   ["CS 146", "A-", "91"], ["CS 147", "A", "95"], ["MATH 129A", "B+", "88"],
   ["STAT 95", "A-", "92"], ["PHIL 134", "A", "94"],

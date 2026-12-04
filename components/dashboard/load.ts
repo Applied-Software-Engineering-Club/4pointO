@@ -7,6 +7,7 @@ import { listTodoItems } from "@/apps/syllabus-tracker/backend/todo/listTodoItem
 import { listScheduleEvents } from "@/apps/syllabus-tracker/backend/schedule/listScheduleEvents";
 import { emptyDashboard, type DashboardData } from "./model";
 import { accountFirstName } from "@/utils/auth/accountName";
+import { getCanvasStatus } from "@/apps/syllabus-tracker/backend/canvas/actions";
 
 const weekdayNumbers: Record<string, number> = {
   mon: 0, monday: 0, tue: 1, tues: 1, tuesday: 1, wed: 2, wednesday: 2,
@@ -91,6 +92,9 @@ export async function loadDashboard(): Promise<DashboardData> {
       professor: next.course.professorName || "Professor not provided", time: `${timeLabel(next.start)}–${timeLabel(next.end)}`,
       location: "Location not provided", status: `Up next · ${["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][next.day]}`,
     };
+  }
+  if (courses.status === "fulfilled" && tasks.status === "fulfilled" && !courses.value.length && !tasks.value.length) {
+    data.firstRun = !(await getCanvasStatus().catch(() => ({ connected: true }))).connected;
   }
   return data;
 }

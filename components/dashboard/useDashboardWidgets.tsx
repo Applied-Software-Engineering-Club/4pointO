@@ -51,8 +51,12 @@ function Empty({ children, href, action }: { children: ReactNode; href?: string;
   return <div className="empty-state"><p>{children}</p>{href ? <ArrowLink href={href}>{action ?? "Get started"}</ArrowLink> : null}</div>;
 }
 
-export function useDashboardWidgets({ data, preview, studyMode, setStudyMode, empty, setEmpty }: { data: DashboardData; preview: boolean; studyMode: boolean; setStudyMode: (value: boolean) => void; empty: boolean; setEmpty: (value: boolean) => void }) {
-  const namespace = `4pointo.${preview ? "demo" : "personal"}.v1`;
+/**
+ * `preview` means changes stay on this device: the local demo, and the sample desktop that
+ * visitors see before signing in. Each keeps its own `space` in device storage.
+ */
+export function useDashboardWidgets({ data, preview, space, studyMode, setStudyMode, empty, setEmpty }: { data: DashboardData; preview: boolean; space: "demo" | "sample" | "personal"; studyMode: boolean; setStudyMode: (value: boolean) => void; empty: boolean; setEmpty: (value: boolean) => void }) {
+  const namespace = `4pointo.${space}.v1`;
   const [note, setNote] = useLocalPreference(`${namespace}.note`, preview ? defaultNote : "", isString);
   const [completedIds, setCompletedIds] = useLocalPreference(`${namespace}.completed`, defaultIds, isIds);
   // The demo has no database, so dates imported from a syllabus live on this device.

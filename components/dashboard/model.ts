@@ -38,6 +38,8 @@ export type DashboardData = {
   /** Reviews are only readable with an SJSU account. */
   signedIn: boolean;
   notice?: string;
+  /** A new account: no classes, no assignments and no Canvas yet, so the desktop offers setup. */
+  firstRun?: boolean;
 };
 export function emptyDashboard(date: string): DashboardData {
   const current = new Date(`${date}T12:00:00`);

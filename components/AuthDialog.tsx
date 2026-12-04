@@ -5,8 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { signIn, signUp, type AuthState } from "@/app/auth/actions";
 import { LockScreen } from "@/components/os/LockScreen";
 import { createClient } from "@/utils/supabase/client";
-
-type AuthMode = "sign-in" | "sign-up";
+import { authEvent, type AuthMode } from "@/components/os/auth";
 
 const initialState: AuthState = { error: null, message: null };
 
@@ -33,13 +32,22 @@ export function AuthDialog() {
 
   function open(next: AuthMode) {
     if (mode === next) {
-      dialogRef.current?.showModal();
+      if (!dialogRef.current?.open) dialogRef.current?.showModal();
       return;
     }
 
     pendingOpen.current = true;
     setMode(next);
   }
+
+  // Other parts of the page (the sample desktop's banner) ask for the sheet with openAuth().
+  const openRef = useRef(open);
+  useEffect(() => { openRef.current = open; });
+  useEffect(() => {
+    const onAsk = (event: Event) => openRef.current((event as CustomEvent<AuthMode>).detail === "sign-in" ? "sign-in" : "sign-up");
+    window.addEventListener(authEvent, onAsk);
+    return () => window.removeEventListener(authEvent, onAsk);
+  }, []);
 
   async function continueWithGoogle() {
     setGoogleError(null);
