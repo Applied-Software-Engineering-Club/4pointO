@@ -936,19 +936,21 @@ button.profile-circle:hover { transform: scale(1.08); }
 .lock-screen[open] .lock-avatar .brand-petals { animation: brand-spin 1.1s cubic-bezier(.65, 0, .35, 1) 520ms; }
 .lock-title { margin: 4px 0 6px; text-align: center; font-size: 19px; font-weight: 700; letter-spacing: -.4px; }
 .lock-button { height: 40px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); font-size: 13px; font-weight: 600; transition: background 150ms, transform 120ms; }
-.lock-button:hover { background: #f3f1ea; }
+.lock-button:hover { background: color-mix(in srgb, var(--foreground) 6%, var(--surface)); }
 .lock-button:active { transform: scale(.98); }
 .lock-button.primary { border-color: var(--foreground); background: var(--foreground); color: var(--surface); }
-.lock-button.primary:hover { background: #3f443e; }
+.lock-button.primary:hover { background: color-mix(in srgb, var(--foreground) 82%, var(--surface)); }
 .lock-button:disabled { opacity: .6; }
 .lock-or { margin: 0; text-align: center; font-size: 11px; color: var(--muted); }
 .lock-form { display: grid; gap: 6px; }
 .lock-label { margin-top: 4px; font-size: 11px; font-weight: 600; color: var(--muted); }
-.lock-field { height: 40px; padding: 0 12px; border: 1px solid var(--border); border-radius: 12px; background: #fffefacc; font-size: 13px; color: var(--foreground); }
+.lock-field { height: 40px; padding: 0 12px; border: 1px solid var(--border); border-radius: 12px; background: color-mix(in srgb, var(--surface) 80%, transparent); font-size: 13px; color: var(--foreground); }
+/* Fields, hovers and errors take their colors from the theme, so they stay readable at night. */
 .lock-field:focus-visible { outline: 2px solid var(--blue); outline-offset: 0; border-color: transparent; }
 .lock-form .lock-button { margin-top: 8px; }
 .lock-hint { margin: 0; text-align: center; font-size: 11px; color: var(--muted); }
 .lock-error { margin: 0; font-size: 12px; color: #c62f26; }
+html[data-daypart="night"] .lock-error { color: #ff8a80; }
 .lock-switch { margin-top: 2px; border: 0; background: none; font-size: 12px; color: var(--muted); }
 .lock-switch:hover { color: var(--foreground); }
 .lock-dismiss { display: inline-flex; align-items: center; gap: 8px; margin-bottom: clamp(22px, 5vh, 48px); padding: 9px 16px; border: 0; border-radius: 20px; background: color-mix(in srgb, var(--on-wall) 10%, transparent); color: var(--on-wall); font-size: 12px; font-weight: 600; }
