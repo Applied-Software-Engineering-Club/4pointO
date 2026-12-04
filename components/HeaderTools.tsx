@@ -2,11 +2,13 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { BrandMark } from "./Brand";
 import { Icon } from "./dashboard/Icon";
 import { AppTile, osApps, type AppId, type OsAction } from "./os/apps";
 import { useRunOsAction } from "./os/useOsAction";
 import { markNoticesSeen, useNotices } from "./os/notices";
 import { usePrivacy } from "./os/usePrivacy";
+import { requestInstall, useInstall } from "./os/install";
 
 type Command = { id: string; label: string; hint: string; app: AppId; keywords: string; href?: string; action?: OsAction };
 const commands: Command[] = [
@@ -38,14 +40,18 @@ export function HeaderTools() {
     window.addEventListener("keydown", escape);
     return () => { window.removeEventListener("pointerdown", away); window.removeEventListener("keydown", escape); };
   }, [notifications]);
+  const { way } = useInstall();
+  // Offered only where this browser can install it and it isn't installed already.
+  const install: Command[] = way === "prompt" || way === "ios" ? [{ id: "install", label: way === "ios" ? "Add 4pointO to your Home Screen" : "Install 4pointO", hint: "App", app: "widgets", keywords: "install app download home screen add" }] : [];
   const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
-  const results = commands.filter((command) => terms.every((term) => `${command.label} ${command.hint} ${command.keywords}`.toLowerCase().includes(term)));
+  const results = [...commands, ...install].filter((command) => terms.every((term) => `${command.label} ${command.hint} ${command.keywords}`.toLowerCase().includes(term)));
   const active = Math.min(cursor, Math.max(results.length - 1, 0));
 
   function open() { setQuery(""); setCursor(0); search.current?.showModal(); }
   function choose(command: Command) {
     search.current?.close();
-    if (command.action) runAction(command.action);
+    if (command.id === "install") void requestInstall();
+    else if (command.action) runAction(command.action);
     else if (command.href) router.push(command.href, { transitionTypes: [command.href === "/" || command.href.startsWith("/?") ? "app-close" : "app-open"] });
   }
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -82,7 +88,7 @@ export function HeaderTools() {
       </div>}</div>
     <dialog ref={search} className="customize-dialog search-dialog command-palette" aria-label="Search apps and pages" onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}>
       <div className="palette-input"><Icon name="search" /><input autoFocus role="combobox" aria-expanded="true" aria-controls="palette-results" aria-activedescendant={results[active] ? `palette-${results[active].id}` : undefined} aria-label="Search apps and pages" value={query} onChange={(e) => { setQuery(e.target.value); setCursor(0); }} onKeyDown={onKeyDown} /><kbd>esc</kbd></div>
-      <ul id="palette-results" role="listbox" className="search-results">{results.map((command, index) => <li key={command.id} id={`palette-${command.id}`} role="option" aria-selected={index === active} className={index === active ? "is-active" : ""} onPointerMove={() => setCursor(index)} onClick={() => choose(command)}><AppTile id={command.app} /><span><strong>{command.label}</strong><small>{command.hint}</small></span><Icon name="arrow" /></li>)}</ul>
+      <ul id="palette-results" role="listbox" className="search-results">{results.map((command, index) => <li key={command.id} id={`palette-${command.id}`} role="option" aria-selected={index === active} className={index === active ? "is-active" : ""} onPointerMove={() => setCursor(index)} onClick={() => choose(command)}>{command.id === "install" ? <span className="app-tile install-tile"><BrandMark /></span> : <AppTile id={command.app} />}<span><strong>{command.label}</strong><small>{command.hint}</small></span><Icon name="arrow" /></li>)}</ul>
       <p className="palette-footer"><span><kbd>↑</kbd><kbd>↓</kbd> to move</span><span><kbd>↵</kbd> to open</span></p>
     </dialog></>;
 }

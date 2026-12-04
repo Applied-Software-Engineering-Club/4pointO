@@ -23,5 +23,12 @@ export function daypartAt(date = new Date()): Daypart {
   return time >= 5.5 && time < 8 ? "dawn" : time >= 8 && time < 17 ? "day" : time >= 17 && time < 19.5 ? "dusk" : "night";
 }
 
+/** The sky's base color, which the phone's status bar and the browser's title bar take on. */
+export const skyColors: Record<Daypart, string> = { dawn: "#f7ede6", day: "#f5f2eb", dusk: "#f6e2d3", night: "#111522" };
+
+export function setSkyColor(daypart: Daypart) {
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", skyColors[daypart]);
+}
+
 /** Same rules as daypartAt, run before first paint so the page never flashes the wrong sky. */
-export const wallpaperScript = `try{var c="auto";try{c=JSON.parse(localStorage.getItem("${wallpaperKey}"))||"auto"}catch(e){}var p=c;if(["dawn","day","dusk","night"].indexOf(c)<0){var f=new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",hour:"numeric",minute:"numeric",hourCycle:"h23"}).formatToParts(new Date()),h=0,m=0;f.forEach(function(x){if(x.type==="hour")h=+x.value;if(x.type==="minute")m=+x.value});var t=h+m/60;p=t>=5.5&&t<8?"dawn":t>=8&&t<17?"day":t>=17&&t<19.5?"dusk":"night"}document.documentElement.dataset.daypart=p}catch(e){}`;
+export const wallpaperScript = `try{var c="auto";try{c=JSON.parse(localStorage.getItem("${wallpaperKey}"))||"auto"}catch(e){}var p=c;if(["dawn","day","dusk","night"].indexOf(c)<0){var f=new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",hour:"numeric",minute:"numeric",hourCycle:"h23"}).formatToParts(new Date()),h=0,m=0;f.forEach(function(x){if(x.type==="hour")h=+x.value;if(x.type==="minute")m=+x.value});var t=h+m/60;p=t>=5.5&&t<8?"dawn":t>=8&&t<17?"day":t>=17&&t<19.5?"dusk":"night"}document.documentElement.dataset.daypart=p;var k=${JSON.stringify(skyColors)}[p],g=document.querySelector('meta[name="theme-color"]');if(g&&k)g.setAttribute("content",k)}catch(e){}`;
