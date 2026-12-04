@@ -10,6 +10,7 @@ import {
 } from "@/apps/syllabus-tracker/backend/todo";
 import { listUserCourses } from "@/apps/syllabus-tracker/backend/courses/listUserCourses";
 import type { UserCourse } from "@/apps/syllabus-tracker/backend/courses/userCourse";
+import { CanvasConnect } from "./CanvasConnect";
 
 function todayString() {
   const now = new Date();
@@ -75,6 +76,15 @@ export function TodoList() {
       active = false;
     };
   }, []);
+
+  function reload() {
+    Promise.all([listTodoItems(), listUserCourses()])
+      .then(([loadedItems, loadedCourses]) => {
+        setItems(loadedItems);
+        setCourses(loadedCourses);
+      })
+      .catch(() => setError("Couldn't load your assignments."));
+  }
 
   function courseLabel(id: string | null) {
     if (!id) {
@@ -158,6 +168,7 @@ export function TodoList() {
   return (
     <section aria-label="Assignments" className="mt-10 max-w-3xl">
       <h2 className="text-lg font-semibold text-neutral-900">Assignments</h2>
+      <CanvasConnect onImported={reload} />
 
       {status === "loading" ? (
         <p className="mt-4 text-sm text-neutral-500">Loading assignments…</p>
