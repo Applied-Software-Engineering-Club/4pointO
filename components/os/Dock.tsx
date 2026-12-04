@@ -5,6 +5,9 @@ import { useRef, useState, useSyncExternalStore, type PointerEvent } from "react
 import { AppTile, osApps, type OsApp } from "./apps";
 import { useRunOsAction } from "./useOsAction";
 
+/** Calendar and Notes stay in search; Courses and the Personal tab already open them. */
+const dockApps = osApps.filter((app) => app.inDock !== false);
+
 const reach = 120;
 const lift = 0.5;
 
@@ -12,8 +15,8 @@ function isActive(app: OsApp, pathname: string, params: URLSearchParams) {
   if (!app.href) return false;
   const target = new URL(app.href, "http://4pointo.local");
   if (target.pathname !== pathname) return false;
-  // Same page, different tab or view: compare the one parameter that tells them apart.
-  return ["tab", "view"].every((key) => (target.searchParams.get(key) ?? "") === (params.get(key) ?? ""));
+  // An app that names a tab or view is open only on that one; otherwise any tab of its page counts.
+  return [...target.searchParams].every(([key, value]) => params.get(key) === value);
 }
 
 function subscribeClock(callback: () => void) {
@@ -56,7 +59,7 @@ export function Dock() {
   return <div className="os-dock-layer">
     <span aria-hidden="true" />
     <nav className="os-dock" aria-label="Apps" onPointerMove={magnify} onPointerLeave={settle}>
-      {osApps.map((app, index) => {
+      {dockApps.map((app, index) => {
         const active = isActive(app, pathname, params);
         const className = `dock-item ${launching === app.id ? "is-launching" : ""} ${active ? "is-open" : ""}`;
         const content = <><AppTile id={app.id} /><span className="dock-label">{app.label}</span></>;

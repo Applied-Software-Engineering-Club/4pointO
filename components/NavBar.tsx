@@ -29,7 +29,6 @@ export async function NavBar() {
         >
           <Brand />
         </Link>
-        <span className="semester-context">{preview ? "Fall 2026 · Week 8" : `${new Date().getMonth() < 6 ? "Spring" : "Fall"} ${new Date().getFullYear()}`}</span>
       </div>
       <Suspense fallback={<div className="workspace-tabs" />}><WorkspaceNav /></Suspense>
         <div className="header-account"><HeaderTools />
