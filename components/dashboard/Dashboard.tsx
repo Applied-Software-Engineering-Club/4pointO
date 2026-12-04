@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState, type PointerEvent } from "react";
 import type { DashboardData } from "./model";
+import { Icon } from "./Icon";
 import { WidgetGrid } from "./WidgetGrid";
 import { useDashboardWidgets } from "./useDashboardWidgets";
 import { RevealText } from "../os/motion";
@@ -38,7 +39,7 @@ export function Dashboard({ data, preview, view, mode, hour }: { data: Dashboard
   }, []));
   const { content, shown, todayTasks, todayClasses, namespace } = useDashboardWidgets({ data, preview, studyMode, setStudyMode, empty, setEmpty });
   return <main id="main-content" className={`dashboard ${studyMode ? "is-studying" : ""}`} onPointerMove={spotlight}>
-    <div className="greeting-row"><div><h1 key={`${studyMode}-${view}`}><RevealText text={shown.name ? `${greeting(hour)}, ${shown.name}.` : `${greeting(hour)}.`} />{!studyMode && view === "overview" && shown.name && <span className="greeting-detail"> <RevealText text={`${todayClasses} ${todayClasses === 1 ? "class" : "classes"}, ${todayTasks} ${todayTasks === 1 ? "assignment" : "assignments"} today`} delay={3} /></span>}</h1></div></div>
+    <div className="greeting-row"><div><h1 key={`${studyMode}-${view}`}><RevealText text={shown.name ? `${greeting(hour)}, ${shown.name}.` : `${greeting(hour)}.`} />{!studyMode && view === "overview" && shown.name && <span className="greeting-detail"> <RevealText text={`${todayClasses} ${todayClasses === 1 ? "class" : "classes"}, ${todayTasks} ${todayTasks === 1 ? "assignment" : "assignments"} today`} delay={3} /></span>}</h1></div><div className="greeting-actions"><button className="button" aria-pressed={editing} onClick={() => { setStudyMode(false); setEditing(!editing); }}><Icon name="sliders" />{editing ? "Done" : "Customize"}</button></div></div>
     {data.notice && <p className="data-notice" role="status">{data.notice}</p>}
     {studyMode && <p className="study-mode-status" role="status">Study mode is on <button className="text-button" onClick={() => setStudyMode(false)}>Turn off</button></p>}
     <WidgetGrid namespace={namespace} view={view} editing={editing} onDone={() => setEditing(false)} studyMode={studyMode} content={content} />
