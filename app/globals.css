@@ -317,7 +317,6 @@ button, a, input, textarea, select { transition: background-color 180ms, color 1
 .class-time { color: white; font-size: 15px; }
 .gpa-secondary { margin: 6px 0 11px; }
 .gpa-number { font-size: 53px; }
-.card-degree > .card-link { display: none; }
 .assignment-tabs button { padding: 4px 7px; font-size: 11px; }
 .assignment-list li { padding: 14px 0; }
 .assignment-list input { width: 18px; height: 18px; border-radius: 5px; }
@@ -332,7 +331,6 @@ button, a, input, textarea, select { transition: background-color 180ms, color 1
 .semester-courses a { grid-template-columns: 84px minmax(0, 1fr) auto; gap: 7px; }
 .semester-courses b { grid-column: auto; }
 .course-tool-links { margin-top: 16px; }
-.card-courses > .metadata { display: none; }
 .card-focus { color: white; }
 .card-focus .card-heading { margin-bottom: 12px; }
 .timer-line { margin-top: 12px; }
@@ -1130,3 +1128,28 @@ html[data-daypart="night"] {
    scroll bar alike); scrolling inside it never spills over onto the desktop. */
 html:has(.floating-window, dialog:modal) { overflow: hidden; }
 dialog, .customize-dialog, .search-results, .notice-list, .syllabus-dates { overscroll-behavior: contain; }
+
+/* ───────────────────────── Private widgets ─────────────────────────
+   <html data-conceal> lists the widgets to blur (set before first paint, then kept in sync).
+   A click opens one for a look; .is-peeked keeps it clear until it closes again. */
+.widget-body { transition: filter 240ms var(--ease-out), opacity 240ms; }
+:is(html[data-conceal~="next"] .card-next, html[data-conceal~="gpa"] .card-gpa, html[data-conceal~="degree"] .card-degree, html[data-conceal~="assignments"] .card-assignments, html[data-conceal~="calendar"] .card-calendar, html[data-conceal~="notes"] .card-notes, html[data-conceal~="courses"] .card-courses, html[data-conceal~="finals"] .card-finals, html[data-conceal~="professor"] .card-professor, html[data-conceal~="focus"] .card-focus):not(.is-peeked) > .widget-body { filter: blur(14px); opacity: .5; user-select: none; pointer-events: none; }
+.private-cover { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; padding: 0; border: 0; border-radius: inherit; background: none; color: inherit; font: inherit; cursor: pointer; animation: fade-up 260ms var(--ease-out); }
+.private-cover .icon { width: 18px; height: 18px; }
+.private-cover strong { font-size: 13px; font-weight: 600; }
+.private-cover span { padding: 5px 14px; border-radius: 14px; background: color-mix(in srgb, var(--foreground) 8%, transparent); font-size: 11.5px; font-weight: 600; transition: background 160ms; }
+.private-cover:hover span { background: color-mix(in srgb, var(--foreground) 14%, transparent); }
+.card-next .private-cover span, .card-focus .private-cover span { background: #ffffff2e; }
+.widget-editable .private-cover { pointer-events: none; }
+.private-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 0 4px; padding: 12px; border-radius: 14px; background: color-mix(in srgb, var(--foreground) 4%, transparent); cursor: pointer; }
+.private-switch > span { display: grid; gap: 3px; }
+.private-switch strong { font-size: 12px; }
+.private-switch small { font-size: 11px; color: var(--muted); line-height: 1.5; }
+.private-switch input { appearance: none; position: relative; flex-shrink: 0; width: 36px; height: 21px; margin: 0; border-radius: 11px; background: color-mix(in srgb, var(--foreground) 18%, transparent); cursor: pointer; transition: background 180ms; }
+.private-switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 17px; height: 17px; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 3px #00000033; transition: translate 180ms var(--ease-out); }
+.private-switch input:checked { background: var(--foreground); }
+.private-switch input:checked::after { translate: 15px 0; }
+.private-switch input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.chip-private { display: inline-flex; align-items: center; gap: 4px; }
+.chip-private .icon { width: 11px; height: 11px; }
+@media (prefers-reduced-motion: reduce) { .widget-body { transition: none; } .private-cover { animation: none; } }
