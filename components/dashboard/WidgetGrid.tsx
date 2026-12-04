@@ -1,10 +1,13 @@
 "use client";
-import { useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import { DndContext, KeyboardSensor, PointerSensor, type PointerSensorProps, closestCenter, pointerWithin, useDroppable, useSensor, useSensors, type CollisionDetection, type DragEndEvent, type DragOverEvent, type DragStartEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useLocalPreference } from "./useLocalPreference";
 import { WidgetToolbox } from "./WidgetToolbox";
+import { Icon } from "./Icon";
+import { concealEvent } from "../os/privacy";
+import { usePrivacy } from "../os/usePrivacy";
 import { isStoredLayout, normalizeLayout, placeWidget, sizeLabels, sizes, starterLayouts, widgetCatalog, type Placement, type WidgetId, type WidgetSize, type WorkspaceView } from "./widgets";
 
 export { widgetCatalog, type WidgetId } from "./widgets";
@@ -67,9 +70,24 @@ function ResizeHandle({ label, size, onSize }: { label: string; size: WidgetSize
   </button>;
 }
 
-function WidgetShell({ item, order, editing, selected, onSelect, onHide, onSize, children }: { item: Placement; order: number; editing: boolean; selected: boolean; onSelect: () => void; onHide: () => void; onSize: (size: WidgetSize) => void; children: ReactNode }) {
+function WidgetShell({ item, order, editing, selected, concealable, onSelect, onHide, onSize, children }: { item: Placement; order: number; editing: boolean; selected: boolean; concealable: boolean; onSelect: () => void; onHide: () => void; onSize: (size: WidgetSize) => void; children: ReactNode }) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: item.id });
   const label = widgetCatalog[item.id].label;
+  const card = useRef<HTMLElement | null>(null);
+  // A private card opens for a look, then closes on a click elsewhere, when the mouse leaves it,
+  // when the tab is hidden, or when private widgets are hidden again from the header.
+  const [peek, setPeek] = useState(false);
+  const concealed = concealable && !peek;
+  useEffect(() => {
+    if (!peek) return;
+    const close = () => setPeek(false);
+    const away = (event: globalThis.PointerEvent) => { if (!card.current?.contains(event.target as Node)) close(); };
+    const hidden = () => { if (document.hidden) close(); };
+    window.addEventListener("pointerdown", away);
+    window.addEventListener(concealEvent, close);
+    document.addEventListener("visibilitychange", hidden);
+    return () => { window.removeEventListener("pointerdown", away); window.removeEventListener(concealEvent, close); document.removeEventListener("visibilitychange", hidden); };
+  }, [peek]);
   const handle = { ...attributes, ...listeners, ref: setActivatorNodeRef, "aria-roledescription": "movable widget", "data-drag-handle": "" };
   const [holding, setHolding] = useState(false);
   const holdStart = useRef({ x: 0, y: 0 });
@@ -93,11 +111,12 @@ function WidgetShell({ item, order, editing, selected, onSelect, onHide, onSize,
     onSelect();
     if ((event.target as HTMLElement).closest("a")) event.preventDefault();
   }
-  return <section ref={setNodeRef} id={`widget-${item.id}`} aria-label={label} tabIndex={-1} onClickCapture={pick}
+  return <section ref={(node) => { setNodeRef(node); card.current = node; }} id={`widget-${item.id}`} aria-label={label} tabIndex={-1} onClickCapture={pick}
     // Only the pointer listener goes on the card: keyboard drags stay on the handle, so typing in a note never moves it.
     onPointerDown={editing ? holdDown : undefined} onPointerMove={editing ? holdMove : undefined}
+    onPointerLeave={(event) => { if (peek && event.pointerType === "mouse") setPeek(false); }}
     style={{ transform: CSS.Translate.toString(transform), transition, "--i": order } as CSSProperties}
-    className={`dashboard-card card-${item.id} size-${item.size} ${editing ? "widget-editable" : ""} ${selected && editing ? "widget-selected" : ""} ${isDragging ? "widget-dragging" : ""} ${holding && !isDragging ? "widget-holding" : ""}`}>
+    className={`dashboard-card card-${item.id} size-${item.size} ${editing ? "widget-editable" : ""} ${selected && editing ? "widget-selected" : ""} ${isDragging ? "widget-dragging" : ""} ${holding && !isDragging ? "widget-holding" : ""} ${concealable && peek ? "is-peeked" : ""}`}>
     {editing
       ? <div className="widget-edit-bar">
         <button type="button" className="drag-handle" aria-label={`Move ${label}`} {...handle}><Grip /><span>{label}</span></button>
@@ -105,7 +124,10 @@ function WidgetShell({ item, order, editing, selected, onSelect, onHide, onSize,
         <button type="button" className="widget-hide" aria-label={`Hide ${label}`} onClick={onHide}>×</button>
       </div>
       : <button type="button" className="widget-grabber" aria-label={`Move ${label}`} title="Drag to move" {...handle}><Grip /></button>}
-    {children}
+    <div className="widget-body" inert={concealed}>{children}</div>
+    {concealed && (editing
+      ? <div className="private-cover" aria-hidden="true"><Icon name="lock" /><strong>{label}</strong></div>
+      : <button type="button" className="private-cover" aria-label={`Show ${label}`} onClick={() => setPeek(true)}><Icon name="lock" /><strong>{label}</strong><span>Show</span></button>)}
     {editing && <ResizeHandle label={label} size={item.size} onSize={onSize} />}
   </section>;
 }
@@ -123,6 +145,7 @@ export function WidgetGrid({ namespace, view, editing, onDone, studyMode, conten
   const [selected, setSelected] = useState<WidgetId>(() => layout.find((item) => item.visible)?.id ?? "next");
   const [activeId, setActiveId] = useState<WidgetId | null>(null);
   const [savedTick, setSavedTick] = useState(0);
+  const { isConcealed } = usePrivacy();
   const [announcement, setAnnouncement] = useState("");
   const sensors = useSensors(
     useSensor(WidgetPointerSensor),
@@ -171,7 +194,7 @@ export function WidgetGrid({ namespace, view, editing, onDone, studyMode, conten
         {columns.map((column) => {
           const stack = visible.filter((item) => item.column === column);
           return <WidgetColumn column={column} editing={editing} key={column} ids={stack.map((item) => item.id)}>
-            {stack.map((item, row) => <WidgetShell key={item.id} item={item} order={column + row * 3} editing={editing} selected={selected === item.id} onSelect={() => setSelected(item.id)} onHide={() => update(item.id, { visible: false })} onSize={(size) => update(item.id, { size })}>{content[item.id]}</WidgetShell>)}
+            {stack.map((item, row) => <WidgetShell key={item.id} item={item} order={column + row * 3} editing={editing} selected={selected === item.id} concealable={isConcealed(item.id)} onSelect={() => setSelected(item.id)} onHide={() => update(item.id, { visible: false })} onSize={(size) => update(item.id, { size })}>{content[item.id]}</WidgetShell>)}
           </WidgetColumn>;
         })}
       </div>

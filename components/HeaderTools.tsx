@@ -6,6 +6,7 @@ import { Icon } from "./dashboard/Icon";
 import { AppTile, osApps, type AppId, type OsAction } from "./os/apps";
 import { useRunOsAction } from "./os/useOsAction";
 import { markNoticesSeen, useNotices } from "./os/notices";
+import { usePrivacy } from "./os/usePrivacy";
 
 type Command = { id: string; label: string; hint: string; app: AppId; keywords: string; href?: string; action?: OsAction };
 const commands: Command[] = [
@@ -22,6 +23,7 @@ export function HeaderTools() {
   const [cursor, setCursor] = useState(0);
   const [notifications, setNotifications] = useState(false);
   const { notices, unseen } = useNotices();
+  const { privateIds, hide, setHidden } = usePrivacy();
   const bell = useRef<HTMLDivElement>(null);
   function toggleNotifications() {
     if (!notifications) markNoticesSeen(notices);
@@ -70,6 +72,7 @@ export function HeaderTools() {
   }, []);
 
   return <><button className="launcher-button" aria-label="Search apps and pages" aria-keyshortcuts="Control+K Meta+K" onClick={open}><Icon name="search" /><span>Search</span><kbd>⌘K</kbd></button>
+    {privateIds.length > 0 && <button type="button" className="icon-button privacy-toggle" aria-label="Hide private widgets" aria-pressed={hide} title={hide ? "Private widgets are hidden" : "Private widgets are showing"} onClick={() => setHidden(!hide)}><Icon name={hide ? "eyeOff" : "eye"} /></button>}
     <div className="notification-anchor" ref={bell}><button className="icon-button" aria-label={unseen ? `Notifications, ${unseen} new` : "Notifications"} aria-expanded={notifications} onClick={toggleNotifications}><svg className="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M18 8a6 6 0 0 0-12 0c0 8-2 8-2 9h16c0-1-2-1-2-9ZM10 21h4"/></svg>{unseen > 0 && <span className="notification-badge" aria-hidden="true">{unseen > 9 ? "9+" : unseen}</span>}</button>
       {notifications && <div className="notification-panel" role="region" aria-label="Notifications">
         <strong>{notices.length ? "Coming up" : "Nothing due soon"}</strong>

@@ -4,6 +4,7 @@ import { useState, type CSSProperties } from "react";
 import { AppTile } from "../os/apps";
 import { wallpaperChoices } from "../os/daypart";
 import { useWallpaperChoice } from "../os/Wallpaper";
+import { usePrivacy } from "../os/usePrivacy";
 import { Icon } from "./Icon";
 import { columnLabels, sizeLabels, sizes, widgetCatalog, widgetIds, type Placement, type WidgetId, type WorkspaceView } from "./widgets";
 
@@ -35,6 +36,7 @@ export function WidgetToolbox({ view, layout, selected, onSelect, onUpdate, onMo
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
   const [wallpaper, setWallpaper] = useWallpaperChoice();
+  const { privateIds, setPrivate } = usePrivacy();
   const placement = (id: WidgetId) => layout.find((item) => item.id === id)!;
   const inFilter = (id: WidgetId, which: Filter) => which === "all" || (which === "added" ? placement(id).visible : widgetCatalog[id].category === which);
   const term = query.trim().toLowerCase();
@@ -80,7 +82,7 @@ export function WidgetToolbox({ view, layout, selected, onSelect, onUpdate, onMo
               <button type="button" className={`widget-preview preview-${info.tone}`} aria-label={`Select ${info.label}`} aria-pressed={selected === id} onClick={() => onSelect(id)}>
                 <span className="preview-eyebrow">{info.preview.eyebrow}</span><strong>{info.preview.headline}</strong><span>{info.preview.detail}</span>
               </button>
-              <div className="toolbox-card-meta"><h4>{info.label}</h4>{selected === id && <span className="chip">Selected</span>}</div>
+              <div className="toolbox-card-meta"><h4>{info.label}</h4>{privateIds.includes(id) && <span className="chip chip-private"><Icon name="lock" />Private</span>}{selected === id && <span className="chip">Selected</span>}</div>
               <div className="toolbox-card-foot">
                 <span className="size-scale" aria-label={`Size: ${sizeLabels[item.size]}`}>{sizes.map((size) => <b key={size} className={item.size === size ? "on" : ""}>{size[0].toUpperCase()}</b>)}</span>
                 {item.visible
@@ -103,6 +105,7 @@ export function WidgetToolbox({ view, layout, selected, onSelect, onUpdate, onMo
           <button type="button" className="button" disabled={!current.visible || row <= 0} onClick={() => onMove(selected, current.column, stack[row - 1])}>↑ Move up</button>
           <button type="button" className="button" disabled={!current.visible || row === stack.length - 1} onClick={() => onMove(selected, current.column, stack[row + 2] ?? null)}>↓ Move down</button>
         </div>
+        <label className="private-switch"><span><strong>Private</strong><small>Blurred on the desktop until you click it. Hide or show all private widgets from the eye in the header.</small></span><input type="checkbox" role="switch" checked={privateIds.includes(selected)} onChange={(event) => setPrivate(selected, event.target.checked)} /></label>
         <div className="minimap-head"><p className="inspector-label">On your desktop</p><span>Drag on the desktop to rearrange</span></div>
         <div className="minimap" aria-hidden="true">{[0, 1, 2].map((column) => <div key={column}>{layout.filter((item) => item.visible && item.column === column).map((item) => <button type="button" tabIndex={-1} key={item.id} className={`mini-block mini-${widgetCatalog[item.id].tone} mini-${item.size} ${item.id === selected ? "is-selected" : ""}`} onClick={() => onSelect(item.id)}>{item.id === selected && <span>{widgetCatalog[item.id].label}</span>}</button>)}</div>)}</div>
         {current.visible
