@@ -58,6 +58,17 @@
   .workspace-header { transition: none; }
 }
 
+/* Launch screen: the mark stacked over the name and a short bar, sitting a little above the middle
+   of the screen the way a native app's launch screen does. */
+@media (max-width: 560px) {
+  .boot-splash { gap: 34px; padding-bottom: 9vh; }
+  .boot-stage { flex-direction: column; gap: 16px; }
+  .boot-mark { width: 92px; height: 97px; }
+  .boot-word { font-size: 40px; letter-spacing: -2px; animation-name: boot-word-rise; }
+  .boot-progress { justify-self: center; width: 112px; height: 3px; }
+}
+@keyframes boot-word-rise { from { opacity: 0; transform: translateY(10px); filter: blur(6px); } }
+
 /* ───────────────────────── Installed app ───────────────────────── */
 /* A phone held sideways puts the notch at a side edge: keep the page clear of it. */
 .os-body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
