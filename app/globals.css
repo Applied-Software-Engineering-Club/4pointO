@@ -108,8 +108,8 @@ button, a, input, textarea, select { transition: background-color 180ms, color 1
 .class-open:hover { transform: translate(2px, -2px); }
 .card-gpa { background: var(--soft-yellow); border-color: transparent; }
 .card-gpa .card-heading { margin-bottom: 13px; }
-.gpa-metric { display: flex; align-items: center; gap: 16px; }
-.gpa-number { font-family: var(--font-lora), Georgia, serif; font-size: 58px; line-height: 1.1; letter-spacing: -2px; }
+.gpa-metric { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.gpa-number { font-family: var(--font-lora), Georgia, serif; font-size: 58px; line-height: 1.1; letter-spacing: -2px; white-space: nowrap; }
 .gpa-metric > div { display: flex; flex-direction: column; gap: 5px; }
 .gpa-metric strong { font-size: 11.5px; font-weight: 500; }
 .gpa-metric > div > span { font-size: 11px; color: #706747; }
@@ -1067,3 +1067,30 @@ button.profile-circle:hover { transform: scale(1.08); }
 .status-chip.today { background: var(--soft-pink); color: #87274f; }
 .status-chip.soon { background: var(--soft-yellow); color: var(--review-text); }
 .status-chip.later { background: #f1f0e9; color: var(--muted); }
+
+/* ───────────────────────── Notifications: what's late, due soon, and the next exam ───────────────────────── */
+.notification-anchor .icon-button { position: relative; }
+.notification-badge { position: absolute; top: -3px; right: -3px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; border: 2px solid var(--surface); background: var(--coral); color: white; font-size: 9.5px; font-weight: 700; line-height: 13px; text-align: center; font-variant-numeric: tabular-nums; animation: badge-pop 420ms var(--ease-out); }
+@keyframes badge-pop { from { scale: 0; } 60% { scale: 1.2; } }
+.notification-panel { width: 300px; }
+.notification-panel > strong { display: block; font-size: 13px; }
+.notice-list { display: grid; gap: 2px; margin: 10px -8px -8px; padding: 0; list-style: none; max-height: 320px; overflow: auto; }
+.notice-list a { display: flex; align-items: flex-start; gap: 10px; padding: 8px; border-radius: 11px; }
+.notice-list a:hover { background: #f1f0e9; }
+.notice-list li { animation: fade-up 260ms var(--ease-out) backwards; }
+.notice-list li:nth-child(2) { animation-delay: 40ms; } .notice-list li:nth-child(3) { animation-delay: 80ms; } .notice-list li:nth-child(n + 4) { animation-delay: 120ms; }
+.notice-list span { display: grid; gap: 2px; min-width: 0; }
+.notice-list b { font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.notice-list small { font-size: 11px; color: var(--muted); }
+.notice-dot { flex-shrink: 0; width: 8px; height: 8px; margin-top: 5px; border-radius: 50%; background: var(--yellow); }
+.notice-dot.late { background: var(--coral); }
+.notice-dot.today { background: var(--pink); }
+.notice-dot.exam { background: var(--blue); }
+
+/* Deadlines on the calendar. */
+.week-days button { position: relative; }
+.due-dot { position: absolute; left: 50%; bottom: 4px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--coral); }
+.week-days button[aria-pressed="true"] .due-dot { background: #ffb3ad; }
+.event-due { background: var(--soft-yellow); color: #5c3d0c; }
+.event-exam { background: var(--soft-coral); color: #7a2620; font-weight: 600; }
+.key-due { background: var(--yellow); }
