@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f2eb">
+  <title>Offline · 4pointO</title>
+  <link rel="icon" href="/icons/icon-192.png">
+  <!-- Shown by the service worker when a page can't load. Everything it needs is in this file. -->
+  <style>
+    :root { --canvas: #f5f2eb; --surface: #fffefa; --ink: #222322; --muted: #74756e; --border: #deddd5; }
+    html.night { --canvas: #111522; --surface: #1c1f27; --ink: #ecebe5; --muted: #9d9f98; --border: #2f333d; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin: 0; display: grid; place-items: center; padding: 24px max(24px, env(safe-area-inset-right)) 24px max(24px, env(safe-area-inset-left)); background: var(--canvas); color: var(--ink); font: 15px/1.6 "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+    main { width: min(100%, 360px); text-align: center; }
+    svg { width: 52px; height: 55px; }
+    h1 { margin: 22px 0 6px; font: 600 30px/1.2 Lora, Georgia, serif; }
+    p { margin: 0; color: var(--muted); }
+    button { margin-top: 26px; min-width: 140px; padding: 12px 22px; border: 0; border-radius: 999px; background: var(--ink); color: var(--canvas); font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1; cursor: pointer; }
+    button:focus-visible { outline: 3px solid #7ab8ff; outline-offset: 3px; }
+    button:active { scale: .97; }
+    #status { min-height: 1.6em; margin-top: 14px; font-size: 13px; }
+  </style>
+  <script>
+    // Same sky as the app: the student's own pick, or night after 7:30 PM in San José.
+    try {
+      var choice = JSON.parse(localStorage.getItem("4pointo.wallpaper") || '"auto"');
+      var night = choice === "night";
+      if (choice === "auto") {
+        var parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date());
+        var hour = 0, minute = 0;
+        parts.forEach(function (part) { if (part.type === "hour") hour = +part.value; if (part.type === "minute") minute = +part.value; });
+        var time = hour + minute / 60;
+        night = time < 5.5 || time >= 19.5;
+      }
+      if (night) {
+        document.documentElement.className = "night";
+        document.querySelector('meta[name="theme-color"]').setAttribute("content", "#111522");
+      }
+    } catch (error) {}
+  </script>
+</head>
+<body>
+  <main>
+    <svg viewBox="0 0 40 42" aria-hidden="true">
+      <path d="M17 15V6l4-6 4 6v10Z" fill="#3AAC6B"/><path d="m27 16 10-4 3 9-13 5Z" fill="#FEBC4A"/><path d="m26 28 8 8-1 6-12-9Z" fill="#C44681"/><path d="m15 28-9 12-6-6 12-11Z" fill="#FE8126"/><path d="m12 20-12-5 3-7 13 7Z" fill="#1D9EFE"/><circle cx="20" cy="23" r="6" fill="#FF5543"/>
+    </svg>
+    <h1>You're offline</h1>
+    <p>4pointO opens again once you're connected.</p>
+    <button type="button" id="retry">Try again</button>
+    <p id="status" role="status"></p>
+  </main>
+  <script>
+    var statusLine = document.getElementById("status"); // not "status": that name is taken by window.status
+    document.getElementById("retry").addEventListener("click", function () {
+      statusLine.textContent = "";
+      fetch(location.href, { method: "HEAD", cache: "no-store" })
+        .then(function () { location.reload(); })
+        .catch(function () { statusLine.textContent = "Still offline."; });
+    });
+    // Back online: pick up where the student was without them having to tap.
+    window.addEventListener("online", function () { location.reload(); });
+  </script>
+</body>
+</html>

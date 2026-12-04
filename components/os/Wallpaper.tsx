@@ -1,7 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import { useLocalPreference } from "@/components/dashboard/useLocalPreference";
-import { daypartAt, isWallpaperChoice, wallpaperKey, type WallpaperChoice } from "./daypart";
+import { daypartAt, isWallpaperChoice, setSkyColor, wallpaperKey, type WallpaperChoice } from "./daypart";
 
 export function useWallpaperChoice() {
   return useLocalPreference<WallpaperChoice>(wallpaperKey, "auto", isWallpaperChoice);
@@ -11,7 +11,11 @@ export function useWallpaperChoice() {
 export function Wallpaper() {
   const [choice] = useWallpaperChoice();
   useEffect(() => {
-    const apply = () => { document.documentElement.dataset.daypart = choice === "auto" ? daypartAt() : choice; };
+    const apply = () => {
+      const daypart = choice === "auto" ? daypartAt() : choice;
+      document.documentElement.dataset.daypart = daypart;
+      setSkyColor(daypart);
+    };
     apply();
     if (choice !== "auto") return;
     const timer = window.setInterval(apply, 60_000);

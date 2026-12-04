@@ -74,5 +74,16 @@ node scripts/check-preview-boundary.mjs
 
 Dashboard data shapes are in `components/dashboard/model.ts`; real reads use existing interfaces through `components/dashboard/load.ts`. Fixtures live in `utils/demo/fixtures.ts`. The dashboard introduces no real mutations. Completion is managed through the existing syllabus tracker in normal mode. Degree progress remains unavailable until there is a verified source. Free-form class days are displayed only when recognized unambiguously; no class location is invented. GPA uses the existing grade-point calculation.
 
+# Installed app
+
+4pointO can be installed to a phone's home screen or as a desktop app. The pieces:
+
+- `app/manifest.ts`: name, icons, shortcuts and install-sheet screenshots.
+- `public/sw.js`: the service worker. Pages always come from the network and are never stored (they hold grades); the app's own code and icons are stored after first use. With no connection, `public/offline.html` shows. In `npm run dev` it stores nothing, so edits show up as usual.
+- `components/os/AppInstall.tsx`: registers the worker, offers installing from the second visit on, and puts what's due today on the installed app's icon.
+- `components/os/ConnectionNotice.tsx`: the "You're offline" notice. Page changes and saves wait for the connection to come back (`experimental.useOffline` in `next.config.ts`).
+
+To redraw the icons after a logo change, run `node scripts/make-app-images.mjs`. Add `--screenshots` to retake the install-sheet pictures; that needs the demo running on port 3100. If you change `public/sw.js`, bump `version` in it so old stored files are cleared.
+
 # Need help?
 Preferably if there is a PR made contact through there first. Tech Lead, our PMs, Prez, and VP on discord.

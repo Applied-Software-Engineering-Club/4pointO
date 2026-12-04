@@ -57,3 +57,13 @@
   .floating-window { animation: none; }
   .workspace-header { transition: none; }
 }
+
+/* ───────────────────────── Installed app ───────────────────────── */
+/* A phone held sideways puts the notch at a side edge: keep the page clear of it. */
+.os-body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+
+/* Opened from the home screen, the header and dock behave like an app's own: a long press doesn't
+   select their text or pop up a link preview. */
+@media (display-mode: standalone) {
+  .workspace-header, .os-dock-layer, .floating-bar { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+}
