@@ -51,8 +51,7 @@ export function WidgetToolbox({ view, layout, selected, onSelect, onUpdate, onMo
         {/* Catalog order, so a row stays put when it's switched on or off. */}
         <ul>{widgetIds.map((id) => { const visible = layout.find((item) => item.id === id)!.visible; return <li key={id} className={selected === id ? "is-selected" : ""}>
           <button type="button" className="widget-row" aria-pressed={selected === id} onClick={() => onSelect(id)}>
-            <strong>{widgetCatalog[id].label}{privateIds.includes(id) && <Icon name="lock" />}</strong>
-            <small>{widgetCatalog[id].description}</small>
+            {widgetCatalog[id].label}{privateIds.includes(id) && <Icon name="lock" />}
           </button>
           <input type="checkbox" role="switch" className="toggle" aria-label={`Show ${widgetCatalog[id].label}`} checked={visible} onChange={(event) => toggle(id, event.target.checked)} />
         </li>; })}</ul>
@@ -66,21 +65,23 @@ export function WidgetToolbox({ view, layout, selected, onSelect, onUpdate, onMo
       </div>
       <aside className="toolbox-inspector" aria-label={`${meta.label} settings`}>
         <h3>{meta.label}</h3>
+        <p className="inspector-hint">{meta.description}{current.visible ? "" : `. It isn’t on ${viewLabels[view]} yet.`}</p>
         {current.visible ? <>
-          <p className="toolbox-label">Size</p>
-          <div className="segmented" role="group" aria-label="Size">{sizes.map((size) => <button type="button" key={size} aria-pressed={current.size === size} onClick={() => onUpdate(selected, { size })}>{sizeLabels[size]}</button>)}</div>
-          <p className="toolbox-label">Column</p>
-          <div className="segmented" role="group" aria-label="Column">{columnLabels.map((label, column) => <button type="button" key={label} aria-pressed={current.column === column} onClick={() => onMove(selected, column, null)}>{label}</button>)}</div>
-          <div className="inspector-order">
-            <button type="button" className="button" disabled={row <= 0} onClick={() => onMove(selected, current.column, stack[row - 1])}>↑ Move up</button>
-            <button type="button" className="button" disabled={row === stack.length - 1} onClick={() => onMove(selected, current.column, stack[row + 2] ?? null)}>↓ Move down</button>
+          <div className="inspector-row"><span>Size</span>
+            <div className="segmented" role="group" aria-label="Size">{sizes.map((size) => <button type="button" key={size} aria-pressed={current.size === size} onClick={() => onUpdate(selected, { size })}>{sizeLabels[size]}</button>)}</div>
           </div>
-          <label className="private-switch"><span><strong>Private</strong><small>Blurred until you click it</small></span><input type="checkbox" role="switch" className="toggle" checked={privateIds.includes(selected)} onChange={(event) => setPrivate(selected, event.target.checked)} /></label>
-          <p className="toolbox-label">Where it sits</p>
+          <div className="inspector-row"><span>Column</span>
+            <div className="segmented" role="group" aria-label="Column">{columnLabels.map((label, column) => <button type="button" key={label} aria-pressed={current.column === column} onClick={() => onMove(selected, column, null)}>{label}</button>)}</div>
+          </div>
+          <div className="inspector-row"><span>Order</span>
+            <div className="segmented">
+              <button type="button" disabled={row <= 0} onClick={() => onMove(selected, current.column, stack[row - 1])}>↑ Up</button>
+              <button type="button" disabled={row === stack.length - 1} onClick={() => onMove(selected, current.column, stack[row + 2] ?? null)}>↓ Down</button>
+            </div>
+          </div>
+          <label className="inspector-row private-switch"><span>Private</span><small>Blurred until you click it</small><input type="checkbox" role="switch" className="toggle" checked={privateIds.includes(selected)} onChange={(event) => setPrivate(selected, event.target.checked)} /></label>
           <div className="minimap" aria-hidden="true">{[0, 1, 2].map((column) => <div key={column}>{layout.filter((item) => item.visible && item.column === column).map((item) => <button type="button" tabIndex={-1} key={item.id} className={`mini-block mini-${widgetCatalog[item.id].tone} mini-${item.size} ${item.id === selected ? "is-selected" : ""}`} onClick={() => onSelect(item.id)} />)}</div>)}</div>
-          <p className="inspector-hint">You can also drag widgets on the desktop.</p>
         </> : <>
-          <p className="inspector-hint">{meta.description}. It isn’t on {viewLabels[view]} yet.</p>
           <button type="button" className="button dark" onClick={() => toggle(selected, true)}>Add to {viewLabels[view]}</button>
         </>}
       </aside>
