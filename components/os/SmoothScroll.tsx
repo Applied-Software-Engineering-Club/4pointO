@@ -39,6 +39,12 @@ export function SmoothScroll() {
 
     const onWheel = (event: WheelEvent) => {
       if (event.defaultPrevented || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+      // With an app window or a dialog open, the page underneath stays put: the wheel only
+      // scrolls inside what's open, and stops at its ends instead of moving the desktop.
+      if (document.querySelector(".floating-window, dialog:modal")) {
+        if (!scrollsInside(event.target, event.deltaY)) event.preventDefault();
+        return;
+      }
       if (scrollsInside(event.target, event.deltaY)) return;
       event.preventDefault();
       if (!frame) target = last = window.scrollY;

@@ -1176,3 +1176,8 @@ html[data-daypart="night"] {
   .added { color: #86d6aa; }
   .add-widget { color: #7ab8ff; }
 }
+
+/* An open app window or dialog holds the page still underneath it (wheel, keys, touch and
+   scroll bar alike); scrolling inside it never spills over onto the desktop. */
+html:has(.floating-window, dialog:modal) { overflow: hidden; }
+dialog, .customize-dialog, .search-results, .notice-list, .syllabus-dates { overscroll-behavior: contain; }
