@@ -59,7 +59,9 @@ function initialRect(app: AppId): Rect {
   return clamp({ w, h, x: (width - w) / 2, y: top + Math.max(0, (height - top - h) / 2) });
 }
 
-type Gesture = { kind: "move" | "e" | "s" | "se" | "w" | "sw"; startX: number; startY: number; from: Rect };
+type Gesture = { kind: "move" | "e" | "s" | "se" | "w" | "sw" | "sheet"; startX: number; startY: number; from: Rect; pull?: number };
+/** On a phone a window is a sheet: it fills the screen and swipes down to close. */
+const isPhone = () => window.matchMedia("(max-width: 760px)").matches;
 
 /** An app shown in a window over the desktop: drag it by the title bar, resize it from any lower edge. */
 function FloatingWindow({ app, children }: { app: AppId; children: ReactNode }) {
@@ -92,9 +94,10 @@ function FloatingWindow({ app, children }: { app: AppId; children: ReactNode }) 
     window.setTimeout(() => router.back(), matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : kind === "minimize" ? 320 : 200);
   }
   function start(event: ReactPointerEvent<HTMLElement>) {
-    const kind = event.currentTarget.dataset.gesture as Gesture["kind"];
-    if (event.button !== 0 || maximized) return;
+    let kind = event.currentTarget.dataset.gesture as Gesture["kind"];
     if (kind === "move" && (event.target as Element).closest("button, a")) return;
+    if (kind === "move" && isPhone()) { kind = "sheet"; root.current?.classList.remove("is-settling"); }
+    else if (event.button !== 0 || maximized) return;
     event.preventDefault();
     try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* Synthetic pointers can't be captured; moves still arrive. */ }
     gesture.current = { kind, startX: event.clientX, startY: event.clientY, from: rect };
@@ -104,14 +107,27 @@ function FloatingWindow({ app, children }: { app: AppId; children: ReactNode }) 
     if (!active) return;
     const dx = event.clientX - active.startX;
     const dy = event.clientY - active.startY;
+    if (active.kind === "sheet") {
+      active.pull = Math.max(0, dy);
+      root.current?.style.setProperty("--sheet-y", `${active.pull}px`);
+      return;
+    }
     const { x, y, w, h } = active.from;
     const next = active.kind === "move" ? { x: x + dx, y: y + dy, w, h }
       : { x: active.kind.includes("w") ? x + Math.min(dx, w - minW) : x, y, w: active.kind.includes("e") ? w + dx : active.kind.includes("w") ? w - dx : w, h: active.kind.includes("s") ? h + dy : h };
     setRect(clamp(next));
   }
   function end() {
-    if (!gesture.current) return;
+    const active = gesture.current;
+    if (!active) return;
     gesture.current = null;
+    if (active.kind === "sheet") {
+      // A real pull closes it; a nudge springs back.
+      if ((active.pull ?? 0) > 110) return leave("close");
+      root.current?.classList.add("is-settling");
+      root.current?.style.removeProperty("--sheet-y");
+      return;
+    }
     try { window.localStorage.setItem(frameKey(app), JSON.stringify(rect)); } catch { /* Position just isn't remembered. */ }
   }
 
@@ -129,6 +145,7 @@ function FloatingWindow({ app, children }: { app: AppId; children: ReactNode }) 
       <button type="button" className="floating-expand" aria-label={`Open ${meta.label} as a full page`} title="Open as a full page" onClick={() => window.location.assign(window.location.pathname + window.location.search)}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" /></svg>
       </button>
+      <button type="button" className="sheet-done" onClick={() => leave("close")}>Done</button>
     </header>
     <div className="floating-body">{children}</div>
     {!maximized && <>

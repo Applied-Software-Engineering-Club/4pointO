@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Lora, Plus_Jakarta_Sans } from "next/font/google";
 import Script from "next/script";
 import { Suspense } from "react";
@@ -6,9 +6,11 @@ import { NavBar } from "@/components/NavBar";
 import { BootSplash } from "@/components/os/BootSplash";
 import { bootScript } from "@/components/os/boot";
 import { Dock } from "@/components/os/Dock";
+import { ScrollDirection } from "@/components/os/ScrollDirection";
 import { SmoothScroll } from "@/components/os/SmoothScroll";
 import { Wallpaper } from "@/components/os/Wallpaper";
 import "./globals.css";
+import "./phone.css";
 
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -24,6 +26,9 @@ export const metadata: Metadata = {
   title: "4pointO",
   description: "Classes, grades, deadlines and degree planning for SJSU students.",
 };
+
+// Draw under the notch and home indicator; the dock and sheets pad themselves with the safe areas.
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 // The account-aware shell is rendered at request time, without requiring build-time keys.
 export const dynamic = "force-dynamic";
@@ -50,6 +55,7 @@ export default function RootLayout({ children, floating }: LayoutProps<"/">) {
         {floating}
         <Suspense fallback={null}><Dock /></Suspense>
         <SmoothScroll />
+        <ScrollDirection />
       </body>
     </html>
   );

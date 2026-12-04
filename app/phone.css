@@ -1,0 +1,59 @@
+/* ───────────────────────── Phone: the desktop as a phone home screen ─────────────────────────
+   Loaded after globals.css. Windows become sheets, the dock becomes a tab bar along the bottom
+   edge, and the header steps aside while you scroll down. */
+
+/* Sheets: an open app fills the screen above the tab bar and swipes down to close. */
+.sheet-done { display: none; }
+@media (max-width: 760px) {
+  .floating-window, .floating-window.is-maximized {
+    left: 0; top: max(10px, env(safe-area-inset-top)); width: 100vw;
+    height: calc(100dvh - max(10px, env(safe-area-inset-top)) - var(--dock-height) + 2px);
+    border-radius: 20px 20px 0 0;
+    translate: 0 var(--sheet-y, 0px);
+    transition: none;
+    animation: sheet-up 380ms var(--ease-out);
+  }
+  .floating-window.is-settling { transition: translate 280ms var(--ease-out); }
+  .floating-window.is-closing { animation: sheet-down 240ms ease-in forwards; }
+  .floating-bar { position: relative; gap: 10px; padding: 20px 14px 10px; border-radius: 20px 20px 0 0; touch-action: none; }
+  .floating-bar::before { content: ""; position: absolute; top: 7px; left: 50%; width: 38px; height: 5px; margin-left: -19px; border-radius: 3px; background: color-mix(in srgb, var(--foreground) 18%, transparent); }
+  .traffic-lights { display: none; }
+  .floating-title { min-width: 0; }
+  .sheet-done { display: inline-flex; align-items: center; margin-left: auto; padding: 7px 14px; border: 0; border-radius: 16px; background: color-mix(in srgb, var(--foreground) 8%, transparent); color: var(--foreground); font-size: 13px; font-weight: 600; }
+  .sheet-done:active { scale: .95; }
+}
+@keyframes sheet-up { from { translate: 0 100%; } }
+@keyframes sheet-down { to { translate: 0 100%; } }
+
+@media (max-width: 560px) {
+  :root { --dock-height: calc(66px + env(safe-area-inset-bottom)); }
+  html { scroll-padding-bottom: calc(var(--dock-height) + 16px); }
+
+  /* Tab bar: every app gets an equal share of the bottom edge, clear of the home indicator. */
+  .os-dock-layer { padding: 0; gap: 0; background: none; }
+  .os-dock {
+    width: 100%; max-width: none; overflow: visible; justify-content: space-between; gap: 0;
+    padding: 7px 2px calc(7px + env(safe-area-inset-bottom));
+    border-width: 1px 0 0; border-radius: 22px 22px 0 0;
+  }
+  .dock-slot { flex: 1 1 0; justify-content: center; gap: 0; }
+  .dock-item { width: 100%; gap: 3px; }
+  .dock-item .app-tile { width: 32px; height: 32px; border-radius: 10px; }
+  .dock-label { font-size: 9.5px; }
+  .dock-divider { display: none; }
+  .dock-item.is-open::after { bottom: -5px; }
+
+  /* The header steps aside while reading, and is back on the first scroll up. */
+  .workspace-header { transition: translate 300ms var(--ease-out), background 2.4s ease; }
+  html[data-scroll="down"] .workspace-header { translate: 0 -100%; }
+
+  /* Comfortable touch targets. */
+  .card-link, .text-button { min-height: 32px; }
+  .assignment-list input[type="checkbox"] { width: 20px; height: 20px; }
+  .notification-panel { position: fixed; top: 64px; left: 12px; right: 12px; width: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floating-window { animation: none; }
+  .workspace-header { transition: none; }
+}
