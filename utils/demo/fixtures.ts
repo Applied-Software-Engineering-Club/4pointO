@@ -41,7 +41,7 @@ export const demoDashboard: DashboardData = {
   ],
   nextClass: {
     title: "Data structures & algorithms", code: "CS 146", professor: "Prof. Elena Rivera",
-    time: "10:00–11:15 AM", location: "MacQuarrie 225 · Lecture 15", status: "Up next · Demo schedule",
+    time: "10:00–11:15 AM", location: "MacQuarrie 225 · Lecture 15", status: "Up next · Monday",
   },
   degree: { completed: 60, total: 120, label: "B.S. Computer Science" },
   professors: [{ name: "Elena Rivera", course: "CS 146" }, { name: "Marcus Chen", course: "CS 147" }, { name: "Priya Natarajan", course: "MATH 129A" }],

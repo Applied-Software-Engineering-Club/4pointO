@@ -24,7 +24,7 @@ export function AppWindow({ app, children, chrome = true }: { app: AppId; childr
     <div className={`app-window ${chrome ? "" : "app-window-bare"}`} data-app={app}>
       {chrome && <div className="app-window-bar">
         <Link href="/" className="window-close" transitionTypes={["app-close"]} aria-label="Close and return to your desktop"><span aria-hidden="true">←</span> Desktop</Link>
-        <span className="window-title"><AppTile id={app} className="window-tile" /><strong>{meta.label}</strong><span>{meta.description}</span></span>
+        <span className="window-title"><AppTile id={app} className="window-tile" /><strong>{meta.label}</strong></span>
       </div>}
       <div className="app-window-body">{children}</div>
     </div>
@@ -141,7 +141,7 @@ function FloatingWindow({ app, children }: { app: AppId; children: ReactNode }) 
         <button type="button" className="light light-min" aria-label={`Minimize ${meta.label} to the dock`} onClick={() => leave("minimize")} />
         <button type="button" className="light light-max" aria-label={maximized ? `Restore ${meta.label}` : `Maximize ${meta.label}`} aria-pressed={maximized} onClick={() => setMaximized(!maximized)} />
       </span>
-      <span className="floating-title" id={`window-${app}-title`}><AppTile id={app} className="window-tile" /><strong>{meta.label}</strong><span>{meta.description}</span></span>
+      <span className="floating-title" id={`window-${app}-title`}><AppTile id={app} className="window-tile" /><strong>{meta.label}</strong></span>
       <button type="button" className="floating-expand" aria-label={`Open ${meta.label} as a full page`} title="Open as a full page" onClick={() => window.location.assign(window.location.pathname + window.location.search)}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" /></svg>
       </button>

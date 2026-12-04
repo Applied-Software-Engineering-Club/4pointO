@@ -95,9 +95,10 @@ button, a, input, textarea, select { transition: background-color 180ms, color 1
 .icon-button { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border: 0; background: transparent; border-radius: 50%; flex-shrink: 0; }
 .icon-button:hover { background: #2426230b; }
 .metadata { color: var(--muted); font-size: 11px; line-height: 1.8; margin: 12px 0 0; }
-.card-next { background: var(--blue); border-color: transparent; color: #132d41; min-height: 246px; }
+.card-next { background: var(--blue); border-color: transparent; color: #132d41; }
 .card-next .card-heading { margin-bottom: 13px; }
-.next-badge { display: inline-flex; padding: 5px 9px; border-radius: 6px; background: #e4f1fde8; color: #165582; font-size: 11px; text-transform: uppercase; font-weight: 700; letter-spacing: .2px; }
+.card-next .card-link { color: inherit; opacity: .85; }
+.card-next .card-link:hover { opacity: 1; }
 .card-next h2.next-title { font-family: var(--font-lora), Georgia, serif; font-size: clamp(25px, 2.3vw, 34px); line-height: 1.12; color: white; font-weight: 600; letter-spacing: -.6px; max-width: 300px; }
 .next-course { font-size: 11.5px; margin: 14px 0 10px; font-weight: 600; }
 .next-course span { margin: 0 4px; }
@@ -106,16 +107,15 @@ button, a, input, textarea, select { transition: background-color 180ms, color 1
 .class-room { font-size: 11.5px; margin: 0; }
 .class-open { background: var(--foreground); color: white; width: 38px; height: 38px; border-radius: 13px; display: grid; place-items: center; flex-shrink: 0; }
 .class-open:hover { transform: translate(2px, -2px); }
-.card-gpa { background: var(--soft-yellow); border-color: transparent; }
 .card-gpa .card-heading { margin-bottom: 13px; }
 .gpa-metric { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
 .gpa-number { font-family: var(--font-lora), Georgia, serif; font-size: 58px; line-height: 1.1; letter-spacing: -2px; white-space: nowrap; }
 .gpa-metric > div { display: flex; flex-direction: column; gap: 5px; }
 .gpa-metric strong { font-size: 11.5px; font-weight: 500; }
-.gpa-metric > div > span { font-size: 11px; color: #706747; }
-.gpa-secondary { margin: 9px 0 15px; font-size: 11px; color: #706747; }
+.gpa-metric > div > span { font-size: 11px; color: var(--muted); }
+.gpa-secondary { margin: 9px 0 15px; font-size: 11px; color: var(--muted); }
 .gpa-secondary strong { font-weight: 600; margin-left: 5px; }
-.what-if { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-radius: 12px; padding: 11px 12px; background: #fffefa9c; font-size: 11.5px; }
+.what-if { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-radius: 12px; padding: 11px 12px; background: var(--soft-yellow); font-size: 11.5px; }
 .what-if .icon { width: 12px; height: 12px; }
 .degree-line { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 11.5px; }
 .degree-line strong { white-space: nowrap; font-size: 12px; }
@@ -134,7 +134,6 @@ button, a, input, textarea, select { transition: background-color 180ms, color 1
 .task-complete .task-copy > p { text-decoration: line-through; color: var(--muted); }
 .status-chip { flex-shrink: 0; border-radius: 6px; padding: 4px 6px; background: var(--soft-pink); color: #87274f; font-size: 10px; font-weight: 600; }
 .status-chip.done { background: var(--soft-green); color: #275c3e; }
-.assignment-footer { font-size: 11px; }
 .week-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 9px; margin: 0 0 17px; }
 .week-days button { font-size: 11.5px; font-weight: 600; padding: 11px 0; border-radius: 13px; border: 0; color: #666961; background: #f2f0e9; }
 .week-days button:hover { background: #e8e6dd; }
@@ -152,13 +151,11 @@ button, a, input, textarea, select { transition: background-color 180ms, color 1
 .calendar-key > span { display: inline-flex; align-items: center; gap: 5px; }
 .calendar-key i { width: 6px; height: 6px; border-radius: 50%; }
 .key-class { background: var(--blue); }.key-study { background: var(--green); }.key-personal { background: var(--pink); }
-.card-notes { background: var(--soft-pink); border-color: transparent; }
-.note-edit { font-size: 11px; color: #85566b; cursor: text; display: flex; align-items: center; gap: 5px; }
+.note-edit { font-size: 11px; color: var(--pink); cursor: text; display: flex; align-items: center; gap: 5px; }
 .note-edit .icon { width: 12px; height: 12px; }
 .card-notes textarea { display: block; background: transparent; border: 0; resize: vertical; width: 100%; min-height: 86px; max-height: 260px; font-family: var(--font-lora), Georgia, serif; font-size: 23px; font-weight: 600; letter-spacing: -.5px; line-height: 1.35; padding: 0 2px; color: #32232a; border-radius: 3px; }
 .card-notes textarea::placeholder { font-weight: 400; font-size: 19px; opacity: .6; }
-.note-helper { color: #84576b; font-size: 11.5px; margin: 12px 0 0; }
-.card-notes .metadata { color: #84576b; }
+.note-helper { color: var(--muted); font-size: 11.5px; margin: 12px 0 0; }
 .semester-courses { list-style: none; padding: 0; margin: 0; display: grid; gap: 13px; }
 .semester-courses a { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: 9px; align-items: baseline; font-size: 11px; border-radius: 3px; }
 .semester-courses a:hover { color: #125eaf; }
@@ -168,9 +165,7 @@ button, a, input, textarea, select { transition: background-color 180ms, color 1
 .course-tool-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 21px; }
 .course-tool-links .card-link { color: #125eaf; font-size: 11px; }
 .card-focus { background: var(--green); border-color: transparent; color: #103b28; }
-.eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; }
 .card-focus .card-heading { margin-bottom: 12px; }
-.card-focus h2 { font-family: var(--font-lora), Georgia, serif; color: white; font-weight: 600; font-size: 23px; letter-spacing: -.4px; }
 .timer-line { display: flex; gap: 16px; align-items: center; margin-top: 14px; }
 .timer-value { font-family: var(--font-lora), Georgia, serif; font-size: 31px; font-variant-numeric: tabular-nums; letter-spacing: -1px; line-height: 1; }
 .timer-status { font-size: 11px; max-width: 110px; line-height: 1.6; }
@@ -181,9 +176,7 @@ button, a, input, textarea, select { transition: background-color 180ms, color 1
 .empty-state p { margin: 0; }
 .empty-state .card-link { margin-top: 13px; color: inherit; font-weight: 600; }
 .card-next .empty-state { color: #132d41; }
-.card-next:has(.empty-state) { min-height: 0; }
 .card-next .empty-state p { font-family: var(--font-lora), Georgia, serif; font-size: 22px; color: white; }
-.workspace-bottom { display: flex; justify-content: space-between; gap: 15px; margin-top: 25px; color: var(--muted); font-size: 11px; }
 .customize-dialog { position: fixed; inset: 0; margin: auto; width: calc(100% - 32px); max-width: 440px; max-height: calc(100dvh - 40px); overflow: auto; padding: 27px; border: 1px solid var(--border); border-radius: 25px; background: var(--surface); color: var(--foreground); box-shadow: 0 20px 80px #24262320; }
 .customize-dialog::backdrop { background: #24262366; }
 .dialog-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
@@ -210,7 +203,6 @@ button, a, input, textarea, select { transition: background-color 180ms, color 1
   .dashboard { padding-top: 40px; }
   .dashboard-grid, .widget-column { gap: 23px; }
   .dashboard-card { padding: 28px; }
-  .card-next { min-height: 285px; }
   .card-notes textarea { min-height: 108px; font-size: 28px; }
   .card-heading { margin-bottom: 20px; }
   .assignment-list li { padding: 23px 0; }
@@ -219,7 +211,6 @@ button, a, input, textarea, select { transition: background-color 180ms, color 1
   .semester-courses { gap: 19px; }
   .event-block { padding: 12px; font-size: 12px; }
   .gpa-number { font-size: 70px; }
-  .card-focus h2 { font-size: 28px; }
   .card-focus { padding-bottom: 27px; }
 }
 @media (max-width: 1200px) {
@@ -245,7 +236,6 @@ button, a, input, textarea, select { transition: background-color 180ms, color 1
   .greeting-row h1 { font-size: 28px; }
   .greeting-detail { font-size: 20px; }
   .greeting-actions { flex-direction: column; }
-  .card-next { min-height: 245px; }
   .card-next h2.next-title { font-size: 30px; }
   .card-heading h2 { font-size: 13px; }
   .semester-courses a { grid-template-columns: 84px minmax(0, 1fr) auto; }
@@ -272,7 +262,6 @@ button, a, input, textarea, select { transition: background-color 180ms, color 1
   .demo-toolbar button { padding: 0; font-size: 11px; flex-shrink: 0; max-width: 115px; line-height: 1.8; }
   .dashboard-grid, .dashboard-grid.columns-2, .is-studying .dashboard-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .dashboard-card { padding: 22px; border-radius: 22px; }
-  .card-next { min-height: 246px; }
   .card-next h2.next-title { font-size: 33px; max-width: 300px; }
   .next-bottom { margin-top: 15px; }
   .gpa-number { font-size: 63px; }
@@ -283,8 +272,6 @@ button, a, input, textarea, select { transition: background-color 180ms, color 1
   .task-copy > p { font-size: 12px; }
   .week-days button { min-height: 42px; font-size: 11.5px; }
   .event-block { padding: 10px; }
-  .workspace-bottom { font-size: 10px; }
-  .workspace-bottom > span:last-child { display: none; }
   .focus-actions { gap: 9px; }
   .focus-mode { font-size: 11.5px; }
   .preview-unavailable { margin: 15px auto; padding: 24px; }
@@ -324,46 +311,37 @@ button, a, input, textarea, select { transition: background-color 180ms, color 1
 .dashboard-grid { grid-template-columns: minmax(0, .98fr) minmax(0, 1.39fr) minmax(0, 1.03fr); gap: 16px; }
 .widget-column { gap: 15px; }
 .dashboard-card { padding: 20px; border-radius: 22px; scroll-margin-top: 85px; }
-.card-next { min-height: 222px; color: white; }
+.card-next { color: white; }
 .card-next h2.next-title { font-size: clamp(25px, 2.45vw, 36px); }
 .card-heading { margin-bottom: 15px; }
 .card-heading h2 { font-size: 12px; }
 .next-course { margin: 12px 0; }
 .class-time { color: white; font-size: 15px; }
-.card-gpa { min-height: 182px; }
 .gpa-secondary { margin: 6px 0 11px; }
 .gpa-number { font-size: 53px; }
-.card-degree { min-height: 145px; }
 .card-degree > .card-link { display: none; }
-.card-assignments { min-height: 305px; }
 .assignment-tabs button { padding: 4px 7px; font-size: 11px; }
 .assignment-list li { padding: 14px 0; }
 .assignment-list input { width: 18px; height: 18px; border-radius: 5px; }
 .assignment-list li { animation: workspace-enter 200ms ease both; }
-.assignment-footer { display: none; }
-.card-calendar { min-height: 263px; }
 .week-days button { border-radius: 12px; min-height: 36px; }
 .calendar-events { gap: 7px; }
 .event-block { padding: 7px 10px; }
-.card-notes { min-height: 190px; }
 .card-notes textarea { min-height: 74px; font-size: clamp(19px, 1.9vw, 27px); resize: none; transition: background 200ms, box-shadow 200ms; }
-.card-notes textarea:focus { background: #ffffff35; box-shadow: 0 0 0 6px #ffffff35; }
+.card-notes textarea:focus { background: color-mix(in srgb, var(--pink) 7%, transparent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--pink) 7%, transparent); }
 .card-notes .note-helper { margin-top: 9px; }
-.card-courses { min-height: 218px; }
 .semester-courses { gap: 12px; }
 .semester-courses a { grid-template-columns: 84px minmax(0, 1fr) auto; gap: 7px; }
 .semester-courses b { grid-column: auto; }
 .course-tool-links { margin-top: 16px; }
 .card-courses > .metadata { display: none; }
-.card-focus { min-height: 145px; color: white; }
-.card-focus h2 { font-size: 23px; }
+.card-focus { color: white; }
 .card-focus .card-heading { margin-bottom: 12px; }
 .timer-line { margin-top: 12px; }
 .timer-value { font-size: 25px; }
 .focus-actions { margin-top: 12px; }
 .timer-start { padding: 6px 10px; min-height: 30px; }
-.workspace-bottom { margin-top: 30px; }
-.preview-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 9px; margin-top: 8px; }
+.preview-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 9px; margin-top: 28px; }
 .notification-anchor { position: relative; }
 .notification-panel { position: absolute; right: 0; top: 42px; width: 270px; padding: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; box-shadow: 0 10px 30px #22232210; font-size: 12px; }
 .notification-panel p { margin-top: 8px; color: var(--muted); line-height: 1.7; }
@@ -393,8 +371,6 @@ button, a, input, textarea, select { transition: background-color 180ms, color 1
 /* Grades are a workspace beneath the same shell, with no window treatment. */
 .grades-workspace { max-width: 1550px; width: 100%; padding: 0 2.85% 32px; margin: auto; animation: workspace-enter 240ms ease; }
 .grades-toolbar { display: flex; align-items: center; gap: 25px; border-bottom: 1px solid var(--border); padding: 16px 0; }
-.grades-title { display: flex; align-items: center; gap: 9px; font-size: 12px; white-space: nowrap; }
-.grades-mark { display: grid; place-items: center; width: 28px; height: 28px; background: var(--yellow); border-radius: 8px; font-size: 21px; }
 .grades-toolbar nav { display: flex; gap: 8px; align-items: center; }
 .grades-toolbar nav button, .grades-toolbar nav a { display: flex; align-items: center; gap: 3px; font-size: 11.5px; border: 0; background: transparent; padding: 8px 12px; color: var(--muted); border-radius: 25px; }
 .grades-toolbar nav button[aria-pressed="true"] { background: var(--foreground); color: var(--surface); }
@@ -437,22 +413,18 @@ button, a, input, textarea, select { transition: background-color 180ms, color 1
   .dashboard-card { padding: 16px; border-radius: 20px; }
   .widget-column { gap: 13px; }
   .card-heading { margin-bottom: 10px; }
-  .card-next { min-height: 182px; }
   .card-next h2.next-title { font-size: clamp(24px, 2.35vw, 32px); }
   .next-course { margin: 9px 0; font-size: 11px; }
   .class-time { font-size: 14px; }.class-room { font-size: 11px; }
   .card-next .card-heading { margin-bottom: 9px; }
-  .next-badge { padding: 4px 7px; font-size: 10px; }
   .class-open { width: 33px; height: 33px; border-radius: 11px; }
-  .card-gpa { min-height: 154px; }.gpa-number { font-size: 45px; }
+  .gpa-number { font-size: 45px; }
   .gpa-secondary { margin: 4px 0 9px; font-size: 10px; }.what-if { padding: 9px 10px; border-radius: 9px; }
-  .card-degree { min-height: 120px; }
-  .card-assignments { min-height: 250px; }
   .assignment-list li { padding: 10px 0; }.task-copy > p { font-size: 11.5px; margin-bottom: 2px; }.task-copy > span { font-size: 10px; }
-  .card-calendar { min-height: 218px; }.week-days { margin-bottom: 11px; }.week-days button { min-height: 32px; font-size: 11px; }.calendar-events { gap: 5px; }.event-block { padding: 5px 8px; font-size: 11px; }.calendar-key { margin-top: 12px; }
-  .card-notes { min-height: 155px; }.card-notes textarea { min-height: 65px; font-size: 19px; }.card-notes .metadata { margin-top: 6px; font-size: 10px; }
-  .card-courses { min-height: 183px; }.semester-courses { gap: 8px; }.course-tool-links { margin-top: 12px; }
-  .card-focus { min-height: 118px; }.card-focus h2 { font-size: 21px; }.focus-actions { margin-top: 11px; }.focus-mode { font-size: 10px; }
+  .week-days { margin-bottom: 11px; }.week-days button { min-height: 32px; font-size: 11px; }.calendar-events { gap: 5px; }.event-block { padding: 5px 8px; font-size: 11px; }.calendar-key { margin-top: 12px; }
+  .card-notes textarea { min-height: 65px; font-size: 19px; }.card-notes .metadata { margin-top: 6px; font-size: 10px; }
+  .semester-courses { gap: 8px; }.course-tool-links { margin-top: 12px; }
+  .focus-actions { margin-top: 11px; }.focus-mode { font-size: 10px; }
 }
 @media (max-width: 1100px) and (min-width: 801px) { .greeting-row h1 { font-size: 25px; }.greeting-row { gap: 12px; }.dashboard-card { padding: 17px; }.card-heading h2 { font-size: 12px; }.card-link { font-size: 10px; }.semester-courses a { font-size: 10px; }.scenario-layout { grid-template-columns: 160px minmax(0, 1fr); }.grade-scale { grid-column: 2; }.grades-toolbar { gap: 15px; }.grades-toolbar nav { gap: 0; } }
 @media (min-width: 801px) { .widget-column { display: grid; }.greeting-detail { display: inline; }.dashboard-grid { grid-template-columns: minmax(0, .98fr) minmax(0, 1.39fr) minmax(0, 1.03fr); }.greeting-row { align-items: center; }.card-notes textarea { min-height: 74px; }.is-studying .dashboard-grid { grid-template-columns: 1fr 1fr; }.is-studying .widget-column:empty { display: none; } }
@@ -561,7 +533,6 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; padding: 2px 5
 .window-close:hover span { transform: translateX(-3px); }
 .window-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .window-title strong { font-size: 13px; }
-.window-title > span:last-child { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .window-tile { width: 28px; height: 28px; border-radius: 9px; }
 .app-window-bare { max-width: none; margin: 0; padding: 0; }
 .app-window-bare .app-window-body { min-height: 0; background: none; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
@@ -593,9 +564,6 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; padding: 2px 5
 .dashboard-card::after { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: radial-gradient(340px circle at var(--mx, 50%) var(--my, -400px), #ffffff42, transparent 62%); opacity: 0; transition: opacity 300ms; }
 .dashboard-card:hover::after { opacity: 1; }
 @keyframes card-rise { from { opacity: 0; translate: 0 18px; scale: .975; } }
-.next-badge { align-items: center; gap: 6px; }
-.next-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: live-dot 2s ease-in-out infinite; }
-@keyframes live-dot { 0%, 100% { box-shadow: 0 0 0 0 #35af7380; } 60% { box-shadow: 0 0 0 5px #35af7300; } }
 .degree-progress span { transform-origin: left; animation: bar-grow 1.2s var(--ease-out) 500ms backwards; }
 .gpa-number { font-variant-numeric: tabular-nums; }
 .assignment-list input:checked { animation: check-pop 380ms var(--ease-spring); }
@@ -619,7 +587,6 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; padding: 2px 5
   .launcher-button span, .launcher-button kbd { display: none; }
   .launcher-button { width: 32px; padding: 0; justify-content: center; }
   .app-window { padding: 0 14px; margin-top: 12px; }
-  .window-title > span:last-child { display: none; }
   .boot-word { font-size: 44px; letter-spacing: -2.5px; }
   .boot-mark { width: 60px; height: 64px; }
 }
@@ -633,7 +600,6 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; padding: 2px 5
 .size-small { min-height: 0 !important; }
 .size-small .metadata, .size-small .what-if, .size-small .gpa-secondary, .size-small .note-helper, .size-small .course-tool-links,
 .size-small .calendar-key, .size-small .week-days, .size-small .assignment-tabs, .size-small .focus-mode, .size-small .next-course,
-.size-small.card-focus h2 { display: none; }
 .size-small .assignment-list li:nth-child(n + 3), .size-small .calendar-events li:nth-child(n + 3), .size-small .semester-courses li:nth-child(n + 4) { display: none; }
 .size-small .gpa-number { font-size: 40px; }
 .size-small.card-next h2.next-title { font-size: clamp(20px, 1.8vw, 26px); }
@@ -788,56 +754,53 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; padding: 2px 5
 }
 
 /* ───────────────────────── Rate My Professor widget ───────────────────────── */
-.card-professor { background: var(--soft-orange); border-color: transparent; color: #4a2a0c; }
-.card-professor .card-link { color: #8a4a12; }
 .preview-orange { background: var(--soft-orange); color: #4a2a0c; }
 .preview-orange strong { font-size: 24px; }
 .mini-orange { background: var(--orange); }
-.professor-search { position: relative; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 14px; background: #fffefacc; box-shadow: inset 0 0 0 1px #ff851f26; transition: box-shadow 180ms, background 180ms; }
+.professor-search { position: relative; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 14px; background: color-mix(in srgb, var(--foreground) 4%, transparent); box-shadow: inset 0 0 0 1px var(--border); transition: box-shadow 180ms, background 180ms; }
 .professor-search:focus-within { background: var(--surface); box-shadow: inset 0 0 0 2px var(--orange), 0 6px 18px #ff851f1f; }
-.professor-search .icon { width: 15px; height: 15px; color: #a0612a; }
+.professor-search .icon { width: 15px; height: 15px; color: var(--muted); }
 .professor-search input { flex: 1; min-width: 0; padding: 11px 0; border: 0; background: transparent; font-size: 12px; color: var(--foreground); }
 .professor-search input:focus-visible { outline: none !important; }
 .search-spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #ff851f40; border-top-color: var(--orange); animation: brand-spin 700ms linear infinite; }
 .professor-results { min-height: 64px; margin-top: 12px; }
-.professor-hint { margin: 0 0 8px; font-size: 11.5px; color: #8a5a2e; }
+.professor-hint { margin: 0 0 8px; font-size: 11.5px; color: var(--muted); }
 .professor-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.professor-chips button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px 6px 7px; border: 0; border-radius: 20px; background: #fffefab3; font-size: 12px; font-weight: 600; color: #3b2410; animation: fade-up 320ms var(--ease-out) backwards; }
+.professor-chips button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px 6px 7px; border: 0; border-radius: 20px; background: color-mix(in srgb, var(--foreground) 5%, transparent); font-size: 12px; font-weight: 600; color: var(--foreground); animation: fade-up 320ms var(--ease-out) backwards; }
 .professor-chips button:nth-child(2) { animation-delay: 50ms; }
 .professor-chips button:nth-child(3) { animation-delay: 100ms; }
 .professor-chips button:nth-child(4) { animation-delay: 150ms; }
-.professor-chips button:hover { background: var(--surface); translate: 0 -1px; box-shadow: 0 4px 10px #ff851f1f; }
-.professor-chips small { font-size: 11px; font-weight: 500; color: #8a5a2e; }
+.professor-chips button:hover { background: color-mix(in srgb, var(--foreground) 9%, transparent); translate: 0 -1px; }
+.professor-chips small { font-size: 11px; font-weight: 500; color: var(--muted); }
 .prof-dot { width: 8px; height: 8px; border-radius: 50%; box-shadow: none; }
 .professor-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; transition: opacity 200ms; }
 .professor-list.is-stale { opacity: .55; }
-.professor-list > li { border-radius: 14px; background: #fffefab3; animation: fade-up 300ms var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 50ms); overflow: hidden; }
+.professor-list > li { border-radius: 14px; background: color-mix(in srgb, var(--foreground) 4%, transparent); animation: fade-up 300ms var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 50ms); overflow: hidden; }
 .prof-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; background: transparent; text-align: left; }
-.prof-row:hover { background: #fffefa; }
+.prof-row:hover { background: color-mix(in srgb, var(--foreground) 4%, transparent); }
 .prof-avatar { width: 30px; height: 30px; border-radius: 10px; font-size: 11.5px; font-weight: 800; letter-spacing: .3px; }
 .prof-main { flex: 1; display: grid; gap: 2px; min-width: 0; }
 .prof-main strong { font-size: 12px; font-weight: 600; }
-.prof-main small { font-size: 11px; color: #8a5a2e; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prof-main small { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .take-again { padding: 4px 7px; border-radius: 7px; background: var(--soft-green); color: #1f6640; font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .prof-detail { padding: 2px 12px 12px; animation: fade-up 260ms var(--ease-out); }
 .prof-detail dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 4px 0 10px; }
-.prof-detail dl > div { padding: 8px; border-radius: 10px; background: var(--soft-orange); }
-.prof-detail dt { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; color: #8a5a2e; }
+.prof-detail dl > div { padding: 8px; border-radius: 10px; background: var(--surface); }
+.prof-detail dt { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); }
 .prof-detail dd { display: flex; align-items: center; gap: 6px; margin: 4px 0 0; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .difficulty-meter { display: inline-flex; gap: 2px; }
 .difficulty-meter i { width: 4px; height: 10px; border-radius: 2px; background: #ff851f33; }
 .difficulty-meter i.on { background: var(--orange); }
-.prof-detail blockquote { margin: 0 0 10px; font-family: var(--font-lora), Georgia, serif; font-size: 13px; line-height: 1.5; color: #3b2410; }
-.prof-detail cite { display: block; margin-top: 4px; font-family: var(--font-jakarta), Arial, sans-serif; font-style: normal; font-size: 11px; color: #8a5a2e; }
+.prof-detail blockquote { margin: 0 0 10px; font-family: var(--font-lora), Georgia, serif; font-size: 13px; line-height: 1.5; color: var(--foreground); }
+.prof-detail cite { display: block; margin-top: 4px; font-family: var(--font-jakarta), Arial, sans-serif; font-style: normal; font-size: 11px; color: var(--muted); }
 .prof-open { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; color: #b0520a; }
 .prof-open .icon { width: 11px; height: 11px; transition: transform 180ms; }
 .prof-open:hover .icon { transform: translate(2px, -2px); }
 .prof-skeleton { display: flex; align-items: center; gap: 10px; padding: 8px 10px; }
 .prof-skeleton i { width: 30px; height: 30px; border-radius: 10px; }
 .prof-skeleton span { flex: 1; height: 12px; border-radius: 6px; }
-.prof-skeleton i, .prof-skeleton span { background: linear-gradient(90deg, #ffe0c4 0%, #fff3e6 50%, #ffe0c4 100%) 0 0 / 200% 100%; animation: shimmer 1.1s linear infinite; }
+.prof-skeleton i, .prof-skeleton span { background: linear-gradient(90deg, #ecebe4 0%, #f6f5f0 50%, #ecebe4 100%) 0 0 / 200% 100%; animation: shimmer 1.1s linear infinite; }
 @keyframes shimmer { to { background-position: -200% 0; } }
-.card-professor .metadata { color: #8a5a2e; }
 .next-professor { text-decoration: underline; text-decoration-color: #ffffff80; text-underline-offset: 3px; }
 .next-professor:hover { text-decoration-color: white; }
 .size-small .professor-chips button:nth-child(n + 3), .size-small .professor-list li:nth-child(n + 3), .size-small .prof-detail blockquote { display: none; }
@@ -885,7 +848,7 @@ html[data-daypart="night"] .wall-stars { opacity: .75; animation: twinkle 7s eas
 .workspace-header { background: color-mix(in srgb, var(--wall-base) 72%, transparent); border-bottom-color: color-mix(in srgb, var(--on-wall) 10%, transparent); }
 .brand-lockup, .greeting-row h1, .workspace-header .icon-button, .header-auth .auth-link { color: var(--on-wall); }
 .semester-context { color: var(--on-wall-muted); border-left-color: color-mix(in srgb, var(--on-wall) 14%, transparent); }
-.os-clock, .workspace-bottom, .preview-footer, .preview-footer .text-button, .data-notice, .study-mode-status { color: var(--on-wall-muted); }
+.os-clock, .preview-footer, .preview-footer .text-button, .data-notice, .study-mode-status { color: var(--on-wall-muted); }
 .os-dock-layer { background: linear-gradient(to top, var(--wall-base) 30%, transparent); }
 html[data-daypart="night"] .workspace-tabs { background: #ffffff17; }
 html[data-daypart="night"] .workspace-tabs a { color: var(--on-wall); }
@@ -913,7 +876,6 @@ html[data-daypart="night"] .dashboard-card:not(.card-next):not(.card-focus) { bo
 .floating-bar:active { cursor: grabbing; }
 .floating-title { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
 .floating-title strong { font-size: 13px; }
-.floating-title > span:last-child { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .floating-title .window-tile { width: 24px; height: 24px; border-radius: 8px; }
 .traffic-lights { display: flex; gap: 8px; }
 .light { width: 13px; height: 13px; padding: 0; border: 0; border-radius: 50%; box-shadow: inset 0 0 0 1px #0000001f; position: relative; cursor: pointer; }
@@ -1009,6 +971,7 @@ button.profile-circle:hover { transform: scale(1.08); }
 .finals-targets small { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .finals-basis { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; font-size: 11.5px; color: var(--muted); }
 .finals-basis .text-button { text-decoration: underline; text-underline-offset: 3px; }
+.info-tip { display: inline-grid; place-items: center; width: 15px; height: 15px; margin-left: 5px; border-radius: 50%; border: 1px solid var(--border); color: var(--muted); font-size: 9.5px; font-weight: 700; vertical-align: 1px; cursor: help; }
 .finals-setup p { margin: 0 0 10px; font-size: 12.5px; line-height: 1.7; }
 .finals-weight { display: flex; align-items: center; gap: 7px; font-size: 12px; }
 .finals-weight input { width: 64px; padding: 7px 9px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); font-size: 12px; font-variant-numeric: tabular-nums; }
@@ -1116,6 +1079,7 @@ html[data-daypart="night"] :is(.dashboard, .os-dock-layer, .notification-panel, 
   & :is(.assignment-tabs button, .week-days button, .finals-courses button, .syllabus-cutoffs li, .status-chip.later, .degree-progress, .size-chips, .toolbox-search, .toolbox-inspector, kbd) { background: #ffffff0f; }
   & :is(.week-days button:hover, .syllabus-dates label:hover, .notice-list a:hover, .toolbox-filters li button:hover) { background: #ffffff17; }
   & .week-days button { color: var(--muted); }
+  & :is(.assignment-tabs, .week-days, .finals-courses) button[aria-pressed="true"] { background: var(--foreground); color: var(--surface); }
   & .button:hover { background: #ffffff12; }
   & .button.dark:hover { background: #d4d3cc; }
   & .icon-button:hover { background: #ffffff14; }
@@ -1133,30 +1097,18 @@ html[data-daypart="night"] {
   .dashboard-card::after { opacity: .35; }
   .customize-dialog::backdrop, .command-palette::backdrop { background: #00000080; }
 
-  /* Tinted cards: the tint stays, the ink goes light. */
+  /* Colored cards keep their color; the ink goes light. */
   .card-next { color: #d6e8fb; }
   .class-open { background: #12141acc; }
   .tile-charcoal { background: #3a3d46; }
-  .next-badge { background: #ffffff26; color: white; }
   .class-time { color: white; }
   .card-next .empty-state { color: #d6e8fb; }
-  .gpa-metric > div > span, .gpa-secondary { color: #c8bc94; }
-  .what-if { background: #ffffff0d; }
   .card-notes textarea { color: var(--foreground); }
-  .card-notes textarea:focus { background: #ffffff0d; box-shadow: 0 0 0 6px #ffffff0d; }
-  .note-edit, .note-helper, .card-notes .metadata { color: #d79bb9; }
+  .note-edit { color: #e08bb5; }
   .card-focus { color: #d4f2e3; }
   .timer-start { background: #ecebe5; color: #1b5a3c; }
-  .card-professor { color: #f2dbc6; }
-  .card-professor .card-link, .prof-open { color: #ffad6b; }
-  .professor-search { background: #ffffff0f; box-shadow: inset 0 0 0 1px #ff851f33; }
-  .professor-search .icon, .professor-hint, .professor-chips small, .prof-main small, .prof-detail dt, .prof-detail cite, .card-professor .metadata { color: #c99b72; }
-  .professor-chips button { background: #ffffff12; color: #f2dbc6; }
-  .professor-chips button:hover { background: #ffffff1f; }
-  .professor-list > li { background: #ffffff0b; }
-  .prof-row:hover { background: #ffffff10; }
-  .prof-detail blockquote { color: #f2dbc6; }
-  .prof-skeleton i, .prof-skeleton span { background: linear-gradient(90deg, #3a2a1e 0%, #4a3626 50%, #3a2a1e 100%) 0 0 / 200% 100%; }
+  .prof-open { color: #ffad6b; }
+  .prof-skeleton i, .prof-skeleton span { background: linear-gradient(90deg, #262a33 0%, #313540 50%, #262a33 100%) 0 0 / 200% 100%; }
   .take-again { color: #8fd8ae; }
 
   /* Chips and calendar blocks keep their meaning in color, lighter ink on darker fills. */

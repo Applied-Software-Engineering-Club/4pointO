@@ -1,8 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState, type PointerEvent } from "react";
-import { format, parseISO } from "date-fns";
 import type { DashboardData } from "./model";
-import { Icon } from "./Icon";
 import { WidgetGrid } from "./WidgetGrid";
 import { useDashboardWidgets } from "./useDashboardWidgets";
 import { RevealText } from "../os/motion";
@@ -40,12 +38,11 @@ export function Dashboard({ data, preview, view, mode, hour }: { data: Dashboard
   }, []));
   const { content, shown, todayTasks, todayClasses, namespace } = useDashboardWidgets({ data, preview, studyMode, setStudyMode, empty, setEmpty });
   return <main id="main-content" className={`dashboard ${studyMode ? "is-studying" : ""}`} onPointerMove={spotlight}>
-    <div className="greeting-row"><div><h1 key={`${studyMode}-${view}`}><RevealText text={shown.name ? `${greeting(hour)}, ${shown.name}.` : `${greeting(hour)}.`} />{!studyMode && view === "overview" && shown.name && <span className="greeting-detail"> <RevealText text={`${todayClasses} ${todayClasses === 1 ? "class" : "classes"}, ${todayTasks} ${todayTasks === 1 ? "assignment" : "assignments"} today`} delay={3} /></span>}</h1></div><div className="greeting-actions"><button className="button dark" aria-pressed={studyMode} onClick={() => setStudyMode(!studyMode)}><Icon name="timer" />{studyMode ? "Exit study mode" : "Study mode"}</button><button className="button" aria-pressed={editing} onClick={() => { setStudyMode(false); setEditing(!editing); }}><Icon name="sliders" />{editing ? "Done" : "Customize"}</button></div></div>
+    <div className="greeting-row"><div><h1 key={`${studyMode}-${view}`}><RevealText text={shown.name ? `${greeting(hour)}, ${shown.name}.` : `${greeting(hour)}.`} />{!studyMode && view === "overview" && shown.name && <span className="greeting-detail"> <RevealText text={`${todayClasses} ${todayClasses === 1 ? "class" : "classes"}, ${todayTasks} ${todayTasks === 1 ? "assignment" : "assignments"} today`} delay={3} /></span>}</h1></div></div>
     {data.notice && <p className="data-notice" role="status">{data.notice}</p>}
-    {studyMode && <p className="study-mode-status" role="status">Study mode is on</p>}
+    {studyMode && <p className="study-mode-status" role="status">Study mode is on <button className="text-button" onClick={() => setStudyMode(false)}>Turn off</button></p>}
     <WidgetGrid namespace={namespace} view={view} editing={editing} onDone={() => setEditing(false)} studyMode={studyMode} content={content} />
-    <div className="workspace-bottom"><span>{preview ? "Demo day" : "Today"} · {format(parseISO(data.date), "EEEE, MMMM d")}</span></div>
     <SyllabusDrop preview={preview} namespace={namespace} today={data.date} />
-    {preview && <div className="preview-footer"><span>Sample workspace · Changes stay on this device</span><button className="text-button" onClick={() => setEmpty(!empty)}>{empty ? "Show sample data" : "Explore empty states"}</button></div>}
+    {preview && <div className="preview-footer"><span>Sample data · Changes stay on this device</span><button className="text-button" onClick={() => setEmpty(!empty)}>{empty ? "Show sample data" : "Explore empty states"}</button></div>}
   </main>;
 }
