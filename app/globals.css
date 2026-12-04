@@ -989,6 +989,13 @@ html[data-daypart="night"] .lock-error { color: #ff8a80; }
 .status-chip.today { background: var(--soft-pink); color: #87274f; }
 .status-chip.soon { background: var(--soft-yellow); color: var(--review-text); }
 .status-chip.later { background: #f1f0e9; color: var(--muted); }
+/* Do next: the reason leads the line, in the same colors as the due chips. */
+.priority-list li:last-child { border-bottom: 0; }
+.priority-reason { font-weight: 600; color: var(--muted); }
+.priority-reason.late { color: #a8352c; }
+.priority-reason.today { color: #87274f; }
+.priority-reason.exam { color: #1d6fae; }
+.priority-reason.soon { color: var(--review-text); }
 
 /* ───────────────────────── Notifications: what's late, due soon, and the next exam ───────────────────────── */
 .notification-anchor .icon-button { position: relative; }
@@ -1086,6 +1093,9 @@ html[data-daypart="night"] {
   .status-chip.done { color: #8fd8ae; }
   .status-chip.late { color: #ffaba3; }
   .status-chip.later { color: var(--muted); }
+  .priority-reason.late { color: #ffaba3; }
+  .priority-reason.today { color: #f3a6cb; }
+  .priority-reason.exam { color: #8cc8ff; }
   .event-due { color: #f2d69c; }
   .event-exam { color: #ffb6ae; }
   .finals-answer strong.is-out { color: #ff8b81; }

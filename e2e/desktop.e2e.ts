@@ -52,3 +52,14 @@ test("customize switches a widget off and back on", async ({ page }) => {
   await toolbox.getByRole("button", { name: "Done" }).click();
   await expect(toolbox).toHaveCount(0);
 });
+
+test("do next keeps the week's exam in view and moves up when one is ticked off", async ({ page }) => {
+  const picks = card(page, "priorities").getByRole("listitem");
+  await expect(picks).toHaveCount(3);
+  await expect(picks.filter({ hasText: "Midterm 2" })).toContainText("Exam in 4 days");
+
+  await card(page, "priorities").getByRole("checkbox", { name: "Mark Probability practice complete" }).click(); // the row leaves the list, so it never shows as checked
+  await expect(picks.filter({ hasText: "Probability practice" })).toHaveCount(0);
+  await expect(picks.filter({ hasText: "Graph problem set" })).toContainText("Due today");
+  await expect(picks).toHaveCount(3);
+});

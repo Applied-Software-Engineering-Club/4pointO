@@ -152,7 +152,7 @@ export function WidgetGrid({ namespace, view, editing, onDone, studyMode, conten
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
   const id = useId();
-  const visible = layout.filter((item) => studyMode ? ["assignments", "focus"].includes(item.id) : item.visible);
+  const visible = layout.filter((item) => studyMode ? ["priorities", "assignments", "focus"].includes(item.id) : item.visible);
 
   function save(next: Placement[], message?: string) {
     setStored(next);

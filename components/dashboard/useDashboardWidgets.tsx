@@ -17,6 +17,7 @@ import type { WidgetId } from "./WidgetGrid";
 import { importedKey, isAssignments } from "../os/SyllabusDrop";
 import { publishNotices } from "../os/notices";
 import { buildNotices, daysUntil, isExam } from "./deadlines";
+import { pickNext } from "./priorities";
 
 const isString = (value: unknown): value is string => typeof value === "string";
 const isIds = (value: unknown): value is string[] => Array.isArray(value) && value.every((item) => typeof item === "string");
@@ -94,6 +95,7 @@ export function useDashboardWidgets({ data, preview, studyMode, setStudyMode, em
     ...shown.events.filter((event) => event.day === selectedDay).map((event) => ({ id: event.id, at: event.start, time: clock(event.start), title: event.title, side: clock(event.end), kind: event.kind })),
   ].sort((a, b) => a.at - b.at);
   const dueOn = (index: number) => upcoming.filter((task) => task.dueDate?.slice(0, 10) === format(addDays(weekStart, index), "yyyy-MM-dd")).length;
+  const picks = pickNext(assignments, data.date);
   const notices = buildNotices(assignments, data.date);
   const noticeKey = JSON.stringify(notices);
   // The header lives outside the desktop, so it hears about deadlines through a small shared store.
@@ -124,6 +126,13 @@ export function useDashboardWidgets({ data, preview, studyMode, setStudyMode, em
         <div className="task-copy"><p>{task.title}</p><span>{task.course} · {task.dueDate ? dueText(task.dueDate) : "No due date"}</span></div><DueChip dueDate={task.dueDate} completed={task.completed} today={data.date} />
       </li>)}</ul> : <Empty>{completedView ? "Nothing completed yet." : "Nothing due."}</Empty>}
       <p className="task-message" role="status">{taskMessage}</p>
+    </>,
+    priorities: <>
+      <div className="card-heading"><h2>Do next</h2><ArrowLink href="/syllabus-tracker">All assignments</ArrowLink></div>
+      {picks.length ? <ol className="assignment-list priority-list">{picks.map(({ task, reason, tone }) => <li key={task.id}>
+        <input type="checkbox" checked={false} aria-label={`Mark ${task.title} complete`} onChange={(event) => void toggleTask(task.id, event.currentTarget)} />
+        <div className="task-copy"><p>{task.title}</p><span><b className={`priority-reason ${tone}`}>{reason}</b> · {task.course}</span></div>
+      </li>)}</ol> : <Empty>Nothing due in the next two weeks.</Empty>}
     </>,
     calendar: <>
       <div className="card-heading"><h2>Calendar</h2><ArrowLink href="/syllabus-tracker?tab=calendar">{format(selectedDate, "MMMM yyyy")}</ArrowLink></div>
