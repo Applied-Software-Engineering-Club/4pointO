@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState, type PointerEvent } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import type { DashboardData } from "./model";
 import { Icon } from "./Icon";
 import { WidgetGrid } from "./WidgetGrid";
@@ -10,6 +10,7 @@ import { SyllabusDrop } from "../os/SyllabusDrop";
 import { asView, workspaceEvent } from "../os/workspace";
 import { useOsActionListener } from "../os/useOsAction";
 import type { OsAction } from "../os/apps";
+import { syncCanvasIfStale } from "@/apps/syllabus-tracker/backend/canvas/actions";
 
 function greeting(hour: number) {
   return hour >= 5 && hour < 12 ? "Good morning" : hour >= 12 && hour < 17 ? "Good afternoon" : "Good evening";
@@ -37,6 +38,12 @@ export function Dashboard({ data, preview, mode, hour }: { data: DashboardData; 
     window.addEventListener(workspaceEvent, onSwitch);
     return () => window.removeEventListener(workspaceEvent, onSwitch);
   }, []);
+  // A connected Canvas feed is checked quietly on load (at most every few hours); new assignments show up after.
+  const router = useRouter();
+  useEffect(() => {
+    if (preview || !data.signedIn) return;
+    syncCanvasIfStale().then((changed) => { if (changed) router.refresh(); }).catch(() => {});
+  }, [preview, data.signedIn, router]);
   const [editing, setEditing] = useState(mode === "customize");
   const [empty, setEmpty] = useState(false);
   const [studyMode, setStudyMode] = useState(mode === "study");
