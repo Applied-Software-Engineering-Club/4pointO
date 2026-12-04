@@ -102,31 +102,36 @@ function ReviewCard({ review }: { review: CourseReview }) {
 
 export function CourseReviews({ professor, courses }: { professor: string; courses: string[] }) {
   const [course, setCourse] = useState(courses[0] ?? "");
-  const [reviews, setReviews] = useState<CourseReview[]>([]);
-  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  // What was loaded, and for which professor and course. Anything else on screen is still loading,
+  // so switching courses shows "Loading" without setting state from inside the effect.
+  const [loaded, setLoaded] = useState<{ key: string; reviews: CourseReview[]; failed: boolean } | null>(null);
+  const key = `${professor}
+${course}`;
 
   useEffect(() => {
     if (!course) {
       return;
     }
     let active = true;
-    setStatus("loading");
     listReviews(professor, course)
-      .then((loaded) => {
+      .then((reviews) => {
         if (active) {
-          setReviews(loaded);
-          setStatus("ready");
+          setLoaded({ key, reviews, failed: false });
         }
       })
       .catch(() => {
         if (active) {
-          setStatus("error");
+          setLoaded({ key, reviews: [], failed: true });
         }
       });
     return () => {
       active = false;
     };
-  }, [professor, course]);
+  }, [professor, course, key]);
+
+  const current = loaded?.key === key ? loaded : null;
+  const reviews = current?.reviews ?? [];
+  const status: "loading" | "ready" | "error" = !current ? "loading" : current.failed ? "error" : "ready";
 
   if (courses.length === 0) {
     return <p className="mt-4 text-sm text-neutral-500">No reviews yet</p>;
