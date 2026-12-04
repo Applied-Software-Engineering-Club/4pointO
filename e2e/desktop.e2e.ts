@@ -1,0 +1,54 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// Start each test on the desktop itself: skip the boot splash and the demo's lock screen.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    sessionStorage.setItem("4pointo.booted", "1");
+    sessionStorage.setItem("4pointo.locked", "1");
+  });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(/Good (morning|afternoon|evening)/);
+});
+
+const tab = (page: Page, name: string) => page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name, exact: true });
+const card = (page: Page, id: string) => page.locator(`.dashboard-grid .card-${id}`);
+
+test("the tabs switch between workspaces", async ({ page }) => {
+  await tab(page, "Academic").click();
+  await expect(page).toHaveURL(/\?view=academic$/);
+  await expect(card(page, "finals")).toBeVisible();
+
+  await tab(page, "Personal").click();
+  await expect(page).toHaveURL(/\?view=personal$/);
+  await expect(page.locator(".dashboard-grid .dashboard-card")).toHaveCount(3);
+
+  await tab(page, "Overview").click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(card(page, "professor")).toBeVisible();
+});
+
+test("a quick second tap lands on the tab tapped last", async ({ page }) => {
+  await tab(page, "Academic").click();
+  // A finger doesn't wait for the slide to finish: tap the spot right away, like a person would.
+  // (A normal click waits until the tab can take it, which would hide a dropped tap.)
+  await tab(page, "Personal").click({ force: true });
+  await expect(page).toHaveURL(/\?view=personal$/);
+  await expect(tab(page, "Personal")).toHaveAttribute("aria-current", "page");
+  await expect(card(page, "notes")).toBeVisible();
+  await expect(card(page, "finals")).toHaveCount(0);
+});
+
+test("customize switches a widget off and back on", async ({ page }) => {
+  await page.getByRole("button", { name: "Customize" }).click();
+  const toolbox = page.getByRole("region", { name: "Customize" });
+  await expect(toolbox).toBeVisible();
+
+  const focus = toolbox.getByRole("switch", { name: "Show Focus timer" });
+  await focus.uncheck();
+  await expect(card(page, "focus")).toHaveCount(0);
+  await focus.check();
+  await expect(card(page, "focus")).toBeVisible();
+
+  await toolbox.getByRole("button", { name: "Done" }).click();
+  await expect(toolbox).toHaveCount(0);
+});

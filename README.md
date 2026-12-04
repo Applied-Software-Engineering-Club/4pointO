@@ -61,12 +61,16 @@ Verification commands:
 ```bash
 npm run lint
 npx tsc --noEmit
+npm test
+npm run test:e2e
 npm run build
 node scripts/check-preview.mjs
 node scripts/check-preview-boundary.mjs
 ```
 
-The browser check needs a running preview and a locally installed Chrome. It uses Node's built-in WebSocket API (Node 22+), a fresh temporary profile, and no added dependencies. Set `CHROME_PATH` if Chrome is installed elsewhere; pass an alternate local URL as the first argument. It checks desktop (1366×768 and 1920×1080), tablet, mobile, empty states, local interactions/persistence, safe linked routes, and browser network isolation. Screenshots and a report are written to a new directory in the system temporary folder. Existing `.dashboard-qa` artifacts are not used or modified.
+`npm run test:e2e` runs the Playwright browser tests in `e2e/` on a laptop and a phone screen. It starts the demo on port 3100, or reuses one already running there. The first time, install its browser with `npx playwright install chromium`. GitHub runs lint, types, unit tests and these browser tests on every pull request (`.github/workflows/ci.yml`).
+
+`scripts/check-preview.mjs` needs a running preview and a locally installed Chrome. It uses Node's built-in WebSocket API (Node 22+), a fresh temporary profile, and no added dependencies. Set `CHROME_PATH` if Chrome is installed elsewhere; pass an alternate local URL as the first argument. It checks desktop (1366×768 and 1920×1080), tablet, mobile, empty states, local interactions/persistence, safe linked routes, and browser network isolation. Screenshots and a report are written to a new directory in the system temporary folder. Existing `.dashboard-qa` artifacts are not used or modified.
 
 Dashboard data shapes are in `components/dashboard/model.ts`; real reads use existing interfaces through `components/dashboard/load.ts`. Fixtures live in `utils/demo/fixtures.ts`. The dashboard introduces no real mutations. Completion is managed through the existing syllabus tracker in normal mode. Degree progress remains unavailable until there is a verified source. Free-form class days are displayed only when recognized unambiguously; no class location is invented. GPA uses the existing grade-point calculation.
 
