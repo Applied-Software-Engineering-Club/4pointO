@@ -17,7 +17,7 @@
   .floating-window.is-closing { animation: sheet-down 240ms ease-in forwards; }
   .floating-bar { position: relative; gap: 10px; padding: 20px 14px 10px; border-radius: 20px 20px 0 0; touch-action: none; }
   .floating-bar::before { content: ""; position: absolute; top: 7px; left: 50%; width: 38px; height: 5px; margin-left: -19px; border-radius: 3px; background: color-mix(in srgb, var(--foreground) 18%, transparent); }
-  .traffic-lights { display: none; }
+  .window-controls { display: none; }
   .floating-title { min-width: 0; }
   .sheet-done { display: inline-flex; align-items: center; margin-left: auto; padding: 7px 14px; border: 0; border-radius: 16px; background: color-mix(in srgb, var(--foreground) 8%, transparent); color: var(--foreground); font-size: 13px; font-weight: 600; }
   .sheet-done:active { scale: .95; }
@@ -38,7 +38,7 @@
   }
   .dock-slot { flex: 1 1 0; justify-content: center; gap: 0; }
   .dock-item { width: 100%; gap: 3px; }
-  .dock-item .app-tile { width: 32px; height: 32px; border-radius: 10px; }
+  .dock-item .app-tile { width: 32px; height: 32px; }
   .dock-label { font-size: 9.5px; }
   .dock-divider { display: none; }
   .dock-item.is-open::after { bottom: -5px; }

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 /** Every place a student can open from the dock, the command palette, or a window title bar. */
 export type AppId = "courses" | "grades" | "calendar" | "notes" | "degree" | "professors" | "study" | "widgets";
@@ -6,8 +6,6 @@ export type OsAction = "study" | "customize";
 export type OsApp = {
   id: AppId;
   label: string;
-  /** Interface color from the field guide's vivid six. */
-  tone: "blue" | "yellow" | "coral" | "pink" | "green" | "orange" | "charcoal" | "spectrum";
   description: string;
   href?: string;
   action?: OsAction;
@@ -17,14 +15,14 @@ export type OsApp = {
 };
 
 export const osApps: OsApp[] = [
-  { id: "courses", label: "Courses", tone: "blue", href: "/syllabus-tracker", description: "Courses, syllabi & assignments", keywords: "syllabus tasks assignments todo classes" },
-  { id: "grades", label: "Grades", tone: "yellow", href: "/gpa-calc", description: "GPA & what-if scenarios", keywords: "gpa cgpa grades calculator scenario what-if" },
-  { id: "calendar", label: "Calendar", tone: "coral", href: "/syllabus-tracker?tab=calendar", description: "This week’s classes and events", keywords: "schedule week calendar events", inDock: false },
-  { id: "notes", label: "Notes", tone: "pink", href: "/?view=personal", description: "Personal notes", keywords: "notes personal ideas", inDock: false },
-  { id: "degree", label: "Degree", tone: "green", href: "/course-planner", description: "Planner, transcript & checklist", keywords: "degree planner transcript checklist requirements prerequisites" },
-  { id: "professors", label: "Profs", tone: "orange", href: "/rate-my-professor", description: "Rate My Professor at SJSU", keywords: "rate my professor reviews teacher instructor difficulty" },
-  { id: "study", label: "Study", tone: "charcoal", action: "study", description: "Focus timer & study mode", keywords: "focus timer pomodoro study mode" },
-  { id: "widgets", label: "Widgets", tone: "spectrum", action: "customize", description: "Arrange your desktop", keywords: "widgets customize layout desktop arrange" },
+  { id: "courses", label: "Courses", href: "/syllabus-tracker", description: "Courses, syllabi & assignments", keywords: "syllabus tasks assignments todo classes" },
+  { id: "grades", label: "Grades", href: "/gpa-calc", description: "GPA & what-if scenarios", keywords: "gpa cgpa grades calculator scenario what-if" },
+  { id: "calendar", label: "Calendar", href: "/syllabus-tracker?tab=calendar", description: "This week’s classes and events", keywords: "schedule week calendar events", inDock: false },
+  { id: "notes", label: "Notes", href: "/?view=personal", description: "Personal notes", keywords: "notes personal ideas", inDock: false },
+  { id: "degree", label: "Degree", href: "/course-planner", description: "Planner, transcript & checklist", keywords: "degree planner transcript checklist requirements prerequisites" },
+  { id: "professors", label: "Profs", href: "/rate-my-professor", description: "Rate My Professor at SJSU", keywords: "rate my professor reviews teacher instructor difficulty" },
+  { id: "study", label: "Study", action: "study", description: "Focus timer & study mode", keywords: "focus timer pomodoro study mode" },
+  { id: "widgets", label: "Widgets", action: "customize", description: "Arrange your desktop", keywords: "widgets customize layout desktop arrange" },
 ];
 
 export function appById(id: AppId) {
@@ -46,6 +44,8 @@ export function AppGlyph({ id }: { id: AppId }) {
   return <svg className="app-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{glyphs[id]}</svg>;
 }
 
+/** An app's tile is cut from the wallpaper, each app at its own angle, so it changes with the sky. */
 export function AppTile({ id, className = "" }: { id: AppId; className?: string }) {
-  return <span className={`app-tile tile-${appById(id).tone} ${className}`}><AppGlyph id={id} /></span>;
+  const turn = { "--tile-turn": `${osApps.findIndex((app) => app.id === id) * 55 + 135}deg` } as CSSProperties;
+  return <span className={`app-tile ${className}`} style={turn}><AppGlyph id={id} /></span>;
 }

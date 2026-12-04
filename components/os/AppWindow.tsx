@@ -136,15 +136,21 @@ function FloatingWindow({ app, children }: { app: AppId; children: ReactNode }) 
     className={`floating-window ${maximized ? "is-maximized" : ""} ${leaving ? `is-${leaving === "close" ? "closing" : "minimizing"}` : ""}`} style={frame}
     onKeyDown={(event) => { if (event.key === "Escape" && event.target === event.currentTarget) leave("close"); }}>
     <header className="floating-bar" data-gesture="move" onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onDoubleClick={(event) => { if (!(event.target as Element).closest("button, a")) setMaximized(!maximized); }}>
-      <span className="traffic-lights">
-        <button type="button" className="light light-close" aria-label={`Close ${meta.label}`} onClick={() => leave("close")} />
-        <button type="button" className="light light-min" aria-label={`Minimize ${meta.label} to the dock`} onClick={() => leave("minimize")} />
-        <button type="button" className="light light-max" aria-label={maximized ? `Restore ${meta.label}` : `Maximize ${meta.label}`} aria-pressed={maximized} onClick={() => setMaximized(!maximized)} />
-      </span>
       <span className="floating-title" id={`window-${app}-title`}><AppTile id={app} className="window-tile" /><strong>{meta.label}</strong></span>
-      <button type="button" className="floating-expand" aria-label={`Open ${meta.label} as a full page`} title="Open as a full page" onClick={() => window.location.assign(window.location.pathname + window.location.search)}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" /></svg>
-      </button>
+      <span className="window-controls">
+        <button type="button" className="window-control" aria-label={`Open ${meta.label} as a full page`} title="Open as a full page" onClick={() => window.location.assign(window.location.pathname + window.location.search)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" /></svg>
+        </button>
+        <button type="button" className="window-control" aria-label={`Minimize ${meta.label} to the dock`} title="Minimize" onClick={() => leave("minimize")}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15h12" /></svg>
+        </button>
+        <button type="button" className="window-control" aria-label={maximized ? `Restore ${meta.label}` : `Maximize ${meta.label}`} title={maximized ? "Restore" : "Maximize"} aria-pressed={maximized} onClick={() => setMaximized(!maximized)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">{maximized ? <><rect x="5" y="9" width="10" height="10" rx="2.5" /><path d="M9 5h7.5A2.5 2.5 0 0 1 19 7.5V15" /></> : <rect x="5" y="5" width="14" height="14" rx="3" />}</svg>
+        </button>
+        <button type="button" className="window-control is-close" aria-label={`Close ${meta.label}`} title="Close" onClick={() => leave("close")}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg>
+        </button>
+      </span>
       <button type="button" className="sheet-done" onClick={() => leave("close")}>Done</button>
     </header>
     <div className="floating-body">{children}</div>
