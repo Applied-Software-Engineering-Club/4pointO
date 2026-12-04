@@ -11,7 +11,6 @@ export function WorkspaceNav() {
   const pathname = usePathname();
   const params = useSearchParams();
   const selected = pathname === "/" ? params.get("view") ?? "overview" : "academic";
-  const current = views.findIndex((label) => label.toLowerCase() === selected);
 
   // On the desktop, a workspace is just a different arrangement of the same data: switch it in
   // the browser, with no trip to the server, and slide the widgets over. Elsewhere (an app open
@@ -19,10 +18,11 @@ export function WorkspaceNav() {
   function switchView(event: MouseEvent<HTMLAnchorElement>, href: string, index: number) {
     if (pathname !== "/" || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    // Read where we are from the address bar, not the last render: a quick second tap can land
+    // before the first one's URL change has re-rendered the tabs.
+    const current = views.findIndex((label) => label.toLowerCase() === (new URLSearchParams(window.location.search).get("view") ?? "overview"));
     if (index === current) return;
     window.scrollTo({ top: 0, behavior: "instant" });
-    // The URL changes only once the old workspace has been captured: Next re-renders on pushState,
-    // and doing that first would swap the widgets before the slide could see them.
     const show = () => {
       flushSync(() => { window.dispatchEvent(new CustomEvent(workspaceEvent, { detail: views[index].toLowerCase() })); });
       window.history.pushState(null, "", href);

@@ -563,20 +563,10 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; padding: 2px 5
 ::view-transition-old(.window-close) { transform-origin: 50% 100%; animation: window-close 240ms ease-in both; }
 ::view-transition-old(.desktop-leave) { animation: desktop-leave 260ms ease-in both; }
 ::view-transition-new(.desktop-return) { animation: desktop-return 420ms var(--ease-out) 60ms both; }
-/* Switching workspaces: only the widgets move; the greeting and header swap in place. */
-html[data-workspace-slide] .dashboard-grid { view-transition-name: workspace-grid; }
-html[data-workspace-slide]::view-transition-old(root), html[data-workspace-slide]::view-transition-new(root) { animation: none; }
-html[data-workspace-slide="forward"]::view-transition-old(workspace-grid) { --slide-offset: -40px; animation: 110ms ease-in both vt-fade reverse, 260ms var(--ease-out) both vt-slide reverse; }
-html[data-workspace-slide="forward"]::view-transition-new(workspace-grid) { --slide-offset: 40px; animation: 180ms ease-out 60ms both vt-fade, 300ms var(--ease-out) both vt-slide; }
-html[data-workspace-slide="back"]::view-transition-old(workspace-grid) { --slide-offset: 40px; animation: 110ms ease-in both vt-fade reverse, 260ms var(--ease-out) both vt-slide reverse; }
-html[data-workspace-slide="back"]::view-transition-new(workspace-grid) { --slide-offset: -40px; animation: 180ms ease-out 60ms both vt-fade, 300ms var(--ease-out) both vt-slide; }
-html[data-workspace-slide]::view-transition-group(workspace-grid) { animation-duration: 300ms; }
 @keyframes window-open { from { opacity: 0; transform: translateY(48px) scale(.9); filter: blur(4px); } }
 @keyframes window-close { to { opacity: 0; transform: translateY(40px) scale(.92); filter: blur(3px); } }
 @keyframes desktop-leave { to { opacity: 0; transform: scale(.965); filter: blur(3px); } }
 @keyframes desktop-return { from { opacity: 0; transform: scale(1.025); filter: blur(3px); } }
-@keyframes vt-fade { from { opacity: 0; filter: blur(3px); } }
-@keyframes vt-slide { from { translate: var(--slide-offset); } }
 
 /* Desktop motion. */
 .dashboard { animation: none; }
