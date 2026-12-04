@@ -22,7 +22,7 @@ const lora = Lora({
 
 export const metadata: Metadata = {
   title: "4pointO",
-  description: "Your classes, plans, and possibilities. All in one student workspace.",
+  description: "Classes, grades, deadlines and degree planning for SJSU students.",
 };
 
 // The account-aware shell is rendered at request time, without requiring build-time keys.

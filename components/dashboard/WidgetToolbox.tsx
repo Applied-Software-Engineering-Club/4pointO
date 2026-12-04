@@ -29,7 +29,7 @@ type ToolboxProps = {
   savedTick: number;
 };
 
-/** “Make yourself at home”: browse, add, size and place widgets. Every change saves on this device. */
+/** “Widgets”: browse, add, size and place widgets. Every change saves on this device. */
 export function WidgetToolbox({ view, layout, selected, onSelect, onUpdate, onMove, onReset, onDone, savedTick }: ToolboxProps) {
   const router = useRouter();
   const [filter, setFilter] = useState<Filter>("all");
@@ -46,12 +46,12 @@ export function WidgetToolbox({ view, layout, selected, onSelect, onUpdate, onMo
 
   return <section className="widget-toolbox" aria-labelledby="toolbox-title">
     <div className="toolbox-top">
-      <span className="toolbox-badge"><AppTile id="widgets" />Make yourself at home</span>
+      <span className="toolbox-badge"><AppTile id="widgets" />Widgets</span>
       <span className="toolbox-saved" key={savedTick} role="status"><Icon name="check" />{savedTick ? "Layout saved" : "Saves automatically"}</span>
       <button type="button" className="icon-button" aria-label="Done editing" onClick={onDone}><Icon name="close" /></button>
     </div>
     <div className="toolbox-heading">
-      <div><h2 id="toolbox-title">A desktop that works like you.</h2></div>
+      <div><h2 id="toolbox-title">Customize</h2></div>
       <div className="toolbox-heading-actions">
         <label className="workspace-select"><span>Editing workspace</span>
           <select value={view} onChange={(event) => router.push(event.target.value === "overview" ? "/?mode=customize" : `/?view=${event.target.value}&mode=customize`)}>

@@ -177,6 +177,6 @@ export function WidgetGrid({ namespace, view, editing, onDone, studyMode, conten
       </div>
     </DndContext>
     <p className="sr-only" role="status">{announcement}</p>
-    {!visible.length && <div className="all-hidden"><h2>A little more breathing room.</h2><button className="button" onClick={() => save(starterLayouts[view])}>Restore widgets</button></div>}
+    {!visible.length && <div className="all-hidden"><h2>All widgets are hidden</h2><button className="button" onClick={() => save(starterLayouts[view])}>Restore widgets</button></div>}
   </>;
 }
