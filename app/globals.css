@@ -1113,6 +1113,10 @@ html[data-daypart="night"] :is(.dashboard, .os-dock-layer, .notification-panel, 
   & .gpa-scale-track { background: #ffffff1f; }
   & .scale-endpoints { color: var(--muted); }
   & :is(.scenario-card small, .grade-scale-header small, .scenario-table .active-row select) { color: #7ab8ff; }
+  /* Customize: the plain widget previews, the minimap and its hint. */
+  & :is(.preview-plain, .minimap) { background: #ffffff0f; }
+  & .preview-orange { color: #ffd2ad; }
+  & .minimap-head span { color: #7ab8ff; }
 }
 html[data-daypart="night"] {
   .os-dock { box-shadow: 0 18px 50px #00000059; }
