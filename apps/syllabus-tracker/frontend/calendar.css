@@ -9,9 +9,9 @@
 
 .weekly-schedule .rbc-header {
   padding: 12px 0;
-  border-color: #e5e5e5;
-  background: #fafafa;
-  color: #737373;
+  border-color: var(--color-neutral-200);
+  background: var(--color-neutral-50);
+  color: var(--color-neutral-500);
   font-size: 12px;
   font-weight: 500;
 }
@@ -23,7 +23,7 @@
 .weekly-schedule .rbc-timeslot-group,
 .weekly-schedule .rbc-day-bg + .rbc-day-bg,
 .weekly-schedule .rbc-time-header.rbc-overflowing {
-  border-color: #e5e5e5;
+  border-color: var(--color-neutral-200);
 }
 
 .weekly-schedule .rbc-allday-cell {
@@ -35,7 +35,7 @@
 }
 
 .weekly-schedule .rbc-time-gutter .rbc-timeslot-group {
-  color: #a3a3a3;
+  color: var(--color-neutral-400);
   font-size: 11px;
 }
 
@@ -48,8 +48,8 @@
 }
 
 .weekly-schedule .rbc-slot-selection {
-  background-color: rgba(23, 23, 23, 0.16);
-  color: #171717;
+  background-color: color-mix(in srgb, var(--color-neutral-900) 16%, transparent);
+  color: var(--color-neutral-900);
 }
 
 .weekly-schedule .rbc-event {
@@ -63,6 +63,6 @@
 }
 
 .weekly-schedule .rbc-event:focus {
-  outline: 2px solid #171717;
+  outline: 2px solid var(--color-neutral-900);
   outline-offset: 1px;
 }

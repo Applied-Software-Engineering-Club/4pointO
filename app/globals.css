@@ -541,9 +541,9 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; padding: 2px 5
 .app-window-bar { display: flex; align-items: center; gap: 16px; padding: 10px 14px; background: var(--surface); border: 1px solid var(--border); border-bottom: 0; border-radius: 22px 22px 0 0; }
 .app-window-body { min-height: 62vh; background: var(--surface); border: 1px solid var(--border); border-radius: 0 0 22px 22px; box-shadow: 0 24px 60px #2223220b; overflow: hidden; }
 .app-window-body > .bg-white, .app-window-body > main { background: transparent; }
-.window-close { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 20px; background: #f0eee7; font-size: 12px; font-weight: 600; }
+.window-close { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 20px; background: color-mix(in srgb, var(--foreground) 7%, transparent); font-size: 12px; font-weight: 600; }
 .window-close span { transition: transform 180ms var(--ease-out); }
-.window-close:hover { background: #e6e3da; }
+.window-close:hover { background: color-mix(in srgb, var(--foreground) 12%, transparent); }
 .window-close:hover span { transform: translateX(-3px); }
 .window-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .window-title strong { font-size: 13px; }
@@ -1076,8 +1076,7 @@ html[data-daypart="night"] .lock-error { color: #ff8a80; }
 .key-due { background: var(--yellow); }
 
 /* ───────────────────────── Night: the desktop dims with the sky ─────────────────────────
-   The palette flips on <html>; app windows put the day palette back, since the tools inside
-   them are drawn with light colors of their own. */
+   The palette flips on <html>, app windows included. */
 html[data-daypart="night"] {
   color-scheme: dark;
   --canvas: #12141a; --surface: #1c1f27; --foreground: #ecebe5; --muted: #9d9f98; --border: #2f333d;
@@ -1086,14 +1085,19 @@ html[data-daypart="night"] {
   --review: #30281a; --review-text: #f0c479; --focus-ring: #7ab8ff;
 }
 html[data-daypart="night"] :is(.app-window, .floating-window) {
-  color-scheme: light;
-  --canvas: #f5f2eb; --surface: #fffefa; --foreground: #222322; --muted: #74756e; --border: #deddd5;
-  --blue: #259cf4; --green: #35af73; --yellow: #ffbf3f; --orange: #ff851f; --coral: #ff6158; --pink: #c94387;
-  --soft-blue: #e4f1fd; --soft-green: #e4f0e4; --soft-yellow: #fff0bd; --soft-pink: #f5dce8; --soft-orange: #ffe8d4; --soft-coral: #ffe3df;
-  --review: #fff3d8; --review-text: #865310; --focus-ring: #125eaf;
+  /* Apps go dark with the desktop. They are drawn with Tailwind's gray scale, so the scale itself
+     turns over: white becomes the night surface, the darkest gray the lightest ink. */
+  --color-white: var(--surface);
+  --color-neutral-50: #232731; --color-neutral-100: #2a2e39; --color-neutral-200: #2f333d; --color-neutral-300: #3a3f4a;
+  --color-neutral-400: #6f737e; --color-neutral-500: #9d9f98; --color-neutral-600: #b4b6b0; --color-neutral-700: #cfd0ca;
+  --color-neutral-800: #dcdbd5; --color-neutral-900: #ecebe5;
+  --color-red-50: #3a1f1f; --color-red-500: #ec5d54; --color-red-600: #ff8a80; --color-red-700: #ff9d94;
+  --color-green-700: #86d6aa; --color-amber-600: #f0c479; --color-amber-700: #f0c479;
+  --color-blue-50: #1a2a3c; --color-blue-600: #7ab8ff;
   color: var(--foreground);
+  & dialog::backdrop, & .bg-neutral-900\/30 { background: #0000008c; }
 }
-html[data-daypart="night"] :is(.dashboard, .os-dock-layer, .notification-panel, .customize-dialog, .syllabus-sheet, .widget-toolbox) {
+html[data-daypart="night"] :is(.dashboard, .os-dock-layer, .notification-panel, .customize-dialog, .syllabus-sheet, .widget-toolbox, .app-window, .floating-window) {
   /* Neutral fills that were hard-coded for daylight. */
   & :is(.assignment-tabs button, .week-days button, .finals-courses button, .syllabus-cutoffs li, .status-chip.later, .degree-progress, .size-chips, .toolbox-search, .toolbox-inspector, kbd) { background: #ffffff0f; }
   & :is(.week-days button:hover, .syllabus-dates label:hover, .notice-list a:hover, .toolbox-filters li button:hover) { background: #ffffff17; }
@@ -1104,6 +1108,11 @@ html[data-daypart="night"] :is(.dashboard, .os-dock-layer, .notification-panel, 
   & .icon-button:hover { background: #ffffff14; }
   & :is(.empty-state, .event-duration, .toolbox-tip p) { color: var(--muted); }
   & .semester-courses a:hover, & .course-tool-links .card-link { color: #7ab8ff; }
+  /* Grades: table bands, grade buttons, the scale track and blue labels. */
+  & :is(.scenario-table thead, .scenario-table tfoot, .apply-planning, .grade-buttons button:not([aria-pressed="true"]), .excluded-grades span) { background: #ffffff0f; }
+  & .gpa-scale-track { background: #ffffff1f; }
+  & .scale-endpoints { color: var(--muted); }
+  & :is(.scenario-card small, .grade-scale-header small, .scenario-table .active-row select) { color: #7ab8ff; }
 }
 html[data-daypart="night"] {
   .os-dock { box-shadow: 0 18px 50px #00000059; }
