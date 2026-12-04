@@ -71,7 +71,7 @@ export function ProfessorWidget({ search, suggestions, signedIn, preview }: { se
   }
 
   return <>
-    <div className="card-heading"><Link href={query ? professorHref(query) : "/rate-my-professor"} className="card-link" transitionTypes={["app-open"]}>Rate My Professor<Icon name="arrow" /></Link></div>
+    <div className="card-heading"><h2>Professors</h2><Link href={query ? professorHref(query) : "/rate-my-professor"} className="card-link" transitionTypes={["app-open"]}>Reviews<Icon name="arrow" /></Link></div>
     <form className="professor-search" role="search" onSubmit={(event) => { event.preventDefault(); if (professorQuery(query).length >= 2) pick(query); }}>
       <Icon name="search" />
       <label htmlFor="professor-widget-search" className="sr-only">Search SJSU professors</label>
@@ -108,6 +108,6 @@ export function ProfessorWidget({ search, suggestions, signedIn, preview }: { se
       </ul>}
       {status.state === "ready" && !status.results.length && <p className="professor-hint">No SJSU professors match “{query}”. Try a last name.</p>}
     </div>
-    <p className="metadata">{preview ? "Sample professors & reviews · Demo only" : signedIn ? "Reviews from SJSU students" : "Sign in with your SJSU account to read reviews"}</p>
+    {!preview && !signedIn && <p className="metadata">Sign in with your SJSU account to read reviews</p>}
   </>;
 }

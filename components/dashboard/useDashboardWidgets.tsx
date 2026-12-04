@@ -105,16 +105,16 @@ export function useDashboardWidgets({ data, preview, studyMode, setStudyMode, em
   }
   const content: Record<WidgetId, ReactNode> = {
     next: <>
-      <div className="card-heading"><span className="next-badge">{shown.nextClass?.status ?? "Your next class"}</span><Link href="/syllabus-tracker" className="icon-button" aria-label="Open courses"><Icon name="arrow" /></Link></div>
+      <div className="card-heading"><h2>{shown.nextClass?.status ?? "Next class"}</h2><ArrowLink href="/syllabus-tracker">Courses</ArrowLink></div>
       {shown.nextClass ? <><h2 className="next-title">{shown.nextClass.title}</h2><p className="next-course">{shown.nextClass.code} <span>·</span> {shown.nextClass.professor === "Professor not provided" ? shown.nextClass.professor : <Link href={professorHref(shown.nextClass.professor)} className="next-professor" transitionTypes={["app-open"]} title="See what students say">{shown.nextClass.professor}</Link>}</p><div className="next-bottom"><div><p className="class-time">{shown.nextClass.time}</p><p className="class-room">{shown.nextClass.location}</p></div><Link href="/syllabus-tracker" className="class-open" aria-label="View next class"><Icon name="arrow" /></Link></div></> : <Empty href="/syllabus-tracker" action="Add courses">No classes added yet.</Empty>}
     </>,
     gpa: <>
       <div className="card-heading"><h2>GPA</h2><ArrowLink href="/gpa-calc">Grades</ArrowLink></div>
-      {shown.semesterGpa === null && shown.cumulativeGpa === null ? <Empty href="/gpa-calc" action="Add grades">No grades yet.</Empty> : <><div className="gpa-metric"><span className="gpa-number" aria-label={shown.semesterGpa?.toFixed(2) ?? "Not available"}>{semesterGpa?.toFixed(2) ?? "—"}</span><div><strong>Semester GPA ↗</strong><span>{shown.term} · 4.00 scale</span></div></div><p className="gpa-secondary">Cumulative GPA <strong>{shown.cumulativeGpa?.toFixed(2) ?? "Not available"}</strong>{preview && <span> · Sample data</span>}</p><Link href="/gpa-calc" className="what-if">Try a grade scenario<Icon name="arrow" /></Link></>}
+      {shown.semesterGpa === null && shown.cumulativeGpa === null ? <Empty href="/gpa-calc" action="Add grades">No grades yet.</Empty> : <><div className="gpa-metric"><span className="gpa-number" aria-label={shown.semesterGpa?.toFixed(2) ?? "Not available"}>{semesterGpa?.toFixed(2) ?? "—"}</span><div><strong>Semester GPA ↗</strong><span>{shown.term} · 4.00 scale</span></div></div><p className="gpa-secondary">Cumulative GPA <strong>{shown.cumulativeGpa?.toFixed(2) ?? "Not available"}</strong></p><Link href="/gpa-calc" className="what-if">Try a grade scenario<Icon name="arrow" /></Link></>}
     </>,
     degree: <>
       <div className="card-heading"><h2>Degree progress</h2><ArrowLink href="/course-planner">Open planner</ArrowLink></div>
-      {shown.degree ? <><div className="degree-line"><span>{shown.degree.label}</span><strong>{shown.degree.completed} / {shown.degree.total} cr</strong></div><div className="degree-progress" role="progressbar" aria-label="Sample degree credits completed" aria-valuemin={0} aria-valuemax={shown.degree.total} aria-valuenow={shown.degree.completed}><span style={{ width: `${shown.degree.completed / shown.degree.total * 100}%` }} /></div><p className="metadata">Sample degree progress · Demo only</p></> : <Empty>No degree requirements yet.</Empty>}
+      {shown.degree ? <><div className="degree-line"><span>{shown.degree.label}</span><strong>{shown.degree.completed} / {shown.degree.total} cr</strong></div><div className="degree-progress" role="progressbar" aria-label="Degree credits completed" aria-valuemin={0} aria-valuemax={shown.degree.total} aria-valuenow={shown.degree.completed}><span style={{ width: `${shown.degree.completed / shown.degree.total * 100}%` }} /></div></> : <Empty>No degree requirements yet.</Empty>}
     </>,
     assignments: <>
       <div className="card-heading"><h2>Assignments</h2><ArrowLink href="/syllabus-tracker">All assignments</ArrowLink></div>
@@ -123,7 +123,6 @@ export function useDashboardWidgets({ data, preview, studyMode, setStudyMode, em
         <input type="checkbox" checked={task.completed} aria-label={`Mark ${task.title} ${task.completed ? "upcoming" : "complete"}`} onChange={(event) => void toggleTask(task.id, event.currentTarget)} />
         <div className="task-copy"><p>{task.title}</p><span>{task.course} · {task.dueDate ? dueText(task.dueDate) : "No due date"}</span></div><DueChip dueDate={task.dueDate} completed={task.completed} today={data.date} />
       </li>)}</ul> : <Empty>{completedView ? "Nothing completed yet." : "Nothing due."}</Empty>}
-      <p className="metadata assignment-footer">{preview ? "Sample assignments · Check off to try it locally" : "Manage completion in the syllabus tracker"}</p>
       <p className="task-message" role="status">{taskMessage}</p>
     </>,
     calendar: <>
@@ -136,13 +135,12 @@ export function useDashboardWidgets({ data, preview, studyMode, setStudyMode, em
     notes: <>
       <div className="card-heading"><h2>Notes</h2><label htmlFor="personal-note" className="note-edit">Edit note<Icon name="note" /></label></div>
       <textarea id="personal-note" aria-label="Personal note" placeholder="Write something…" maxLength={2000} value={empty ? "" : note} onChange={(event) => { if (empty) setEmpty(false); saveNote(event.target.value); }} />
-      <p className="metadata" role="status">{noteSaved ? storageStatus : "Saved on this device"}{preview ? " · Demo note" : ""}</p>
+      <p className="metadata" role="status">{noteSaved ? storageStatus : ""}</p>
     </>,
     courses: <>
       <div className="card-heading"><h2>This semester</h2><ArrowLink href="/syllabus-tracker">Courses</ArrowLink></div>
       {shown.courses.length ? <ul className="semester-courses">{shown.courses.slice(0, 6).map((course) => <li key={course.id}><Link href="/gpa-calc"><strong>{course.code}</strong><span>{course.title}</span><b>{course.grade}</b></Link></li>)}</ul> : <Empty href="/syllabus-tracker" action="Add courses">No courses yet.</Empty>}
       <div className="course-tool-links"><ArrowLink href="/grade-calc">Grade calculator</ArrowLink><ArrowLink href="/syllabus-tracker">Syllabus tracker</ArrowLink></div>
-      {preview && <p className="metadata">Sample course grades · Separate from GPA</p>}
     </>,
     professor: <ProfessorWidget search={preview ? searchDemoProfessors : (name) => searchProfessors(name)} suggestions={shown.professors} signedIn={shown.signedIn} preview={preview} />,
     finals: <FinalsWidget courses={shown.courses} />,
