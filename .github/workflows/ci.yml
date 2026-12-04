@@ -27,8 +27,9 @@ jobs:
       - run: npm ci
       - name: Lint
         run: npm run lint
+      # PageProps and LayoutProps come from Next's generated route types, which a fresh checkout lacks.
       - name: Types
-        run: npx tsc --noEmit
+        run: npx next typegen && npx tsc --noEmit
       - name: Unit tests
         run: npm test
       - name: Demo can't bypass sign-in
