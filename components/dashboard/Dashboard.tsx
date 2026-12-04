@@ -1,11 +1,13 @@
 "use client";
 import { useCallback, useEffect, useState, type PointerEvent } from "react";
+import { useSearchParams } from "next/navigation";
 import type { DashboardData } from "./model";
 import { Icon } from "./Icon";
 import { WidgetGrid } from "./WidgetGrid";
 import { useDashboardWidgets } from "./useDashboardWidgets";
 import { RevealText } from "../os/motion";
 import { SyllabusDrop } from "../os/SyllabusDrop";
+import { asView, workspaceEvent } from "../os/workspace";
 import { useOsActionListener } from "../os/useOsAction";
 import type { OsAction } from "../os/apps";
 
@@ -21,7 +23,20 @@ function spotlight(event: PointerEvent<HTMLElement>) {
   card.style.setProperty("--my", `${event.clientY - box.top}px`);
 }
 
-export function Dashboard({ data, preview, view, mode, hour }: { data: DashboardData; preview: boolean; view: "overview" | "academic" | "personal"; mode?: OsAction; hour: number }) {
+export function Dashboard({ data, preview, mode, hour }: { data: DashboardData; preview: boolean; mode?: OsAction; hour: number }) {
+  // The tabs switch workspaces in the browser (see WorkspaceNav): no trip to the server, no
+  // remount. The URL keeps back/forward and reloads in step.
+  const urlView = asView(useSearchParams().get("view"));
+  const [view, setView] = useState(urlView);
+  const [lastUrlView, setLastUrlView] = useState(urlView);
+  // Cards rise in on first load only; after a switch, new cards are simply there.
+  const [switched, setSwitched] = useState(false);
+  if (urlView !== lastUrlView) { setLastUrlView(urlView); setView(urlView); setSwitched(true); }
+  useEffect(() => {
+    const onSwitch = (event: Event) => { setView(asView((event as CustomEvent<string>).detail)); setSwitched(true); };
+    window.addEventListener(workspaceEvent, onSwitch);
+    return () => window.removeEventListener(workspaceEvent, onSwitch);
+  }, []);
   const [editing, setEditing] = useState(mode === "customize");
   const [empty, setEmpty] = useState(false);
   const [studyMode, setStudyMode] = useState(mode === "study");
@@ -38,8 +53,8 @@ export function Dashboard({ data, preview, view, mode, hour }: { data: Dashboard
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []));
   const { content, shown, todayTasks, todayClasses, namespace } = useDashboardWidgets({ data, preview, studyMode, setStudyMode, empty, setEmpty });
-  return <main id="main-content" className={`dashboard ${studyMode ? "is-studying" : ""}`} onPointerMove={spotlight}>
-    <div className="greeting-row"><div><h1 key={`${studyMode}-${view}`}><RevealText text={shown.name ? `${greeting(hour)}, ${shown.name}.` : `${greeting(hour)}.`} />{!studyMode && view === "overview" && shown.name && <span className="greeting-detail"> <RevealText text={`${todayClasses} ${todayClasses === 1 ? "class" : "classes"}, ${todayTasks} ${todayTasks === 1 ? "assignment" : "assignments"} today`} delay={3} /></span>}</h1></div><div className="greeting-actions"><button className="button" aria-pressed={editing} onClick={() => { setStudyMode(false); setEditing(!editing); }}><Icon name="sliders" />{editing ? "Done" : "Customize"}</button></div></div>
+  return <main id="main-content" className={`dashboard ${studyMode ? "is-studying" : ""} ${switched ? "is-settled" : ""}`} onPointerMove={spotlight}>
+    <div className="greeting-row"><div><h1 key={String(studyMode)}><RevealText text={shown.name ? `${greeting(hour)}, ${shown.name}.` : `${greeting(hour)}.`} />{!studyMode && view === "overview" && shown.name && <span className="greeting-detail"> <RevealText text={`${todayClasses} ${todayClasses === 1 ? "class" : "classes"}, ${todayTasks} ${todayTasks === 1 ? "assignment" : "assignments"} today`} delay={3} /></span>}</h1></div><div className="greeting-actions"><button className="button" aria-pressed={editing} onClick={() => { setStudyMode(false); setEditing(!editing); }}><Icon name="sliders" />{editing ? "Done" : "Customize"}</button></div></div>
     {data.notice && <p className="data-notice" role="status">{data.notice}</p>}
     {studyMode && <p className="study-mode-status" role="status">Study mode is on <button className="text-button" onClick={() => setStudyMode(false)}>Turn off</button></p>}
     <WidgetGrid namespace={namespace} view={view} editing={editing} onDone={() => setEditing(false)} studyMode={studyMode} content={content} />

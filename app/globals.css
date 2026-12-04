@@ -541,10 +541,14 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; padding: 2px 5
 ::view-transition-old(.window-close) { transform-origin: 50% 100%; animation: window-close 240ms ease-in both; }
 ::view-transition-old(.desktop-leave) { animation: desktop-leave 260ms ease-in both; }
 ::view-transition-new(.desktop-return) { animation: desktop-return 420ms var(--ease-out) 60ms both; }
-::view-transition-old(.workspace-forward) { --slide-offset: -60px; animation: 160ms ease-in both vt-fade reverse, 380ms ease-in-out both vt-slide reverse; }
-::view-transition-new(.workspace-forward) { --slide-offset: 60px; animation: 220ms ease-out 140ms both vt-fade, 380ms ease-in-out both vt-slide; }
-::view-transition-old(.workspace-back) { --slide-offset: 60px; animation: 160ms ease-in both vt-fade reverse, 380ms ease-in-out both vt-slide reverse; }
-::view-transition-new(.workspace-back) { --slide-offset: -60px; animation: 220ms ease-out 140ms both vt-fade, 380ms ease-in-out both vt-slide; }
+/* Switching workspaces: only the widgets move; the greeting and header swap in place. */
+html[data-workspace-slide] .dashboard-grid { view-transition-name: workspace-grid; }
+html[data-workspace-slide]::view-transition-old(root), html[data-workspace-slide]::view-transition-new(root) { animation: none; }
+html[data-workspace-slide="forward"]::view-transition-old(workspace-grid) { --slide-offset: -40px; animation: 110ms ease-in both vt-fade reverse, 260ms var(--ease-out) both vt-slide reverse; }
+html[data-workspace-slide="forward"]::view-transition-new(workspace-grid) { --slide-offset: 40px; animation: 180ms ease-out 60ms both vt-fade, 300ms var(--ease-out) both vt-slide; }
+html[data-workspace-slide="back"]::view-transition-old(workspace-grid) { --slide-offset: 40px; animation: 110ms ease-in both vt-fade reverse, 260ms var(--ease-out) both vt-slide reverse; }
+html[data-workspace-slide="back"]::view-transition-new(workspace-grid) { --slide-offset: -40px; animation: 180ms ease-out 60ms both vt-fade, 300ms var(--ease-out) both vt-slide; }
+html[data-workspace-slide]::view-transition-group(workspace-grid) { animation-duration: 300ms; }
 @keyframes window-open { from { opacity: 0; transform: translateY(48px) scale(.9); filter: blur(4px); } }
 @keyframes window-close { to { opacity: 0; transform: translateY(40px) scale(.92); filter: blur(3px); } }
 @keyframes desktop-leave { to { opacity: 0; transform: scale(.965); filter: blur(3px); } }
@@ -557,6 +561,8 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; padding: 2px 5
 .reveal-word { display: inline-block; animation: word-rise 640ms var(--ease-out) backwards; animation-delay: calc(var(--i) * 55ms + 80ms); }
 @keyframes word-rise { from { opacity: 0; translate: 0 .45em; filter: blur(6px); } }
 .dashboard-card { position: relative; isolation: isolate; animation: card-rise 560ms var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 55ms + 120ms); }
+/* After the first workspace switch, cards that join the grid are simply there; the slide is the motion. */
+.is-settled:not(.is-studying) .dashboard-grid:not(.is-customizing) .dashboard-card { animation: none; }
 .dashboard-card::after { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: radial-gradient(340px circle at var(--mx, 50%) var(--my, -400px), #ffffff42, transparent 62%); opacity: 0; transition: opacity 300ms; }
 .dashboard-card:hover::after { opacity: 1; }
 @keyframes card-rise { from { opacity: 0; translate: 0 18px; scale: .975; } }
