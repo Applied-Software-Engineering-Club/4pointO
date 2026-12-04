@@ -21,10 +21,14 @@ export function WorkspaceNav() {
     event.preventDefault();
     if (index === current) return;
     window.scrollTo({ top: 0, behavior: "instant" });
-    const show = () => flushSync(() => { window.dispatchEvent(new CustomEvent(workspaceEvent, { detail: views[index].toLowerCase() })); });
+    // The URL changes only once the old workspace has been captured: Next re-renders on pushState,
+    // and doing that first would swap the widgets before the slide could see them.
+    const show = () => {
+      flushSync(() => { window.dispatchEvent(new CustomEvent(workspaceEvent, { detail: views[index].toLowerCase() })); });
+      window.history.pushState(null, "", href);
+    };
     // Workspaces sit side by side: moving right slides the widgets left, and back again.
     slideWorkspace(index > current ? "forward" : "back", show);
-    window.history.pushState(null, "", href);
   }
 
   return <nav className="workspace-tabs" aria-label="Workspace">
