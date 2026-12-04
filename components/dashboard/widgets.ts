@@ -14,6 +14,7 @@ export const widgetCatalog = {
   next: { label: "Upcoming class", category: "academic", tone: "blue", description: "Your next class and its room" },
   gpa: { label: "Grades & GPA", category: "academic", tone: "plain", description: "Semester GPA and grades" },
   degree: { label: "Degree progress", category: "planning", tone: "plain", description: "Credits toward your degree" },
+  priorities: { label: "Do next", category: "academic", tone: "plain", description: "The few assignments to start first" },
   assignments: { label: "Assignments", category: "academic", tone: "plain", description: "What's due this week" },
   calendar: { label: "Calendar", category: "planning", tone: "plain", description: "This week's classes and events" },
   notes: { label: "Quick notes", category: "personal", tone: "plain", description: "Notes that save as you type" },
@@ -32,8 +33,8 @@ export type WorkspaceView = "overview" | "academic" | "personal";
 export type Placement = { id: WidgetId; column: number; size: WidgetSize; visible: boolean };
 
 const starter: Record<WorkspaceView, WidgetId[][]> = {
-  overview: [["next", "gpa", "degree"], ["assignments", "calendar", "professor"], ["notes", "courses", "focus"]],
-  academic: [["next", "degree"], ["assignments", "calendar", "finals"], ["gpa", "courses", "professor"]],
+  overview: [["next", "priorities", "gpa", "degree"], ["assignments", "calendar", "professor"], ["notes", "courses", "focus"]],
+  academic: [["next", "priorities", "degree"], ["assignments", "calendar", "finals"], ["gpa", "courses", "professor"]],
   personal: [["notes"], ["calendar"], ["focus"]],
 };
 
