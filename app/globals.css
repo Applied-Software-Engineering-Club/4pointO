@@ -176,7 +176,7 @@ button, a, input, textarea, select { transition: background-color 180ms, color 1
 .empty-state .card-link { margin-top: 13px; color: inherit; font-weight: 600; }
 .card-next .empty-state { color: #132d41; }
 .card-next .empty-state p { font-family: var(--font-lora), Georgia, serif; font-size: 22px; color: white; }
-.customize-dialog { position: fixed; inset: 0; margin: auto; width: calc(100% - 32px); max-width: 440px; max-height: calc(100dvh - 40px); overflow: auto; padding: 27px; border: 1px solid var(--border); border-radius: 25px; background: var(--surface); color: var(--foreground); box-shadow: 0 20px 80px #24262320; }
+.customize-dialog { position: fixed; inset: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); margin: auto; width: calc(100% - 32px); max-width: 440px; max-height: calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow: auto; padding: 27px; border: 1px solid var(--border); border-radius: 25px; background: var(--surface); color: var(--foreground); box-shadow: 0 20px 80px #24262320; }
 .customize-dialog::backdrop { background: #24262366; }
 .dialog-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 .customize-dialog h2 { font-family: var(--font-lora), Georgia, serif; font-size: 27px; line-height: 1.25; margin: 0; }
