@@ -53,6 +53,15 @@ test("an unticked class stays out of the save", async ({ page }) => {
   await expect(page.getByText("CMPE 131")).toHaveCount(0);
 });
 
+test("units outside 0.5 to 6 are caught before saving, with the class named", async ({ page }) => {
+  await openSheet(page);
+  await pasteCanvas(page);
+  await row(page, "CMPE 131").getByRole("spinbutton", { name: "Units for CMPE 131" }).fill("9");
+  await sheet(page).getByRole("button", { name: "Save 2 classes" }).click();
+  await expect(sheet(page).getByRole("alert")).toHaveText("Units for CMPE 131 need to be between 0.5 and 6.");
+  await expect(sheet(page).getByRole("heading", { name: "Check your grades" })).toBeVisible();
+});
+
 test("a screenshot of Canvas is read on this device", async ({ page, context }) => {
   // A stand-in for Canvas's Grades page, photographed.
   const canvas = await context.newPage();

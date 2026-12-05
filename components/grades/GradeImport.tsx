@@ -115,6 +115,8 @@ export function GradeImport({ courses, preview, signedIn, onSaved, onClose }: { 
 
   async function save() {
     if (step.at !== "check" || saving) return;
+    const badUnits = step.rows.find((row) => row.include && !(Number(row.units) >= 0.5 && Number(row.units) <= 6));
+    if (badUnits) { setError(`Units for ${badUnits.code} need to be between 0.5 and 6.`); return; }
     const rows = toSaveRows(step.rows);
     setSaving(true);
     setError("");
