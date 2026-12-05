@@ -81,7 +81,8 @@ export function parseCanvasGrades(text: string, date: string): FoundGrade[] {
   const seen = new Set<string>();
   for (let at = 0; at < lines.length; at++) {
     if (!isClass(lines[at])) continue;
-    let { name, grade } = splitLine(lines[at]);
+    const { name, grade: onLine } = splitLine(lines[at]);
+    let grade = onLine;
     // The Canvas app puts the grade on the line under the class's name.
     const next = lines[at + 1];
     if (!grade && next !== undefined && !isClass(next)) {
