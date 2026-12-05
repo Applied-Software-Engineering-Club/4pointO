@@ -52,6 +52,7 @@ create policy "push subscriptions delete own"
 create table if not exists private.reminder_job (
   key_hash text primary key check (key_hash ~ '^[0-9a-f]{64}$')
 );
+alter table private.reminder_job enable row level security;
 revoke all on table private.reminder_job from public, anon, authenticated;
 insert into private.reminder_job (key_hash)
 values ('f7c9fcd72f31e5d7808403ca0469692008b85cdbb035a1f09f9a6c6d58212acc')
