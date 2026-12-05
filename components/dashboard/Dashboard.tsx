@@ -12,7 +12,8 @@ import { useOsActionListener } from "../os/useOsAction";
 import type { OsAction } from "../os/apps";
 import { syncCanvasIfStale } from "@/apps/syllabus-tracker/backend/canvas/actions";
 import { readCanvasCourses, setUpFromCanvas } from "@/apps/syllabus-tracker/backend/canvas/setup";
-import { readDemoCanvasCourses, setUpDemoCanvas } from "@/utils/demo/canvas";
+import { setClassTimes } from "@/apps/syllabus-tracker/backend/courses/setClassTimes";
+import { readDemoCanvasCourses, setDemoClassTimes, setUpDemoCanvas } from "@/utils/demo/canvas";
 import { GetStarted } from "./GetStarted";
 import { useLocalPreference } from "./useLocalPreference";
 import { openAuth } from "../os/auth";
@@ -22,8 +23,8 @@ function greeting(hour: number) {
 }
 const isBoolean = (value: unknown): value is boolean => typeof value === "boolean";
 const noSubscribe = () => () => {};
-const liveSetup = { readCourses: readCanvasCourses, setUp: setUpFromCanvas };
-const demoSetup = { readCourses: readDemoCanvasCourses, setUp: setUpDemoCanvas };
+const liveSetup = { readCourses: readCanvasCourses, setUp: setUpFromCanvas, saveTimes: setClassTimes };
+const demoSetup = { readCourses: readDemoCanvasCourses, setUp: setUpDemoCanvas, saveTimes: setDemoClassTimes };
 
 /** Colored widgets catch a soft light under the pointer, like glass on a desk. */
 function spotlight(event: PointerEvent<HTMLElement>) {
