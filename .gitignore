@@ -57,3 +57,9 @@ utils/data/courses.json
 
 # professor-course snapshot scraped from a class schedule
 utils/data/professor-courses.json
+
+# Text recognition files, copied from node_modules by scripts/copy-ocr-files.mjs
+/public/ocr/
+
+# Plan progress notes
+/.superpowers/

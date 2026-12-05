@@ -1247,3 +1247,34 @@ dialog, .customize-dialog, .search-results, .notice-list, .syllabus-dates { over
 .toggle:checked::after { translate: 15px 0; }
 .toggle:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .widget-body { transition: none; } .private-cover { animation: none; } }
+
+/* Bring in grades: Canvas screenshot or text, or a transcript, checked before saving. */
+.grades-import-button { margin-left: auto; min-height: 32px; font-size: 11.5px; }
+.grades-import-status:empty { display: none; }
+.grades-import-status { margin: 14px 0 0; padding: 10px 14px; border-radius: 12px; background: var(--soft-blue); color: #065bbf; font-size: 12px; }
+.grade-import { max-width: 640px; }
+.grade-import h2 { outline: none; }
+.grade-import section { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+.grade-import h3 { margin: 0; font-size: 13px; font-weight: 600; }
+.grade-import section p, .grade-import > p { margin: 6px 0 12px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.grade-import-file { position: relative; display: inline-flex; cursor: pointer; }
+.grade-import-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.grade-import-file:focus-within { outline: 2px solid var(--blue); outline-offset: 2px; }
+.grade-import form { display: grid; gap: 8px; margin-top: 14px; }
+.grade-import form label { font-size: 12px; color: var(--muted); }
+.grade-import textarea { width: 100%; border: 1px solid var(--border); border-radius: 12px; background: var(--canvas); color: var(--foreground); padding: 10px 12px; font: 12px/1.5 ui-monospace, monospace; resize: vertical; }
+.grade-import form .button { justify-self: start; }
+.grade-import-table { overflow-x: auto; margin-top: 12px; }
+.grade-import table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.grade-import th, .grade-import td { padding: 9px 6px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+.grade-import thead th { color: var(--muted); font-weight: 500; font-size: 11px; }
+.grade-import tbody th label { display: flex; align-items: center; gap: 9px; font-weight: 400; }
+.grade-import tbody th label > span { display: grid; gap: 1px; }
+.grade-import tbody input[type="checkbox"] { width: 16px; height: 16px; accent-color: #065bbf; flex-shrink: 0; }
+.grade-import tr[data-off] > :not(th) { opacity: .45; }
+.grade-import small { display: block; color: var(--muted); font-size: 10.5px; }
+.grade-import-grade { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.grade-import-grade small { width: 100%; }
+.grade-import td input[type="number"], .grade-import select { width: 64px; border: 1px solid var(--border); border-radius: 8px; background: var(--canvas); color: var(--foreground); padding: 5px 6px; font-size: 12px; }
+.grade-import select { width: auto; }
+.grade-import-note { font-size: 11.5px !important; }
