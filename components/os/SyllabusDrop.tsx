@@ -10,6 +10,7 @@ import type { ParsedSyllabus } from "@/utils/syllabus/parseSyllabus";
 import type { DashboardAssignment } from "../dashboard/model";
 import { courseKey, finalWeightOf, gradingKey, isGradingStore, type GradingStore } from "../dashboard/finals";
 import { useLocalPreference } from "../dashboard/useLocalPreference";
+import { openAuth } from "./auth";
 
 /** Anything can ask for the file picker, e.g. the Finals widget. */
 export const chooseSyllabusEvent = "4pointo:choose-syllabus";
@@ -30,7 +31,7 @@ type Status = { phase: "idle" } | { phase: "reading"; name: string } | { phase: 
  * Drop a syllabus PDF anywhere on the desktop. It's read on the server, then shown for review
  * before its deadlines become to-dos and its grading feeds the Finals widget.
  */
-export function SyllabusDrop({ preview, namespace, today }: { preview: boolean; namespace: string; today: string }) {
+export function SyllabusDrop({ preview, visitor = false, namespace, today }: { preview: boolean; visitor?: boolean; namespace: string; today: string }) {
   const router = useRouter();
   const [dragging, setDragging] = useState(false);
   const [status, setStatus] = useState<Status>({ phase: "idle" });
@@ -40,8 +41,11 @@ export function SyllabusDrop({ preview, namespace, today }: { preview: boolean; 
   const sheet = useRef<HTMLDialogElement>(null);
   const picker = useRef<HTMLInputElement>(null);
   const read = useRef<(file: File) => void>(() => {});
+  const asVisitor = useRef(visitor);
 
   async function readFile(file: File) {
+    // A syllabus needs an account to land in: a visitor is asked to sign up instead.
+    if (visitor) { openAuth("sign-up"); return; }
     if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
       setStatus({ phase: "error", message: "That isn’t a PDF. Drop a syllabus PDF." });
       if (!sheet.current?.open) sheet.current?.showModal();
@@ -61,7 +65,7 @@ export function SyllabusDrop({ preview, namespace, today }: { preview: boolean; 
       setStatus({ phase: "error", message: caught instanceof Error ? caught.message : "The syllabus couldn’t be read." });
     }
   }
-  useEffect(() => { read.current = (file) => void readFile(file); });
+  useEffect(() => { read.current = (file) => void readFile(file); asVisitor.current = visitor; });
 
   useEffect(() => {
     let depth = 0;
@@ -76,7 +80,7 @@ export function SyllabusDrop({ preview, namespace, today }: { preview: boolean; 
       const file = event.dataTransfer?.files[0];
       if (file) read.current(file);
     };
-    const choose = () => picker.current?.click();
+    const choose = () => { if (asVisitor.current) openAuth("sign-up"); else picker.current?.click(); };
     window.addEventListener("dragenter", enter);
     window.addEventListener("dragover", over);
     window.addEventListener("dragleave", leave);

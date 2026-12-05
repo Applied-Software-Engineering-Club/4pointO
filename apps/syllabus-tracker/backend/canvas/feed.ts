@@ -88,6 +88,48 @@ export function parseCanvasFeed(ics: string): CanvasAssignment[] {
   return found;
 }
 
+/** `numbered` is false for a Canvas course without a course number, like a club or an orientation: likely not a class. */
+export type CanvasCourse = { code: string; title: string; assignments: number; numbered: boolean };
+
+const courseCode = /\b([A-Z]{2,5})\s*-?\s*(\d{1,3}[A-Z]{0,2})\b/;
+const courseNoise = [/\([^)]*\)/g, /\bsec(?:tion)?\.?\s*\d+\b/gi, /\b(?:fall|spring|summer|winter)\s*\d{4}\b/gi, /\b\d{4}\s*(?:fall|spring|summer|winter)\b/gi];
+
+/** "CS 146 (Section 02) Fall 2026" → CS 146; "CMPE-131-03 Software Engineering" → CMPE 131, Software Engineering. */
+export function canvasCourseName(name: string): { code: string; title: string; numbered: boolean } {
+  const match = courseCode.exec(name.toUpperCase());
+  if (!match) {
+    let plain = name;
+    for (const noise of courseNoise) plain = plain.replace(noise, " ");
+    plain = plain.replace(/\s+/g, " ").trim();
+    // Course numbers hold 20 characters: cut at a word.
+    const code = plain.length <= 20 ? plain : plain.slice(0, 21).replace(/\s+\S*$/, "") || plain.slice(0, 20);
+    return { code, title: plain.slice(0, 120), numbered: false };
+  }
+  let title = name.slice(0, match.index) + " " + name.slice(match.index + match[0].length);
+  for (const noise of courseNoise) title = title.replace(noise, " ");
+  // What's left after the code: drop a section number ("-03") and the separators around it.
+  title = title.replace(/^[\s\-–—:|·,]+/, "").replace(/^\d{1,3}(?=[\s\-–—:|·,]|$)/, "").replace(/^[\s\-–—:|·,]+|[\s\-–—:|·,]+$/g, "").replace(/\s+/g, " ").trim();
+  return { code: `${match[1]} ${match[2]}`, title: title.slice(0, 120), numbered: true };
+}
+
+/**
+ * The courses a feed's recent and upcoming assignments come from, for the student to pick their
+ * classes. Feeds also carry every past semester, so old courses are left out.
+ */
+export function canvasCourses(assignments: CanvasAssignment[], today: string): CanvasCourse[] {
+  const cutoff = daysBefore(today, RECENT_DAYS);
+  const found = new Map<string, CanvasCourse>();
+  for (const item of assignments) {
+    if (!item.course || item.dueDate < cutoff) continue;
+    const { code, title, numbered } = canvasCourseName(item.course);
+    if (!code) continue;
+    const known = found.get(code);
+    if (known) { known.assignments += 1; if (!known.title) known.title = title; }
+    else found.set(code, { code, title, assignments: 1, numbered });
+  }
+  return [...found.values()].sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true })).slice(0, 20);
+}
+
 /** The student's course a Canvas course name belongs to, by course number ("CS 146" in "CS 146 (Section 02) Fall 2026"). */
 function matchCourse(canvasCourse: string, courses: { id: string; courseNumber: string }[]) {
   const name = canvasCourse.toUpperCase().replace(/\s+/g, "");

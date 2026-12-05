@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { canvasFeedUrl, canvasImportRows, fetchCanvasFeed, parseCanvasFeed } from "./feed";
+import { canvasCourseName, canvasCourses, canvasFeedUrl, canvasImportRows, fetchCanvasFeed, parseCanvasFeed } from "./feed";
 
 const feed = [
   "BEGIN:VCALENDAR",
@@ -92,6 +92,29 @@ describe("canvasImportRows", () => {
 
   it("leaves out assignments that were due more than two weeks ago", () => {
     expect(rows.map((row) => row.canvas_uid)).not.toContain("event-assignment-1004");
+  });
+});
+
+describe("canvasCourses", () => {
+  it("lists this semester's courses once each, with how many assignments they have", () => {
+    expect(canvasCourses(parseCanvasFeed(feed), "2026-12-04")).toEqual([
+      { code: "CS 146", title: "", assignments: 1, numbered: true },
+      { code: "ENGL 1B", title: "", assignments: 1, numbered: true },
+      { code: "MATH 42", title: "", assignments: 1, numbered: true },
+    ]);
+  });
+
+  it("leaves out courses whose work all ended weeks ago", () => {
+    const old = parseCanvasFeed(feed).map((item) => ({ ...item, course: item.uid === "event-assignment-1004" ? "HIST 15A Spring 2026" : item.course }));
+    expect(canvasCourses(old, "2026-12-04").map((course) => course.code)).not.toContain("HIST 15A");
+  });
+
+  it("reads the course code and name out of what Canvas calls a course", () => {
+    expect(canvasCourseName("CS 146 (Section 02) Fall 2026")).toEqual({ code: "CS 146", title: "", numbered: true });
+    expect(canvasCourseName("CMPE-131-03 Software Engineering I")).toEqual({ code: "CMPE 131", title: "Software Engineering I", numbered: true });
+    expect(canvasCourseName("MATH 129A Sec 01 - Linear Algebra")).toEqual({ code: "MATH 129A", title: "Linear Algebra", numbered: true });
+    expect(canvasCourseName("ENGL 1B-05")).toEqual({ code: "ENGL 1B", title: "", numbered: true });
+    expect(canvasCourseName("Fall 2026 SJSU Library Orientation")).toEqual({ code: "SJSU Library", title: "SJSU Library Orientation", numbered: false });
   });
 });
 
