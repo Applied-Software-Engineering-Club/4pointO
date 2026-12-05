@@ -6,6 +6,7 @@ import { NavBar } from "@/components/NavBar";
 import { AppInstall } from "@/components/os/AppInstall";
 import { BootSplash } from "@/components/os/BootSplash";
 import { bootScript, installPromptScript } from "@/components/os/boot";
+import { statusBarStyleAt } from "@/components/os/daypart";
 import { ConnectionNotice } from "@/components/os/ConnectionNotice";
 import { Dock } from "@/components/os/Dock";
 import { ScrollDirection } from "@/components/os/ScrollDirection";
@@ -28,8 +29,6 @@ export const metadata: Metadata = {
   title: "4pointO",
   applicationName: "4pointO",
   description: "Classes, grades, deadlines and degree planning for SJSU students.",
-  // Added to an iPhone home screen, it opens full screen under its own name.
-  appleWebApp: { capable: true, title: "4pointO", statusBarStyle: "default" },
   formatDetection: { telephone: false },
 };
 
@@ -51,6 +50,12 @@ export default function RootLayout({ children, floating }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <head>
+        {/* Added to an iPhone home screen, it opens full screen under its own name. These are written
+            here rather than as appleWebApp metadata, which always adds a "default" status bar. The
+            status bar follows the time on campus (see statusBarStyleAt). */}
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-title" content="4pointO" />
+        <meta name="apple-mobile-web-app-status-bar-style" content={statusBarStyleAt()} />
         <script dangerouslySetInnerHTML={{ __html: installPromptScript }} />
         <Script id="4pointo-boot" strategy="beforeInteractive">{bootScript}</Script>
       </head>

@@ -26,6 +26,15 @@ export function daypartAt(date = new Date()): Daypart {
 /** The sky's base color, which the phone's status bar and the browser's title bar take on. */
 export const skyColors: Record<Daypart, string> = { dawn: "#f7ede6", day: "#f5f2eb", dusk: "#f6e2d3", night: "#111522" };
 
+/**
+ * How the iPhone app (added to the home screen) draws its status bar. It ignores the theme-color
+ * tag and keeps a light bar, so after dark the bar steps aside and the night sky shows behind
+ * white status icons. The page pads its top edge with the safe area to make room.
+ */
+export function statusBarStyleAt(date = new Date()) {
+  return daypartAt(date) === "night" ? "black-translucent" : "default";
+}
+
 export function setSkyColor(daypart: Daypart) {
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", skyColors[daypart]);
 }

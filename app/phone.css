@@ -2,6 +2,10 @@
    Loaded after globals.css. Windows become sheets, the dock becomes a tab bar along the bottom
    edge, and the header steps aside while you scroll down. */
 
+/* Under a see-through status bar (the iPhone app at night) the header starts below it. The safe
+   area is 0 everywhere else, so this border is too. */
+.workspace-header { border-top: env(safe-area-inset-top, 0px) solid transparent; }
+
 /* Sheets: an open app fills the screen above the tab bar and swipes down to close. */
 .sheet-done { display: none; }
 @media (max-width: 760px) {
@@ -50,7 +54,7 @@
   /* Comfortable touch targets. */
   .card-link, .text-button { min-height: 32px; }
   .assignment-list input[type="checkbox"] { width: 20px; height: 20px; }
-  .notification-panel { position: fixed; top: 64px; left: 12px; right: 12px; width: auto; }
+  .notification-panel { position: fixed; top: calc(64px + env(safe-area-inset-top)); left: 12px; right: 12px; width: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {
