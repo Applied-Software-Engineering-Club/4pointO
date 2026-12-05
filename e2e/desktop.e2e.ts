@@ -63,3 +63,16 @@ test("do next keeps the week's exam in view and moves up when one is ticked off"
   await expect(picks.filter({ hasText: "Graph problem set" })).toContainText("Due today");
   await expect(picks).toHaveCount(3);
 });
+
+test("on a phone the header is clear at the top and frosted once the page scrolls under it", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "The phone header");
+  const header = page.locator(".workspace-header");
+  await expect(header).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(header).toHaveCSS("backdrop-filter", "none");
+
+  await page.mouse.wheel(0, 400);
+  await expect(page.locator("html")).toHaveAttribute("data-scrolled", "");
+  await page.mouse.wheel(0, -100);
+  await expect(header).not.toHaveCSS("backdrop-filter", "none");
+  await expect(header).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+});
