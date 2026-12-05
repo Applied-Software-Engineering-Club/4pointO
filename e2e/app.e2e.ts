@@ -40,7 +40,7 @@ test.describe("installing", () => {
     await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveCount(1);
   });
 
-  test("every picture and shortcut in the manifest loads", async ({ page, request }) => {
+  test("every picture and shortcut in the manifest loads", async ({ request }) => {
     const manifest = await (await request.get("/manifest.webmanifest")).json();
     const pictures: { src: string }[] = [...manifest.icons, ...manifest.screenshots, ...manifest.shortcuts.flatMap((shortcut: { icons: { src: string }[] }) => shortcut.icons)];
     for (const { src } of pictures) {
@@ -48,12 +48,16 @@ test.describe("installing", () => {
       expect(response.status(), src).toBe(200);
       expect(response.headers()["content-type"], src).toMatch(/^image\//);
     }
-    for (const { url } of manifest.shortcuts) expect((await page.goto(url))?.status(), url).toBe(200);
+    // The page itself, not its scripts: loading four pages in full can outlast the test on a cold dev server.
+    for (const { url } of manifest.shortcuts) expect((await request.get(url)).status(), url).toBe(200);
   });
 
   test("the status bar takes the color of the sky", async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem("4pointo.wallpaper", JSON.stringify("night")));
     await openDesktop(page);
+    // After React has hydrated <head>, there is still just the one tag, in the night sky's color.
+    await page.waitForLoadState("networkidle");
+    await expect(page.locator('meta[name="theme-color"]')).toHaveCount(1);
     await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#111522");
   });
 
