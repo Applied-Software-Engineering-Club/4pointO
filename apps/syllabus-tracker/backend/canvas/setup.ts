@@ -10,7 +10,9 @@ import { canvasCourses, canvasFeedUrl, fetchCanvasFeed, parseCanvasFeed, type Ca
  * pick and bring in their assignments. Results, not exceptions, as in ./actions.
  */
 export type CoursesResult = { ok: true; courses: CanvasCourse[] } | { ok: false; error: string };
-export type SetupResult = { ok: true; classes: number; assignments: number } | { ok: false; error: string };
+/** The classes this added, for the next step to ask when they meet. */
+export type AddedClass = { id: string; code: string; title: string };
+export type SetupResult = { ok: true; classes: AddedClass[]; assignments: number } | { ok: false; error: string };
 
 const FAILED = "Couldn't import from Canvas. Try again in a minute.";
 
@@ -53,19 +55,21 @@ export async function setUpFromCanvas(input: string, codes: string[]): Promise<S
   const have = new Set((data ?? []).map((row) => compact(String(row.course_number ?? ""))));
   const wanted = new Set(codes.slice(0, 20));
   const picked = found.courses.filter((course) => wanted.has(course.code) && !have.has(compact(course.code)));
+  const classes: AddedClass[] = [];
   try {
     for (const course of picked) {
-      await addUserCourse({
+      const added = await addUserCourse({
         courseNumber: course.code, courseName: course.title || course.code,
         courseDays: "", courseStart: "", courseEnd: "", officeHoursDays: "", officeHoursStart: "", officeHoursEnd: "",
         professorName: "", professorEmail: "", prerequisites: "",
         homeworkCompleted: 0, homeworkTotal: 0, examsCompleted: 0, examsTotal: 0, projectsCompleted: 0, projectsTotal: 0,
       });
+      classes.push({ id: added.id, code: added.courseNumber, title: course.title });
     }
   } catch {
     return { ok: false, error: "Couldn't add your classes. Try again in a minute." };
   }
   const imported = await connectCanvas(input);
   if (!imported.ok) return imported;
-  return { ok: true, classes: picked.length, assignments: imported.added + imported.updated };
+  return { ok: true, classes, assignments: imported.added + imported.updated };
 }

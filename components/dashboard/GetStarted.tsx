@@ -2,27 +2,41 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { CanvasCourse } from "@/apps/syllabus-tracker/backend/canvas/feed";
-import type { CoursesResult, SetupResult } from "@/apps/syllabus-tracker/backend/canvas/setup";
+import type { AddedClass, CoursesResult, SetupResult } from "@/apps/syllabus-tracker/backend/canvas/setup";
+import type { TimesResult } from "@/apps/syllabus-tracker/backend/courses/setClassTimes";
+import { isBlank, meetingProblem, weekdayNames, type MeetingTime } from "@/apps/syllabus-tracker/backend/courses/meetingTimes";
 
 export type SetupActions = {
   readCourses: (link: string) => Promise<CoursesResult>;
   setUp: (link: string, codes: string[]) => Promise<SetupResult>;
+  saveTimes: (times: MeetingTime[]) => Promise<TimesResult>;
 };
-type Step = { at: "link" } | { at: "pick"; courses: CanvasCourse[] } | { at: "done"; classes: number; assignments: number };
+type Step =
+  | { at: "link" }
+  | { at: "pick"; courses: CanvasCourse[] }
+  | { at: "times"; classes: AddedClass[]; assignments: number }
+  | { at: "done"; classes: number; assignments: number };
+type Draft = Omit<MeetingTime, "id">;
 
 const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
-const steps = ["Connect Canvas", "Pick your classes", "Done"];
+const steps = ["Connect Canvas", "Pick your classes", "Class times", "Done"];
+const order: Step["at"][] = ["link", "pick", "times", "done"];
+const dayLetters = ["M", "T", "W", "Th", "F", "Sa"];
+const blank: Draft = { days: [], start: "", end: "" };
+const unreachable = "Couldn't reach 4pointO. Try again in a minute.";
 
 /**
  * A new student's first minute: paste the Canvas calendar link, keep the classes that are
- * theirs, and the desktop fills in with their assignments.
+ * theirs, say when they meet, and the desktop fills in with their week and their assignments.
  */
 export function GetStarted({ actions, onImported, onClose }: { actions: SetupActions; onImported: () => void; onClose: () => void }) {
   const [step, setStep] = useState<Step>({ at: "link" });
   const [link, setLink] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const current = step.at === "link" ? 0 : step.at === "pick" ? 1 : 2;
+  const [times, setTimes] = useState<Record<string, Draft>>({});
+  const [problems, setProblems] = useState<Record<string, string>>({});
+  const current = order.indexOf(step.at);
   // Each step's heading takes focus when it arrives, so a screen reader hears where it is.
   const card = useRef<HTMLElement>(null);
   const started = useRef(false);
@@ -36,7 +50,7 @@ export function GetStarted({ actions, onImported, onClose }: { actions: SetupAct
     setBusy(true);
     setError("");
     try { then(await work()); }
-    catch { setError("Couldn't reach Canvas. Try again in a minute."); }
+    catch { setError(unreachable); }
     finally { setBusy(false); }
   }
 
@@ -54,8 +68,42 @@ export function GetStarted({ actions, onImported, onClose }: { actions: SetupAct
     const codes = form.getAll("class").map(String);
     void run(() => actions.setUp(link, codes), (result) => {
       if (!result.ok) { setError(result.error); return; }
-      setStep({ at: "done", classes: result.classes, assignments: result.assignments });
       onImported();
+      setStep(result.classes.length
+        ? { at: "times", classes: result.classes, assignments: result.assignments }
+        : { at: "done", classes: 0, assignments: result.assignments });
+    });
+  }
+
+  const timeOf = (id: string) => times[id] ?? blank;
+  function change(id: string, next: Partial<Draft>) {
+    setTimes((all) => ({ ...all, [id]: { ...(all[id] ?? blank), ...next } }));
+    setProblems((all) => { const next = { ...all }; delete next[id]; return next; });
+  }
+  function toggleDay(id: string, day: number) {
+    const days = timeOf(id).days;
+    change(id, { days: days.includes(day) ? days.filter((item) => item !== day) : [...days, day] });
+  }
+
+  function saveTimes(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (step.at !== "times") return;
+    const { classes, assignments } = step;
+    const filled = classes.filter((item) => !isBlank(timeOf(item.id)));
+    const found = Object.fromEntries(filled.flatMap((item) => { const problem = meetingProblem(timeOf(item.id)); return problem ? [[item.id, problem]] : []; }));
+    setProblems(found);
+    const first = classes.find((item) => found[item.id]);
+    if (first) {
+      setError(`Check the times for ${first.code}.`);
+      card.current?.querySelector<HTMLElement>(`[data-class="${first.id}"] button, [data-class="${first.id}"] input`)?.focus();
+      return;
+    }
+    const done = { at: "done" as const, classes: classes.length, assignments };
+    if (!filled.length) { setStep(done); return; }
+    void run(() => actions.saveTimes(filled.map((item) => ({ id: item.id, ...timeOf(item.id) }))), (result) => {
+      if (!result.ok) { setError(result.error); return; }
+      onImported();
+      setStep(done);
     });
   }
 
@@ -93,6 +141,29 @@ export function GetStarted({ actions, onImported, onClose }: { actions: SetupAct
       <div className="setup-actions">
         <button type="button" className="text-button" onClick={() => { setError(""); setStep({ at: "link" }); }} disabled={busy}>Back</button>
         <button type="submit" className="button dark" disabled={busy}>{busy ? "Adding…" : step.courses.length ? "Add classes" : "Connect Canvas"}</button>
+      </div>
+    </form>}
+
+    {step.at === "times" && <form onSubmit={saveTimes} noValidate>
+      <h2 id="setup-title" tabIndex={-1}>When do your classes meet?</h2>
+      <p>For your week and the Next class card. Leave out any you&apos;re not sure of and add them later in Courses.</p>
+      <ul className="setup-times">{step.classes.map((item) => {
+        const time = timeOf(item.id);
+        const problem = problems[item.id];
+        return <li key={item.id}><fieldset data-class={item.id} aria-invalid={Boolean(problem) || undefined}>
+          <legend><strong>{item.code}</strong>{item.title && item.title !== item.code && <span>{item.title}</span>}</legend>
+          <div className="setup-days">{dayLetters.map((letter, day) => <button key={letter} type="button" aria-label={weekdayNames[day]} aria-pressed={time.days.includes(day)} onClick={() => toggleDay(item.id, day)}>{letter}</button>)}</div>
+          <div className="setup-clock">
+            <label>Starts<input type="time" value={time.start} onChange={(event) => change(item.id, { start: event.target.value })} /></label>
+            <label>Ends<input type="time" value={time.end} onChange={(event) => change(item.id, { end: event.target.value })} /></label>
+          </div>
+          {problem && <p className="setup-problem">{problem}</p>}
+        </fieldset></li>;
+      })}</ul>
+      {error && <p className="setup-error" role="alert">{error}</p>}
+      <div className="setup-actions">
+        <button type="button" className="text-button" onClick={() => setStep({ at: "done", classes: step.classes.length, assignments: step.assignments })} disabled={busy}>Skip</button>
+        <button type="submit" className="button dark" disabled={busy}>{busy ? "Saving…" : "Save times"}</button>
       </div>
     </form>}
 

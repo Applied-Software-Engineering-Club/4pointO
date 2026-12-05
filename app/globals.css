@@ -559,6 +559,33 @@ html[data-daypart="night"] .install-card .button:not(.dark):hover { background: 
 .setup-classes label > span { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 2px 9px; }
 .setup-classes label > span span { color: var(--muted); }
 .setup-classes small { color: var(--muted); font-size: 11px; white-space: nowrap; }
+.setup-times { display: grid; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+.setup-times li { min-width: 0; }
+.setup-times fieldset { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px 16px; min-width: 0; margin: 0; padding: 12px; border: 1px solid var(--border); border-radius: 12px; }
+.setup-times fieldset[aria-invalid] { border-color: #e0938a; }
+.setup-times legend { float: left; grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 2px 9px; padding: 0; font-size: 12.5px; }
+.setup-times legend span { color: var(--muted); }
+.setup-days { display: flex; gap: 4px; }
+.setup-days button { min-width: 34px; height: 32px; padding: 0 6px; border: 1px solid var(--border); border-radius: 9px; background: var(--canvas); color: var(--foreground); font-size: 11.5px; font-weight: 600; }
+.setup-days button:hover { border-color: #a8cceb; }
+.setup-days button[aria-pressed="true"] { background: #065dcc; border-color: #065dcc; color: white; }
+.setup-clock { display: flex; justify-content: flex-end; gap: 10px; }
+.setup-clock label { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11.5px; }
+.setup-clock input { border: 1px solid var(--border); border-radius: 9px; background: var(--canvas); color: var(--foreground); padding: 6px 8px; font-size: 12px; }
+.setup-clock input:focus, .setup-days button:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.setup-problem { grid-column: 1 / -1; margin: 0; color: #b42318; font-size: 11.5px; }
+html[data-daypart="night"] .setup-problem { color: #f59a8f; }
+html[data-daypart="night"] .setup-days button[aria-pressed="true"] { background: #2577c4; border-color: #2577c4; }
+html[data-daypart="night"] .setup-clock input { color-scheme: dark; }
+@media (max-width: 720px) {
+  .setup-times fieldset { grid-template-columns: minmax(0, 1fr); }
+  .setup-clock { justify-content: flex-start; }
+}
+@media (max-width: 560px) {
+  .setup-days button { flex: 1; min-width: 0; height: 38px; }
+  .setup-clock label { flex: 1; min-width: 0; flex-direction: column; align-items: stretch; gap: 4px; }
+  .setup-clock input { flex: 1; min-width: 0; font-size: 16px; }
+}
 @keyframes setup-in { from { opacity: 0; transform: translateY(10px); } }
 @media (prefers-reduced-motion: reduce) { .sample-banner, .setup-card { animation: none; } }
 html[data-daypart="night"] .setup-classes label:has(input:checked) { background: #1f3550; border-color: #2d5b8c; }

@@ -1,5 +1,6 @@
 import { canvasFeedUrl, type CanvasCourse } from "@/apps/syllabus-tracker/backend/canvas/feed";
 import type { CoursesResult, SetupResult } from "@/apps/syllabus-tracker/backend/canvas/setup";
+import type { TimesResult } from "@/apps/syllabus-tracker/backend/courses/setClassTimes";
 
 /** Canvas for the local demo: any link shaped like a real feed shows the sample student's classes. Nothing is fetched. */
 const demoCourses: CanvasCourse[] = [
@@ -21,5 +22,12 @@ export async function readDemoCanvasCourses(input: string): Promise<CoursesResul
 export async function setUpDemoCanvas(_input: string, codes: string[]): Promise<SetupResult> {
   await pause(700);
   const picked = demoCourses.filter((course) => codes.includes(course.code));
-  return { ok: true, classes: picked.length, assignments: picked.reduce((sum, course) => sum + course.assignments, 0) };
+  // Shaped like real ids, so the class-times step treats them the same way.
+  const classes = picked.map((course, index) => ({ id: `00000000-0000-4000-8000-${String(index).padStart(12, "0")}`, code: course.code, title: course.title }));
+  return { ok: true, classes, assignments: picked.reduce((sum, course) => sum + course.assignments, 0) };
+}
+
+export async function setDemoClassTimes(): Promise<TimesResult> {
+  await pause(400);
+  return { ok: true, saved: 0 };
 }
