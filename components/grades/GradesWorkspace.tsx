@@ -1,12 +1,14 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import type { DisplayUserCourse } from "@/apps/calculator-app/backend/courses/listUserCourses";
 import { GpaCalculator } from "@/apps/calculator-app/frontend";
 import { calculateCgpa, calculateSemesterGpa } from "@/apps/calculator-app/backend/gpa";
 import { updateUserCourses } from "@/apps/calculator-app/backend/courses/updateUserCourses";
 import { useLocalPreference } from "../dashboard/useLocalPreference";
 import { Icon } from "../dashboard/Icon";
+import { GradeImport } from "./GradeImport";
 const scale: Record<string, number> = { "A+": 4, A: 4, "A-": 3.7, "B+": 3.3, B: 3, "B-": 2.7, "C+": 2.3, C: 2, "C-": 1.7, "D+": 1.3, D: 1, "D-": .7, F: 0 };
 const excluded = ["I", "CR", "NC", "W", "WU"];
 type Scenario = { id: string; name: string; grades: Record<string, string> };
@@ -14,8 +16,12 @@ const noScenarios: Scenario[] = [];
 function isScenarios(value: unknown): value is Scenario[] { return Array.isArray(value) && value.every((s) => s && typeof s.id === "string" && typeof s.name === "string" && s.grades && typeof s.grades === "object" && Object.values(s.grades).every((g) => typeof g === "string" && (g in scale || excluded.includes(g)))); }
 function gpa(courses: DisplayUserCourse[]) { return courses.map((c) => ({ ...c, units: Number(c.credits) })); }
 const metric = (value: number | null) => value === null ? "—" : value.toFixed(2);
-export function GradesWorkspace({ courses: initial, preview = false }: { courses: DisplayUserCourse[]; preview?: boolean }) {
+export function GradesWorkspace({ courses: initial, preview = false, signedIn = false }: { courses: DisplayUserCourse[]; preview?: boolean; signedIn?: boolean }) {
   const [tab, setTab] = useState("scenarios");
+  // The desktop's empty GPA card links here with ?import=1 to open Bring in grades straight away.
+  const params = useSearchParams();
+  const [importing, setImporting] = useState(params.has("import"));
+  const [imported, setImported] = useState({ version: 0, message: "" });
   const [courses, setCourses] = useState(initial);
   const [changes, setChanges] = useState<Record<string, string>>({});
   const [name, setName] = useState("Scenario 1");
@@ -36,10 +42,18 @@ export function GradesWorkspace({ courses: initial, preview = false }: { courses
   const activeGrade = changes[activeCourse] ?? active?.letterGrade;
   function reset() { setChanges({}); setSelected(null); setStatus("Scenario reset. Your saved grades are unchanged."); }
   function save() { const scenario = { id: selected ?? crypto.randomUUID(), name: name.trim() || "Untitled scenario", grades: changes }; setScenarios([...scenarios.filter((s) => s.id !== scenario.id), scenario]); setSelected(scenario.id); setStatus("Scenario saved on this device."); }
+  function savedImport(saved: DisplayUserCourse[], message: string) {
+    setCourses(saved);
+    setImported(({ version }) => ({ version: version + 1, message }));
+    setImporting(false);
+    setTab("grades");
+  }
   async function apply() { if (saving) return; setSaving(true); try { const saved = preview ? projected : await updateUserCourses(projected); setCourses(saved); setChanges({}); setStatus(preview ? "Applied to this demo’s planning grades for this visit." : "Planning grades updated. Review imported records separately."); } catch { setStatus("Couldn’t apply these planning grades. Your scenario is still here; try again."); } finally { setSaving(false); } }
   return <main className="grades-workspace">
-    <div className="grades-toolbar"><nav aria-label="Grades views"><button aria-pressed={tab === "grades"} onClick={() => setTab("grades")}>Grades</button><Link href="/course-planner">Transcript import <Icon name="arrow" /></Link><button aria-pressed={tab === "scenarios"} onClick={() => setTab("scenarios")}>What-if scenarios</button></nav><label className="term-select"><span className="sr-only">Semester</span><select value={term} onChange={(e) => setTerm(e.target.value)}>{(terms.length ? terms : [term]).map((t) => <option key={t}>{t}</option>)}</select></label></div>
-    {tab === "grades" ? <GpaCalculator courses={courses} preview={preview} onCoursesChange={setCourses} /> : <>
+    <div className="grades-toolbar"><nav aria-label="Grades views"><button aria-pressed={tab === "grades"} onClick={() => setTab("grades")}>Grades</button><Link href="/course-planner">Transcript import <Icon name="arrow" /></Link><button aria-pressed={tab === "scenarios"} onClick={() => setTab("scenarios")}>What-if scenarios</button></nav><button type="button" className="button grades-import-button" onClick={() => setImporting(true)}>Bring in grades</button><label className="term-select"><span className="sr-only">Semester</span><select value={term} onChange={(e) => setTerm(e.target.value)}>{(terms.length ? terms : [term]).map((t) => <option key={t}>{t}</option>)}</select></label></div>
+    <p className="grades-import-status" role="status">{imported.message}</p>
+    {importing && <GradeImport courses={courses} preview={preview} signedIn={signedIn} onSaved={savedImport} onClose={() => setImporting(false)} />}
+    {tab === "grades" ? <GpaCalculator key={imported.version} courses={courses} preview={preview} onCoursesChange={setCourses} /> : <>
       <div className="grades-heading"><div><h1>Grade scenarios</h1><p>{term} · Saved grades stay the same until you apply a scenario.</p></div><div className="greeting-actions"><button className="button" onClick={reset}>Reset changes</button><button className="button dark" onClick={save}>Save scenario</button></div></div>
       {preview && <p className="grades-demo">Sample academic record · Scenarios are saved only on this device.</p>}
       <div className="gpa-comparison">{[{ title: "Semester GPA", saved: savedSemester, next: scenarioSemester, color: "yellow" }, { title: "Overall CGPA", saved: savedOverall, next: scenarioOverall, color: "green" }].map((item) => <section key={item.title} className={`gpa-summary summary-${item.color}`}><h2>{item.title} <span>· saved → scenario</span></h2><div className="comparison-numbers"><span>{metric(item.saved.gpa)}</span><b>→</b><strong>{metric(item.next.gpa)}</strong>{item.saved.gpa !== null && item.next.gpa !== null && <small>{item.next.gpa - item.saved.gpa >= 0 ? "+" : ""}{(item.next.gpa - item.saved.gpa).toFixed(2)}</small>}</div><p>{((item.next.gpa ?? 0) * item.next.units).toFixed(1)} quality points / {item.next.units} GPA units</p><div className="gpa-scale-track"><i style={{ width: `${(item.next.gpa ?? 0) / 4 * 100}%` }} /></div><div className="scale-endpoints"><span>0.00</span><span>Unit-weighted · 0.00–4.00 scale</span><span>4.00</span></div></section>)}</div>
