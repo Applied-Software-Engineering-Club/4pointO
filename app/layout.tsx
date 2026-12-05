@@ -34,8 +34,8 @@ export const metadata: Metadata = {
 };
 
 // Draw under the notch and home indicator; the dock and sheets pad themselves with the safe areas.
-// The theme color is the daytime sky; the wallpaper keeps it in step with the sky after that.
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#f5f2eb" };
+// The status bar's theme color is added by the boot script, in the sky's color (see daypart.ts).
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 // The account-aware shell is rendered at request time, without requiring build-time keys.
 export const dynamic = "force-dynamic";

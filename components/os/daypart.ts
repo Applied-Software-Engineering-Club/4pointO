@@ -30,5 +30,11 @@ export function setSkyColor(daypart: Daypart) {
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", skyColors[daypart]);
 }
 
-/** Same rules as daypartAt, run before first paint so the page never flashes the wrong sky. */
-export const wallpaperScript = `try{var c="auto";try{c=JSON.parse(localStorage.getItem("${wallpaperKey}"))||"auto"}catch(e){}var p=c;if(["dawn","day","dusk","night"].indexOf(c)<0){var f=new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",hour:"numeric",minute:"numeric",hourCycle:"h23"}).formatToParts(new Date()),h=0,m=0;f.forEach(function(x){if(x.type==="hour")h=+x.value;if(x.type==="minute")m=+x.value});var t=h+m/60;p=t>=5.5&&t<8?"dawn":t>=8&&t<17?"day":t>=17&&t<19.5?"dusk":"night"}document.documentElement.dataset.daypart=p;var k=${JSON.stringify(skyColors)}[p],g=document.querySelector('meta[name="theme-color"]');if(g&&k)g.setAttribute("content",k)}catch(e){}`;
+/**
+ * Same rules as daypartAt, run before first paint so the page never flashes the wrong sky.
+ *
+ * It also adds the theme-color tag, which Next's viewport export doesn't render: React matches the
+ * tags in <head> by their attributes, so a server tag recolored here looks like a different tag,
+ * and React would add a second, daytime one next to it.
+ */
+export const wallpaperScript = `try{var c="auto";try{c=JSON.parse(localStorage.getItem("${wallpaperKey}"))||"auto"}catch(e){}var p=c;if(["dawn","day","dusk","night"].indexOf(c)<0){var f=new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",hour:"numeric",minute:"numeric",hourCycle:"h23"}).formatToParts(new Date()),h=0,m=0;f.forEach(function(x){if(x.type==="hour")h=+x.value;if(x.type==="minute")m=+x.value});var t=h+m/60;p=t>=5.5&&t<8?"dawn":t>=8&&t<17?"day":t>=17&&t<19.5?"dusk":"night"}document.documentElement.dataset.daypart=p;var k=${JSON.stringify(skyColors)}[p]||"${skyColors.day}",g=document.querySelector('meta[name="theme-color"]');if(!g){g=document.createElement("meta");g.name="theme-color";document.head.appendChild(g)}g.setAttribute("content",k)}catch(e){}`;
