@@ -5,6 +5,7 @@ import type { CanvasCourse } from "@/apps/syllabus-tracker/backend/canvas/feed";
 import type { AddedClass, CoursesResult, SetupResult } from "@/apps/syllabus-tracker/backend/canvas/setup";
 import type { TimesResult } from "@/apps/syllabus-tracker/backend/courses/setClassTimes";
 import { isBlank, meetingProblem, weekdayNames, type MeetingTime } from "@/apps/syllabus-tracker/backend/courses/meetingTimes";
+import { ReminderOffer } from "../os/ReminderOffer";
 
 export type SetupActions = {
   readCourses: (link: string) => Promise<CoursesResult>;
@@ -29,7 +30,7 @@ const unreachable = "Couldn't reach 4pointO. Try again in a minute.";
  * A new student's first minute: paste the Canvas calendar link, keep the classes that are
  * theirs, say when they meet, and the desktop fills in with their week and their assignments.
  */
-export function GetStarted({ actions, onImported, onClose }: { actions: SetupActions; onImported: () => void; onClose: () => void }) {
+export function GetStarted({ actions, demo = false, onImported, onClose }: { actions: SetupActions; demo?: boolean; onImported: () => void; onClose: () => void }) {
   const [step, setStep] = useState<Step>({ at: "link" });
   const [link, setLink] = useState("");
   const [busy, setBusy] = useState(false);
@@ -170,6 +171,7 @@ export function GetStarted({ actions, onImported, onClose }: { actions: SetupAct
     {step.at === "done" && <div>
       <h2 id="setup-title" tabIndex={-1}>You&apos;re set</h2>
       <p role="status">{plural(step.classes, "class", "classes")} and {plural(step.assignments, "assignment")} from Canvas. New assignments come in on their own.</p>
+      <ReminderOffer demo={demo} />
       <div className="setup-actions"><button type="button" className="button dark" onClick={onClose}>Show my desktop</button></div>
     </div>}
   </section>;
