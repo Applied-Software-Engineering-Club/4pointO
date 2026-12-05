@@ -1,5 +1,6 @@
 /**
- * Draws the images the installed app uses: home screen icons, the favicon, shortcut icons and,
+ * Draws the images the installed app uses: home screen icons, the favicon, shortcut icons, the
+ * notification badge and,
  * with --screenshots, the pictures shown in the install sheet.
  *
  *   node scripts/make-app-images.mjs                 icons and favicon
@@ -75,6 +76,9 @@ await writeFile(out("app/apple-icon.png"), await render(page, { size: 180, art: 
 for (const [id, paths] of Object.entries(glyphs)) {
   await writeFile(out(`public/icons/shortcut-${id}.png`), await render(page, { size: 96, art: glyph(paths), scale: 0.5, shape: "circle" }));
 }
+// Android shows a notification's badge in the status bar as a white shape on its own.
+const silhouette = mark.replace(/fill="#[0-9A-Fa-f]{6}"/g, 'fill="#ffffff"');
+await writeFile(out("public/icons/badge-96.png"), await render(page, { size: 96, art: silhouette, scale: 0.8, shape: "none" }));
 const favicon = [];
 for (const size of [16, 32, 48]) favicon.push({ size, png: await render(page, { size, art: mark, scale: 1, shape: "none" }) });
 await writeFile(out("app/favicon.ico"), ico(favicon));

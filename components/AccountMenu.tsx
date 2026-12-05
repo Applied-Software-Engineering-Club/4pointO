@@ -2,6 +2,35 @@
 
 import { useEffect, useRef, useState } from "react";
 import { signOut } from "@/app/auth/actions";
+import { useReminders } from "@/components/os/reminders";
+
+/** The switch for morning reminders on this device, or what's needed before there can be one. */
+function ReminderSwitch() {
+  const { way, on, busy, error, turnOn, turnOff } = useReminders();
+  if (way === "checking" || way === "unsupported") return null;
+  const hint = way === "install-first" ? "Add 4pointO to your Home Screen to get these."
+    : way === "blocked" ? "Notifications are off for 4pointO in your browser settings."
+    : on ? "What's due, each morning there's something." : null;
+  return (
+    <div className="border-b border-neutral-100 pb-1">
+      <button
+        type="button"
+        role="menuitemcheckbox"
+        aria-checked={on}
+        disabled={busy || way !== "available"}
+        onClick={() => void (on ? turnOff() : turnOn())}
+        className="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium text-neutral-900 hover:bg-neutral-100 disabled:opacity-60 disabled:hover:bg-transparent"
+      >
+        Morning reminders
+        <span aria-hidden="true" className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${on ? "bg-neutral-900" : "bg-neutral-300"}`}>
+          <span className={`absolute top-0.5 size-4 rounded-full bg-white shadow transition-transform ${on ? "translate-x-4.5" : "translate-x-0.5"}`} />
+        </span>
+      </button>
+      {hint ? <p className="px-3 pb-1 text-xs leading-snug text-neutral-500">{hint}</p> : null}
+      {error ? <p role="alert" className="px-3 pb-1 text-xs leading-snug text-red-600">{error}</p> : null}
+    </div>
+  );
+}
 
 export function AccountMenu({
   avatarUrl,
@@ -59,13 +88,14 @@ export function AccountMenu({
       {open ? (
         <div
           role="menu"
-          className="absolute right-0 top-10 z-20 w-56 rounded-xl border border-neutral-200 bg-white p-1 shadow-lg"
+          className="absolute right-0 top-10 z-20 w-64 rounded-xl border border-neutral-200 bg-white p-1 shadow-lg"
         >
           {email ? (
             <p className="truncate px-3 py-2 text-sm text-neutral-600" title={email}>
               {email}
             </p>
           ) : null}
+          <ReminderSwitch />
           <form action={signOut}>
             <button
               type="submit"
