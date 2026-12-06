@@ -116,7 +116,7 @@ export function useDashboardWidgets({ data, preview, space, studyMode, setStudyM
     </>,
     gpa: <>
       <div className="card-heading"><h2>GPA</h2></div>
-      {shown.semesterGpa === null && shown.cumulativeGpa === null ? <Empty href="/gpa-calc?import=1" action="Bring in grades">No grades yet.</Empty> : <><div className="gpa-metric"><span className="gpa-number" aria-label={shown.semesterGpa?.toFixed(2) ?? "Not available"}>{semesterGpa?.toFixed(2) ?? "—"}</span><div><strong>Semester GPA ↗</strong><span>{shown.term} · 4.00 scale</span></div></div><p className="gpa-secondary">Cumulative GPA <strong>{shown.cumulativeGpa?.toFixed(2) ?? "Not available"}</strong></p><Link href="/gpa-calc" className="what-if">Try a grade scenario<Icon name="arrow" /></Link></>}
+      {shown.semesterGpa === null && shown.cumulativeGpa === null ? <Empty href="/gpa-calc?import=1" action="Bring in grades">No grades yet.</Empty> : <><div className="gpa-metric"><span className="gpa-number" aria-label={shown.semesterGpa?.toFixed(2) ?? "Not available"}>{semesterGpa?.toFixed(2) ?? "—"}</span><div><strong>Semester GPA ↗</strong><span>{shown.term} · 4.00 scale</span></div></div><p className="gpa-secondary">Cumulative GPA <strong>{shown.cumulativeGpa?.toFixed(2) ?? "Not available"}</strong></p><Link href="/gpa-calc?tab=what-if" className="what-if">Try a grade scenario<Icon name="arrow" /></Link></>}
     </>,
     degree: <>
       <div className="card-heading"><h2>Degree progress</h2></div>
