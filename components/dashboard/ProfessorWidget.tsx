@@ -15,10 +15,10 @@ export function professorQuery(name: string) {
 export function professorHref(name: string) {
   return `/rate-my-professor?name=${encodeURIComponent(professorQuery(name))}`;
 }
-function initials(name: string) {
+export function initials(name: string) {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
 }
-function tone(name: string) {
+export function tone(name: string) {
   return tones[[...name].reduce((sum, char) => sum + char.charCodeAt(0), 0) % tones.length];
 }
 function summarize(professor: ProfessorResult) {
@@ -71,7 +71,7 @@ export function ProfessorWidget({ search, suggestions, signedIn, preview }: { se
   }
 
   return <>
-    <div className="card-heading"><h2>Professors</h2><Link href={query ? professorHref(query) : "/rate-my-professor"} className="card-link" transitionTypes={["app-open"]}>Reviews<Icon name="arrow" /></Link></div>
+    <div className="card-heading"><h2>Professors</h2>{/* Profs in the dock opens the full search; this carries what's typed here. */}{professorQuery(query).length >= 2 && <Link href={professorHref(query)} className="card-link" transitionTypes={["app-open"]}>Reviews<Icon name="arrow" /></Link>}</div>
     <form className="professor-search" role="search" data-tour="professor-search" onSubmit={(event) => { event.preventDefault(); if (professorQuery(query).length >= 2) pick(query); }}>
       <Icon name="search" />
       <label htmlFor="professor-widget-search" className="sr-only">Search SJSU professors</label>
