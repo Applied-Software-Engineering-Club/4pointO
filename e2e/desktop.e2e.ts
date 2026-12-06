@@ -96,3 +96,16 @@ test("the scene wallpapers switch the desktop's look and theme, and stay after a
   await expect(html).not.toHaveAttribute("data-scene", /./);
   await expect(html).toHaveAttribute("data-daypart", "dusk");
 });
+
+test("opening a second app from the dock replaces the first, so closing it returns to the desktop", async ({ page, isMobile }) => {
+  const dockApp = (name: string) => page.getByRole("navigation", { name: "Apps" }).getByRole("link", { name: new RegExp(`^${name}:`) });
+  const windows = page.locator(".floating-window");
+  await dockApp("Degree").click();
+  await expect(windows).toHaveAttribute("data-app", "degree");
+  await dockApp("Profs").click();
+  await expect(windows).toHaveAttribute("data-app", "professors");
+  await expect(windows).toHaveCount(1);
+  await (isMobile ? windows.getByRole("button", { name: "Done" }) : page.getByRole("button", { name: "Close Profs" })).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(windows).toHaveCount(0);
+});
