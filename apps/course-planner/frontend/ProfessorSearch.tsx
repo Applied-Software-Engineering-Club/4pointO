@@ -1,14 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from "react";
+import { Icon } from "@/components/dashboard/Icon";
+import { initials, tone } from "@/components/dashboard/ProfessorWidget";
 import {
   searchProfessors,
   type ProfessorResult,
 } from "@/apps/course-reviews/backend/searchProfessors";
 import { CourseReviews } from "./CourseReviews";
-
-const inputClass =
-  "mt-1 w-full rounded-lg border border-neutral-200 bg-transparent px-3 py-2 text-sm font-normal text-neutral-900 outline-none";
 
 function averageRating(reviews: ProfessorResult["reviews"]) {
   const values = reviews.flatMap((review) => (review.difficulty === null ? [] : [review.difficulty]));
@@ -22,6 +21,7 @@ export function ProfessorSearch({ initialName = "", initialCourse = "" }: { init
   const [name, setName] = useState(initialName);
   const [course, setCourse] = useState(initialCourse);
   const [searchedCourse, setSearchedCourse] = useState(initialCourse.trim());
+  const [searchedName, setSearchedName] = useState(initialName.trim());
   const [results, setResults] = useState<ProfessorResult[]>([]);
   const [loading, setLoading] = useState(Boolean(initialName.trim()));
   const [hasSearched, setHasSearched] = useState(Boolean(initialName.trim()));
@@ -66,14 +66,25 @@ export function ProfessorSearch({ initialName = "", initialCourse = "" }: { init
     }
   }
 
+  // Clearing the name goes back to the start, instruction and all.
+  function changeName(value: string) {
+    setName(value);
+    if (value.trim()) return;
+    setHasSearched(false);
+    setResults([]);
+    setError(null);
+  }
+
   async function runSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!name.trim()) return;
     setHasSearched(true);
     setError(null);
     setLoading(true);
 
     try {
       setSearchedCourse(course.trim());
+      setSearchedName(name.trim());
       setResults(await searchProfessors(name, course));
     } catch {
       setResults([]);
@@ -84,78 +95,41 @@ export function ProfessorSearch({ initialName = "", initialCourse = "" }: { init
   }
 
   return (
-    <div>
-      <form onSubmit={runSearch}>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div>
-            <label
-              className="block text-sm font-medium text-neutral-900"
-              htmlFor="professor-search"
-            >
-              Professor
-            </label>
-            <input
-              id="professor-search"
-              type="search"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="Enter professor name."
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label
-              className="block text-sm font-medium text-neutral-900"
-              htmlFor="professor-course"
-            >
-              Course
-            </label>
-            <input
-              id="professor-course"
-              type="text"
-              value={course}
-              onChange={(event) => setCourse(event.target.value)}
-              placeholder="Enter course code."
-              className={inputClass}
-            />
-          </div>
+    <div className="profs-search">
+      <form className="profs-form" role="search" onSubmit={runSearch}>
+        <div className="professor-search">
+          <Icon name="search" />
+          <label className="sr-only" htmlFor="professor-search">Professor</label>
+          <input id="professor-search" type="search" autoComplete="off" maxLength={80} value={name} onChange={(event) => changeName(event.target.value)} placeholder="Search an SJSU professor…" />
+          {loading && <span className="search-spinner" aria-hidden="true" />}
         </div>
-        <button
-          type="submit"
-          className="mt-3 rounded-lg border border-neutral-200 bg-white px-2.5 py-1 text-xs font-medium text-neutral-900 shadow-sm hover:bg-neutral-50"
-        >
-          Search professors
-        </button>
+        <div className="professor-search profs-course">
+          <label className="sr-only" htmlFor="professor-course">Course</label>
+          <input id="professor-course" type="text" autoComplete="off" maxLength={40} value={course} onChange={(event) => setCourse(event.target.value)} placeholder="Course, like CS 146" />
+        </div>
+        <button type="submit" className="button dark" disabled={!name.trim()}>Search professors</button>
       </form>
 
-      <div className="mt-4" aria-live="polite">
-        {!hasSearched ? null : loading ? (
-          <p className="text-sm text-neutral-500">Loading</p>
+      <div className="professor-results" aria-live="polite" aria-busy={loading}>
+        {!hasSearched ? (
+          <p className="professor-hint">Type a professor’s name, then press Search professors. Add a course code to see reviews for that class.</p>
+        ) : loading && !results.length ? (
+          <ul className="professor-list" aria-hidden="true">{[0, 1].map((row) => <li key={row} className="prof-skeleton"><i /><span /></li>)}</ul>
         ) : error ? (
-          <p className="text-sm text-red-600">{error}</p>
+          <p className="professor-hint">Couldn’t reach professor search. Try again in a moment.</p>
         ) : results.length === 0 ? (
-          <p className="text-sm text-neutral-500">No professors found</p>
+          <p className="professor-hint">No SJSU professors match “{searchedName}”{searchedCourse ? ` in ${searchedCourse}` : ""}. Check the spelling, or try just a last name.</p>
         ) : (
-          <ul className="flex flex-col gap-3">
-            {results.map((professor) => {
-              const courses =
-                searchedCourse ||
-                [...new Set(professor.reviews.map((review) => review.course))].join(", ");
-
+          <ul className={`professor-list ${loading ? "is-stale" : ""}`}>
+            {results.map((professor, index) => {
+              const courses = searchedCourse || [...new Set(professor.reviews.map((review) => review.course))].slice(0, 3).join(" · ");
+              const count = professor.reviews.length;
               return (
-                <li key={professor.id}>
-                  <button
-                    type="button"
-                    onClick={() => openProfessor(professor)}
-                    className="w-full rounded-xl border border-neutral-200 bg-neutral-50 p-3 text-left hover:bg-neutral-100"
-                  >
-                    <p className="text-sm font-medium">{professor.name}</p>
-                    {courses ? <p className="mt-1 text-xs text-neutral-500">{courses}</p> : null}
-                    <p className="mt-2 text-xs text-neutral-500">
-                      {professor.reviews.length === 0
-                        ? "No reviews yet"
-                        : `${professor.reviews.length} ${professor.reviews.length === 1 ? "review" : "reviews"}`}
-                    </p>
+                <li key={professor.id} style={{ "--i": index } as CSSProperties}>
+                  <button type="button" className="prof-row" onClick={() => openProfessor(professor)}>
+                    <span className={`prof-avatar tile-${tone(professor.name)}`} aria-hidden="true">{initials(professor.name)}</span>
+                    <span className="prof-main"><strong>{professor.name}</strong><small>{courses || "SJSU"}</small></span>
+                    <span className="profs-count">{count === 0 ? "No reviews yet" : `${count} ${count === 1 ? "review" : "reviews"}`}</span>
                   </button>
                 </li>
               );
@@ -167,7 +141,7 @@ export function ProfessorSearch({ initialName = "", initialCourse = "" }: { init
         ref={dialogRef}
         aria-label="Professor reviews"
         onClick={closeOnBackdropClick}
-        className="fixed inset-0 m-auto max-h-[80vh] w-full max-w-lg flex-col rounded-2xl open:flex border border-neutral-200 bg-white p-4 shadow-lg backdrop:bg-neutral-900/40"
+        className="customize-dialog profs-reviews open:flex flex-col"
       >
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -222,7 +196,7 @@ export function ProfessorSearch({ initialName = "", initialCourse = "" }: { init
           />
           <button
             type="submit"
-            className="mt-2 rounded-lg border border-neutral-200 bg-white px-2.5 py-1 text-xs font-medium text-neutral-900 shadow-sm hover:bg-neutral-50"
+            className="button mt-2"
           >
             Submit
           </button>

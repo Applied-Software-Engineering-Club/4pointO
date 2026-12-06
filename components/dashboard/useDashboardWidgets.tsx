@@ -111,19 +111,19 @@ export function useDashboardWidgets({ data, preview, space, studyMode, setStudyM
   }
   const content: Record<WidgetId, ReactNode> = {
     next: <>
-      <div className="card-heading"><h2>{shown.nextClass?.status ?? "Next class"}</h2><ArrowLink href="/syllabus-tracker">Courses</ArrowLink></div>
+      <div className="card-heading"><h2>{shown.nextClass?.status ?? "Next class"}</h2></div>
       {shown.nextClass ? <><h2 className="next-title">{shown.nextClass.title}</h2><p className="next-course">{shown.nextClass.code} <span>·</span> {shown.nextClass.professor === "Professor not provided" ? shown.nextClass.professor : <Link href={professorHref(shown.nextClass.professor)} className="next-professor" transitionTypes={["app-open"]} title="See what students say">{shown.nextClass.professor}</Link>}</p><div className="next-bottom"><div><p className="class-time">{shown.nextClass.time}</p><p className="class-room">{shown.nextClass.location}</p></div><Link href="/syllabus-tracker" className="class-open" aria-label="View next class"><Icon name="arrow" /></Link></div></> : <Empty href="/syllabus-tracker" action="Add courses">No classes added yet.</Empty>}
     </>,
     gpa: <>
-      <div className="card-heading"><h2>GPA</h2><ArrowLink href="/gpa-calc">Grades</ArrowLink></div>
+      <div className="card-heading"><h2>GPA</h2></div>
       {shown.semesterGpa === null && shown.cumulativeGpa === null ? <Empty href="/gpa-calc?import=1" action="Bring in grades">No grades yet.</Empty> : <><div className="gpa-metric"><span className="gpa-number" aria-label={shown.semesterGpa?.toFixed(2) ?? "Not available"}>{semesterGpa?.toFixed(2) ?? "—"}</span><div><strong>Semester GPA ↗</strong><span>{shown.term} · 4.00 scale</span></div></div><p className="gpa-secondary">Cumulative GPA <strong>{shown.cumulativeGpa?.toFixed(2) ?? "Not available"}</strong></p><Link href="/gpa-calc" className="what-if">Try a grade scenario<Icon name="arrow" /></Link></>}
     </>,
     degree: <>
-      <div className="card-heading"><h2>Degree progress</h2><ArrowLink href="/course-planner">Open planner</ArrowLink></div>
+      <div className="card-heading"><h2>Degree progress</h2></div>
       {shown.degree ? <><div className="degree-line"><span>{shown.degree.label}</span><strong>{shown.degree.completed} / {shown.degree.total} cr</strong></div><div className="degree-progress" role="progressbar" aria-label="Degree credits completed" aria-valuemin={0} aria-valuemax={shown.degree.total} aria-valuenow={shown.degree.completed}><span style={{ width: `${shown.degree.completed / shown.degree.total * 100}%` }} /></div></> : <Empty>No degree requirements yet.</Empty>}
     </>,
     assignments: <>
-      <div className="card-heading"><h2>Assignments</h2><ArrowLink href="/syllabus-tracker">All assignments</ArrowLink></div>
+      <div className="card-heading"><h2>Assignments</h2></div>
       <div className="assignment-tabs" aria-label="Assignment view"><button aria-pressed={!completedView} onClick={() => setCompletedView(false)}>Upcoming <span>{upcoming.length}</span></button><button aria-pressed={completedView} onClick={() => setCompletedView(true)}>Completed <span>{completed.length}</span></button></div>
       {(completedView ? completed : assignments).length ? <ul className="assignment-list">{(completedView ? completed : [...upcoming, ...completed]).slice(0, 4).map((task) => <li key={task.id} className={task.completed ? "task-complete" : ""}>
         <input type="checkbox" checked={task.completed} aria-label={`Mark ${task.title} ${task.completed ? "upcoming" : "complete"}`} onChange={(event) => void toggleTask(task.id, event.currentTarget)} />
@@ -132,7 +132,7 @@ export function useDashboardWidgets({ data, preview, space, studyMode, setStudyM
       <p className="task-message" role="status">{taskMessage}</p>
     </>,
     priorities: <>
-      <div className="card-heading"><h2>Do next</h2><ArrowLink href="/syllabus-tracker">All assignments</ArrowLink></div>
+      <div className="card-heading"><h2>Do next</h2></div>
       {picks.length ? <ol className="assignment-list priority-list">{picks.map(({ task, reason, tone }) => <li key={task.id}>
         <input type="checkbox" checked={false} aria-label={`Mark ${task.title} complete`} onChange={(event) => void toggleTask(task.id, event.currentTarget)} />
         <div className="task-copy"><p>{task.title}</p><span><b className={`priority-reason ${tone}`}>{reason}</b> · {task.course}</span></div>
@@ -151,9 +151,9 @@ export function useDashboardWidgets({ data, preview, space, studyMode, setStudyM
       <p className="metadata" role="status">{noteSaved ? storageStatus : ""}</p>
     </>,
     courses: <>
-      <div className="card-heading"><h2>This semester</h2><ArrowLink href="/syllabus-tracker">Courses</ArrowLink></div>
+      <div className="card-heading"><h2>This semester</h2></div>
       {shown.courses.length ? <ul className="semester-courses">{shown.courses.slice(0, 6).map((course) => <li key={course.id}><Link href="/gpa-calc"><strong>{course.code}</strong><span>{course.title}</span><b>{course.grade}</b></Link></li>)}</ul> : <Empty href="/syllabus-tracker" action="Add courses">No courses yet.</Empty>}
-      <div className="course-tool-links"><ArrowLink href="/grade-calc">Grade calculator</ArrowLink><ArrowLink href="/syllabus-tracker">Syllabus tracker</ArrowLink></div>
+      <div className="course-tool-links"><ArrowLink href="/grade-calc">Grade calculator</ArrowLink></div>
     </>,
     professor: <ProfessorWidget search={preview ? searchDemoProfessors : (name) => searchProfessors(name)} suggestions={shown.professors} signedIn={shown.signedIn} preview={preview} />,
     finals: <FinalsWidget courses={shown.courses} />,

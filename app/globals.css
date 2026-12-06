@@ -930,7 +930,7 @@ html[data-daypart="night"] .workspace-header .icon-button:hover { background: #f
 html[data-daypart="night"] .dashboard-card:not(.card-next):not(.card-focus) { box-shadow: 0 10px 40px #0000004d; }
 
 /* Wallpaper picker in Customize: a row of swatches. */
-.wallpaper-picker { display: flex; align-items: center; gap: 6px; }
+.wallpaper-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
 .wallpaper-picker .toolbox-label { margin: 0 6px 0 0; }
 .wallpaper-picker button { display: grid; place-items: center; padding: 3px; border: 0; border-radius: 50%; background: transparent; box-shadow: 0 0 0 1px transparent; transition: box-shadow 160ms; }
 .wallpaper-picker button:hover { box-shadow: 0 0 0 1px var(--border); }
@@ -1310,3 +1310,37 @@ dialog, .customize-dialog, .search-results, .notice-list, .syllabus-dates { over
   .tour-dim, .tour-guide, .tour-guide .brand-petals, .tour-guide .brand-petal, .tour-copy { animation: none; }
   .tour-ring, .tour.is-gliding .tour-ring, .tour.is-gliding .tour-callout { animation: none; transition: none; }
 }
+
+/* ───────────────────────── Profs: the full search, in the Overview widget's look ───────────────────────── */
+.profs-app { flex: 1; padding: 24px; color: var(--foreground); }
+.profs-app h1 { margin: 0; font-family: var(--font-lora), Georgia, serif; font-size: 24px; font-weight: 600; }
+.profs-lede { margin: 4px 0 16px; font-size: 12.5px; color: var(--muted); }
+.profs-search { max-width: 560px; padding: 16px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); }
+.profs-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 150px) auto; gap: 8px; align-items: center; }
+.profs-form .button { white-space: nowrap; }
+.profs-form .button:disabled { opacity: .5; }
+@media (max-width: 560px) { .profs-form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .profs-form .professor-search:first-child, .profs-form .button { grid-column: 1 / -1; } .profs-form .profs-course { grid-column: 1 / -1; } }
+.profs-search .professor-results { margin-top: 12px; }
+.profs-count { flex-shrink: 0; font-size: 11px; color: var(--muted); }
+/* The reviews sheet keeps its layout; its colors follow the theme, day and night. */
+.profs-reviews { max-width: 520px; color: var(--foreground); }
+.profs-reviews .text-neutral-900, .profs-reviews .text-neutral-700 { color: var(--foreground); }
+.profs-reviews .text-neutral-500, .profs-reviews .text-neutral-600 { color: var(--muted); }
+.profs-reviews .bg-white, .profs-reviews .bg-neutral-50 { background: var(--surface); }
+.profs-reviews .border-neutral-200, .profs-reviews .border-neutral-100 { border-color: var(--border); }
+
+/* ───────────────────────── Scenes: wallpapers that aren't a time of day ─────────────────────────
+   Each fades in over the sky on a layer of its own, and keeps one theme (see sceneThemes). */
+.wall-blob { transition: opacity 1.2s ease; }
+html[data-scene] .wall-blob { opacity: 0; }
+.wall-scene { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
+html[data-scene="ember"] .scene-ember, html[data-scene="coast"] .scene-coast, html[data-scene="paper"] .scene-paper { opacity: 1; }
+.scene-ember { background: radial-gradient(70% 55% at 85% 8%, #ffe6c8cc, transparent 70%), linear-gradient(165deg, #ffd3ad 0%, #ffab7a 42%, #f07f6f 74%, #d9667e 100%); }
+.scene-coast { background: radial-gradient(130% 46% at 20% 104%, #0b1924 58%, transparent 58.6%), radial-gradient(150% 50% at 88% 108%, #15324a 58%, transparent 58.6%), radial-gradient(170% 58% at 50% 116%, #1f4560 58%, transparent 58.6%), linear-gradient(180deg, #2c5f7c 0%, #24506a 38%, #183448 68%, #10202e 100%); }
+.scene-paper { background-color: #e4e0d8; background-image: radial-gradient(#0000001c .8px, transparent 1.2px), radial-gradient(#ffffffb3 .8px, transparent 1.2px); background-size: 5px 5px, 7px 7px; background-position: 0 0, 2px 3px; }
+html[data-scene="ember"] { --wall-base: #ffd3ad; --wall-a: #ffab7a; --wall-b: #f07f6f; --wall-c: #ffd3ad; --on-wall: #2b1710; --on-wall-muted: #6b4436; }
+html[data-scene="coast"] { --wall-base: #1a3b52; --wall-a: #2c5f7c; --wall-b: #15324a; --wall-c: #24506a; --on-wall: #eef4f7; --on-wall-muted: #a9bfcc; }
+html[data-scene="paper"] { --wall-base: #e4e0d8; --wall-a: #dcd7cd; --wall-b: #e0dbd1; --wall-c: #d8d3c9; --on-wall: #262522; --on-wall-muted: #6f6c64; }
+.swatch-ember { background: linear-gradient(165deg, #ffd3ad, #ffab7a 45%, #d9667e); }
+.swatch-coast { background: radial-gradient(120% 60% at 25% 112%, #0b1924 55%, transparent 57%), radial-gradient(140% 60% at 90% 116%, #15324a 55%, transparent 57%), linear-gradient(180deg, #4f86a6, #183448); }
+.swatch-paper { background: radial-gradient(#00000059 .8px, transparent 1.1px) 0 0 / 3px 3px, #d9d5cc; }

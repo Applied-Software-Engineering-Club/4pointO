@@ -76,3 +76,23 @@ test("on a phone the header is clear at the top and frosted once the page scroll
   await expect(header).not.toHaveCSS("backdrop-filter", "none");
   await expect(header).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
 });
+
+test("the scene wallpapers switch the desktop's look and theme, and stay after a reload", async ({ page }) => {
+  const html = page.locator("html");
+  await page.getByRole("button", { name: "Customize" }).click();
+  const picker = page.getByRole("group", { name: "Wallpaper" });
+  await picker.getByRole("button", { name: "Coast" }).click();
+  await expect(html).toHaveAttribute("data-scene", "coast");
+  await expect(html).toHaveAttribute("data-daypart", "night");
+  await expect(page.locator(".scene-coast")).toHaveCSS("opacity", "1");
+  await page.reload();
+  await expect(html).toHaveAttribute("data-scene", "coast");
+
+  await page.getByRole("button", { name: "Customize" }).click();
+  await picker.getByRole("button", { name: "Paper" }).click();
+  await expect(html).toHaveAttribute("data-scene", "paper");
+  await expect(html).toHaveAttribute("data-daypart", "day");
+  await picker.getByRole("button", { name: "Sunset" }).click();
+  await expect(html).not.toHaveAttribute("data-scene", /./);
+  await expect(html).toHaveAttribute("data-daypart", "dusk");
+});
