@@ -45,7 +45,7 @@ export function Dock() {
         const active = isActive(app, pathname, params);
         const className = `dock-item ${launching === app.id ? "is-launching" : ""} ${active ? "is-open" : ""}`;
         const content = <><AppTile id={app.id} /><span className="dock-label">{app.label}</span></>;
-        return <span key={app.id} className="dock-slot">
+        return <span key={app.id} className="dock-slot" data-tour={`dock-${app.id}`}>
           {app.action === "study" && <span className="dock-divider" aria-hidden="true" />}
           {app.href
             ? <Link href={app.href} className={className} aria-current={active ? "page" : undefined} aria-label={`${app.label}: ${app.description}`} transitionTypes={[app.href.startsWith("/?") ? "app-close" : "app-open"]} onClick={() => launch(app.id)}>{content}</Link>

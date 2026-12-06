@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { signOut } from "@/app/auth/actions";
 import { useReminders } from "@/components/os/reminders";
+import { replayTour } from "@/components/os/tour";
+import { usePathname, useRouter } from "next/navigation";
 
 /** The switch for morning reminders on this device, or what's needed before there can be one. */
 function ReminderSwitch() {
@@ -41,6 +43,8 @@ export function AccountMenu({
 }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+  const router = useRouter();
 
   useEffect(() => {
     if (!open) {
@@ -96,6 +100,14 @@ export function AccountMenu({
             </p>
           ) : null}
           <ReminderSwitch />
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => { setOpen(false); replayTour(); if (pathname !== "/") router.push("/"); }}
+            className="w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-neutral-900 hover:bg-neutral-100"
+          >
+            Replay tour
+          </button>
           <form action={signOut}>
             <button
               type="submit"

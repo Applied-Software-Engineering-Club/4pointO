@@ -8,6 +8,7 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     sessionStorage.setItem("4pointo.booted", "1");
     sessionStorage.setItem("4pointo.locked", "1");
+    localStorage.setItem("4pointo.tour.demo", JSON.stringify("done")); // The tour has its own tests.
   });
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Maya");

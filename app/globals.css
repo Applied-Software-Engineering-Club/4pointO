@@ -1278,3 +1278,35 @@ dialog, .customize-dialog, .search-results, .notice-list, .syllabus-dates { over
 .grade-import td input[type="number"], .grade-import select { width: 64px; border: 1px solid var(--border); border-radius: 8px; background: var(--canvas); color: var(--foreground); padding: 5px 6px; font-size: 12px; }
 .grade-import select { width: auto; }
 .grade-import-note { font-size: 11.5px !important; }
+
+/* ───────────────────────── First-minute tour ─────────────────────────
+   A clear sheet over the real desktop: a ring around the control being shown, and a callout with
+   the brand mark beside it. On a phone the callout docks along the bottom, above the tab bar. */
+.tour { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; overflow: hidden; color: var(--foreground); }
+.tour::backdrop { background: transparent; }
+.tour-dim { position: fixed; inset: 0; background: #1b1c1f52; animation: tour-fade 240ms ease both; }
+.tour-ring { position: fixed; border-radius: 16px; box-shadow: 0 0 0 3px var(--focus-ring, #259cf4), 0 0 0 200vmax #1b1c1f52; pointer-events: none; animation: tour-fade 240ms ease both; }
+.tour.is-gliding .tour-ring { animation: none; transition: top 380ms var(--ease-out), left 380ms var(--ease-out), width 380ms var(--ease-out), height 380ms var(--ease-out); }
+.tour.is-gliding .tour-callout { transition: top 380ms var(--ease-out), left 380ms var(--ease-out); }
+.tour-callout { position: fixed; top: 50%; left: 50%; translate: -50% -50%; display: flex; gap: 14px; align-items: flex-start; width: min(360px, calc(100vw - 32px)); padding: 18px 18px 14px; border: 1px solid var(--border); border-radius: 22px; background: var(--surface); box-shadow: 0 24px 60px #2223222e, 0 2px 8px #2223221a; }
+.tour-callout.is-placed { translate: none; }
+.tour-guide { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%; background: var(--canvas); animation: tour-hello 900ms var(--ease-spring) both; }
+.tour-guide .brand-petals { animation: brand-spin 900ms cubic-bezier(.65, 0, .35, 1) 380ms; }
+.tour-copy { min-width: 0; flex: 1; animation: tour-fade 260ms ease both; }
+.tour-progress { margin: 0 0 4px; font-size: 11px; font-weight: 600; letter-spacing: .02em; color: var(--muted); }
+.tour-copy h2 { margin: 0; font-family: var(--font-lora), Georgia, serif; font-size: 19px; line-height: 1.25; outline: none; }
+.tour-copy #tour-body { margin: 6px 0 12px; font-size: 13px; line-height: 1.6; color: var(--muted); }
+.tour-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 10px; }
+.tour-actions .button.dark { margin-left: 4px; }
+@keyframes tour-hello { 0% { scale: .4; rotate: -24deg; opacity: 0; } 55% { scale: 1.1; rotate: 8deg; opacity: 1; } 100% { scale: 1; rotate: 0deg; } }
+@keyframes tour-fade { from { opacity: 0; } }
+@media (max-width: 560px) {
+  .tour-callout, .tour-callout.is-placed { top: auto; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); width: auto; translate: none; }
+  /* Room to scroll the last widget clear of the docked callout. */
+  html:has(dialog.tour[open]) .os-body { padding-bottom: calc(var(--dock-height) + 260px); }
+  .tour-callout.is-up { top: calc(12px + env(safe-area-inset-top)); bottom: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-dim, .tour-guide, .tour-guide .brand-petals, .tour-guide .brand-petal, .tour-copy { animation: none; }
+  .tour-ring, .tour.is-gliding .tour-ring, .tour.is-gliding .tour-callout { animation: none; transition: none; }
+}
