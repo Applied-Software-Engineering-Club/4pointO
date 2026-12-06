@@ -1313,9 +1313,9 @@ html[data-scene="paper"] { --wall-base: #e4e0d8; --wall-a: #dcd7cd; --wall-b: #e
 /* ───────────────────────── Grades: two tabs, Bring in grades up front ───────────────────────── */
 .grades-app { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 32px 120px; animation: workspace-enter 240ms ease; }
 .grades-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--border); }
-.grades-tabs { display: inline-flex; gap: 2px; padding: 4px; border-radius: 999px; background: color-mix(in srgb, var(--foreground) 7%, transparent); }
-.grades-tabs button { border: 0; background: transparent; padding: 8px 18px; border-radius: 999px; font-size: 12.5px; font-weight: 500; color: var(--muted); transition: background 160ms, color 160ms; }
-.grades-tabs button[aria-pressed="true"] { background: var(--surface); color: var(--foreground); box-shadow: 0 1px 4px #2223221f; }
+.grades-tabs, .pill-tabs { display: inline-flex; gap: 2px; padding: 4px; border-radius: 999px; background: color-mix(in srgb, var(--foreground) 7%, transparent); }
+.grades-tabs button, .pill-tabs button { border: 0; background: transparent; padding: 8px 18px; border-radius: 999px; font-size: 12.5px; font-weight: 500; color: var(--muted); transition: background 160ms, color 160ms; }
+.grades-tabs button[aria-pressed="true"], .pill-tabs button[aria-selected="true"] { background: var(--surface); color: var(--foreground); box-shadow: 0 1px 4px #2223221f; }
 .grades-import-button { min-height: 44px; padding: 10px 22px; font-size: 13px; gap: 9px; }
 .grades-import-button .icon { width: 17px; height: 17px; }
 .grades-import-status:not(:empty) { margin-top: 16px; }
@@ -1399,4 +1399,41 @@ html[data-daypart="night"] .comparison-numbers small { background: #ffffff1a; }
   .grade-edit-term select { flex: 1; }
   .scenario-table th, .scenario-table td { padding: 10px 12px; }
   .scenario-foot { flex-wrap: wrap; }
+}
+
+/* ───────────────────────── Courses and Degree: the same quiet layout as Grades ───────────────────────── */
+.app-pane { width: 100%; max-width: 1080px; margin: 0 auto; padding: 24px 32px 120px; }
+.pane-section { margin-top: 26px; }
+.pane-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.app-pane > .pane-heading { margin: 6px 0 22px; }
+.pane-heading h1, .pane-title { font-family: var(--font-lora), Georgia, serif; font-size: 26px; font-weight: 600; letter-spacing: -.5px; color: var(--foreground); }
+.pane-title { font-size: 22px; }
+.pane-heading p { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+.pane-heading .button { min-height: 36px; }
+.pane-primary { min-height: 44px !important; padding: 10px 22px; font-size: 13px; gap: 9px; }
+.pane-primary .icon { width: 17px; height: 17px; }
+.pane-subheading { margin: 22px 0 8px 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.pane-note { font-size: 12.5px; color: var(--muted); }
+.pane-note.is-error { color: #d14343; }
+.pane-search { display: flex; gap: 8px; max-width: 620px; margin-bottom: 12px; }
+.pane-search .professor-search { flex: 1; }
+.pane-search .button { min-height: 40px; }
+.list-card { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); overflow: hidden; }
+.list-card + .list-card { margin-top: 12px; }
+.list-row { display: flex; align-items: center; gap: 14px; padding: 12px 18px; font-size: 13px; }
+.list-row + .list-row { border-top: 1px solid var(--border); }
+.list-main { display: flex; align-items: baseline; gap: 14px; flex: 1; min-width: 0; border: 0; background: transparent; padding: 2px 0; color: inherit; text-align: left; font: inherit; }
+.list-main strong { flex-shrink: 0; min-width: 84px; font-weight: 600; }
+.list-main span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+button.list-main:hover span { color: var(--foreground); }
+.list-row > b { font-weight: 600; }
+.list-row > small { flex-shrink: 0; font-size: 12px; color: var(--muted); }
+.list-action { min-height: 32px !important; padding: 6px 14px; }
+.list-remove { flex-shrink: 0; border: 0; background: transparent; color: #d14343; font-size: 18px; line-height: 1; padding: 4px; border-radius: 6px; }
+@media (max-width: 560px) {
+  .app-pane { padding: 18px 16px 140px; }
+  .pane-heading { flex-wrap: wrap; align-items: center; }
+  .list-row { padding: 12px 14px; gap: 10px; }
+  .list-main { flex-direction: column; gap: 2px; }
+  .list-main span { white-space: normal; }
 }

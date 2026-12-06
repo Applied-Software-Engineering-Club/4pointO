@@ -166,8 +166,8 @@ export function TodoList() {
   ];
 
   return (
-    <section aria-label="Assignments" className="mt-10 max-w-3xl">
-      <h2 className="text-lg font-semibold text-neutral-900">Assignments</h2>
+    <section aria-label="Assignments" className="mt-10">
+      <h2 className="pane-title">Assignments</h2>
       <CanvasConnect onImported={reload} />
 
       {status === "loading" ? (

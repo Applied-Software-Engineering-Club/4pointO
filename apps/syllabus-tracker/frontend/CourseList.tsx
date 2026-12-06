@@ -688,55 +688,36 @@ export function CourseList() {
   }
 
   return (
-    <section aria-label="Current courses" className="mt-6">
-      <h2 className="text-lg font-semibold text-neutral-900">Courses</h2>
-      {status === "loading" ? (
-        <p className="mt-4 text-sm text-neutral-500">Loading courses…</p>
-      ) : null}
-      {status === "error" ? (
-        <p className="mt-4 text-sm text-red-700">Could not load your courses.</p>
-      ) : null}
-      {status === "ready" ? (
-        <ul className="mt-4 flex max-w-3xl flex-col gap-3">
+    <section aria-label="Current courses" className="pane-section">
+      <div className="pane-heading">
+        <div><h1>Your classes</h1></div>
+        <button
+          type="button"
+          className="button"
+          aria-haspopup="dialog"
+          onClick={() => {
+            returnFocus.current =
+              document.activeElement instanceof HTMLElement ? document.activeElement : null;
+            setAdding(true);
+          }}
+        >
+          Add class
+        </button>
+      </div>
+      {status === "loading" ? <p className="pane-note">Loading your classes…</p> : null}
+      {status === "error" ? <p className="pane-note is-error">Couldn’t load your classes.</p> : null}
+      {status === "ready" && courses.length === 0 ? <p className="pane-note">No classes yet. Add one, or connect Canvas below.</p> : null}
+      {status === "ready" && courses.length > 0 ? (
+        <ul className="list-card">
           {courses.map((course) => (
-            <li key={course.id}>
-              <button
-                type="button"
-                aria-haspopup="dialog"
-                onClick={() => openCourse(course)}
-                className="flex h-24 w-full items-center gap-6 border border-neutral-200 bg-neutral-50 px-5 text-left shadow-sm hover:border-neutral-300 hover:bg-white"
-              >
-                <p className="w-28 shrink-0 text-sm font-medium text-neutral-500">
-                  {course.courseNumber}
-                </p>
-                <h3 className="text-base font-semibold text-neutral-900">{course.courseName}</h3>
-                <MiniProgress course={course} />
+            <li key={course.id} className="list-row">
+              <button type="button" aria-haspopup="dialog" className="list-main" onClick={() => openCourse(course)}>
+                <strong>{course.courseNumber}</strong>
+                <span>{course.courseName}</span>
               </button>
+              <MiniProgress course={course} />
             </li>
           ))}
-          <li>
-            <button
-              type="button"
-              aria-label="Add course"
-              aria-haspopup="dialog"
-              onClick={() => {
-                returnFocus.current =
-                  document.activeElement instanceof HTMLElement ? document.activeElement : null;
-                setAdding(true);
-              }}
-              className="flex h-24 w-full items-center justify-center border border-neutral-200 bg-neutral-50 text-neutral-900 shadow-sm hover:border-neutral-300 hover:bg-white"
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6">
-                <path
-                  d="M12 5v14M5 12h14"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </button>
-          </li>
         </ul>
       ) : null}
       {selected ? (

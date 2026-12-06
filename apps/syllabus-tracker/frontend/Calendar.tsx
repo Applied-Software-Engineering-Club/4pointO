@@ -418,7 +418,7 @@ export function Calendar() {
   return (
     <section aria-label="Weekly schedule" className="mt-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold text-neutral-900">Weekly schedule</h2>
+        <h2 className="pane-title">This week</h2>
         <button
           type="button"
           onClick={onAddClick}

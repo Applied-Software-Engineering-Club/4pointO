@@ -851,6 +851,7 @@ function CourseCard({ course }: { course: GradeCourse }) {
 export function GradeCalc({ embedded = false }: { embedded?: boolean }) {
   const [courses, setCourses] = useState<UserCourse[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [adding, setAdding] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -874,11 +875,19 @@ export function GradeCalc({ embedded = false }: { embedded?: boolean }) {
 
   const body = (
     <>
-      <h1 className="mb-4 text-xl font-semibold text-neutral-900">
-        Course Grade Calculator
-      </h1>
+      <div className="pane-heading">
+        <div>
+          <h1>Grade calculator</h1>
+          <p>Open a class to work out its grade from your assignment scores.</p>
+        </div>
+        {status === "ready" ? (
+          <button type="button" className="button" aria-expanded={adding} onClick={() => setAdding((open) => !open)}>
+            {adding ? "Cancel" : "Add class"}
+          </button>
+        ) : null}
+      </div>
 
-      <div className="flex max-w-4xl flex-col gap-3">
+      <div className="flex flex-col gap-3">
         {status === "loading" ? (
           <p className="text-sm text-neutral-500">Loading courses…</p>
         ) : null}
@@ -886,18 +895,16 @@ export function GradeCalc({ embedded = false }: { embedded?: boolean }) {
           <p className="text-sm text-red-700">Couldn’t load your courses.</p>
         ) : null}
         {status === "ready" && courses.length === 0 ? (
-          <p className="text-sm text-neutral-500">
-            Add a course to start calculating grades.
-          </p>
+          <p className="pane-note">Add a class to start calculating its grade.</p>
         ) : null}
         {status === "ready"
           ? courses.map((course) => (
               <CourseCard key={course.id} course={course} />
             ))
           : null}
-        {status === "ready" ? (
+        {status === "ready" && adding ? (
           <AddCourseForm
-            onAdd={(course) => setCourses((current) => [...current, course])}
+            onAdd={(course) => { setCourses((current) => [...current, course]); setAdding(false); }}
           />
         ) : null}
       </div>
@@ -905,8 +912,8 @@ export function GradeCalc({ embedded = false }: { embedded?: boolean }) {
   );
 
   if (embedded) {
-    return <div className="mt-6">{body}</div>;
+    return <div className="pane-section">{body}</div>;
   }
 
-  return <main className="flex-1 bg-white px-6 py-6">{body}</main>;
+  return <main className="app-pane">{body}</main>;
 }

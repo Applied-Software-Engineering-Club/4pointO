@@ -7,7 +7,7 @@ import type { TranscriptCourse } from "@/apps/course-planner/backend/parseTransc
 import { auditDegree, type DegreeProgram } from "@/apps/course-planner/backend/degreeAudit";
 import csProgram from "@/utils/data/programs/computer-science-bs.json";
 import { DegreeChecklist } from "./DegreeChecklist";
-import { ProfessorSearch } from "./ProfessorSearch";
+import { Icon } from "@/components/dashboard/Icon";
 
 function unitsLabel(course: CatalogCourse) {
   return course.units_min === course.units_max
@@ -24,7 +24,7 @@ const seasonOrder: Record<string, number> = {
   Fall: 3,
 };
 
-const recordTabs = ["Taken courses", "Checklist"] as const;
+const recordTabs = ["Plan", "Taken", "Checklist"] as const;
 
 type RecordTab = (typeof recordTabs)[number];
 
@@ -61,7 +61,7 @@ export function CoursePlanner() {
   const [planned, setPlanned] = useState<CatalogCourse[]>([]);
   const [selectedCourse, setSelectedCourse] = useState<CatalogCourse | null>(null);
   const [previousCourses, setPreviousCourses] = useState<PreviousCourse[]>([]);
-  const [recordTab, setRecordTab] = useState<RecordTab>("Taken courses");
+  const [recordTab, setRecordTab] = useState<RecordTab>("Plan");
   const [transcriptStatus, setTranscriptStatus] = useState<
     "idle" | "reading" | "error"
   >("idle");
@@ -181,251 +181,101 @@ export function CoursePlanner() {
       ? auditDegree(csProgram as unknown as DegreeProgram, previousCourses)
       : null;  
 
+  const tabId = (name: RecordTab) => `degree-tab-${name.toLowerCase()}`;
+  const panelId = (name: RecordTab) => `degree-panel-${name.toLowerCase()}`;
+  const removeButton = (label: string, remove: () => void) => (
+    <button type="button" className="list-remove" aria-label={`Remove ${label}`} onClick={remove}>×</button>
+  );
   return (
-    <main className="flex-1 bg-white px-6 py-6">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-lg font-semibold text-neutral-900">Course Planner</h1>
-        <button
-          type="button"
-          onClick={openTranscriptModal}
-          className="shrink-0 rounded-lg border border-neutral-200 bg-white px-2.5 py-1 text-xs font-medium text-neutral-900 shadow-sm hover:bg-neutral-50"
-        >
-          Upload Transcript
-        </button>
-      </div>
-      <div className="mt-4 grid grid-cols-1 gap-8 lg:grid-cols-2">
-      <div className="min-w-0">
-      <form className="max-w-lg" onSubmit={runSearch}>
-        <label
-          className="block text-sm font-medium text-neutral-900"
-          htmlFor="course-search"
-        >
-          Search
-        </label>
-        <div className="mt-1 flex items-center rounded-lg border border-neutral-200 pr-1">
-          <input
-            id="course-search"
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Enter course code, title, or department."
-            className="min-w-0 flex-1 bg-transparent px-3 py-2 text-sm font-normal text-neutral-900 outline-none"
-          />
-          <button
-            type="submit"
-            className="shrink-0 rounded-md px-2.5 py-1 text-xs font-medium text-neutral-900 hover:bg-neutral-50"
-          >
-            Search
-          </button>
+    <main className="app-pane">
+      <div className="pane-heading">
+        <div>
+          <h1>Degree</h1>
+          <p>Plan your next classes and see what’s left for your degree.</p>
         </div>
-      </form>
-
-      <div className="mt-4 max-w-lg" aria-live="polite">
-        {!hasSearched ? null : loading ? (
-          <p className="text-sm text-neutral-500">Loading</p>
-        ) : searchError ? (
-          <p className="text-sm text-red-600">{searchError}</p>
-        ) : results.length === 0 ? (
-          <p className="text-sm text-neutral-500">No courses found</p>
-        ) : (
-          <ul className="flex flex-col gap-3">
-            {results.map((course) => {
-              const added = plannedIds.has(course.catalog_course_id);
-
-              return (
-                <li
-                  key={course.catalog_course_id}
-                  className="rounded-xl border border-neutral-200 bg-neutral-50 p-3"
-                >
-                  <button
-                    type="button"
-                    onClick={() => openCourseModal(course)}
-                    className="w-full text-left"
-                  >
-                    <p className="text-sm font-medium">{course.code}</p>
-                    <p className="mt-1 text-sm text-neutral-600">{course.title}</p>
-                    <p className="mt-1 text-xs text-neutral-500">
-                      {unitsLabel(course)}
-                    </p>
-                  </button>
-                  <button
-                    type="button"
-                    disabled={added}
-                    onClick={() => addCourse(course)}
-                    className="mt-3 rounded-lg border border-neutral-200 bg-white px-2.5 py-1 text-xs font-medium text-neutral-900 shadow-sm hover:bg-neutral-50 disabled:opacity-60"
-                  >
-                    {added ? "Added" : "Add course"}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
+        <button type="button" className="button dark pane-primary" onClick={openTranscriptModal}><Icon name="import" />Upload transcript</button>
       </div>
+      <div role="tablist" aria-label="Degree views" className="pill-tabs">
+        {recordTabs.map((name) => (
+          <button key={name} type="button" role="tab" id={tabId(name)} aria-selected={recordTab === name} aria-controls={panelId(name)} onClick={() => setRecordTab(name)}>{name}</button>
+        ))}
       </div>
-      <div className="min-w-0 max-w-lg">
-        <ProfessorSearch />
-      </div>
-      </div>
-
-      <div className="mt-8">
-        <div
-          role="tablist"
-          aria-label="Course records"
-          className="inline-flex rounded-xl border border-neutral-200 bg-white p-1 shadow-sm"
-        >
-          {recordTabs.map((name) => {
-            const selected = recordTab === name;
-            const tabId = name === "Taken courses" ? "record-tab-courses" : "record-tab-checklist";
-            const panelId = name === "Taken courses" ? "record-panel-courses" : "record-panel-checklist";
-
-            return (
-              <button
-                key={name}
-                type="button"
-                role="tab"
-                id={tabId}
-                aria-selected={selected}
-                aria-controls={panelId}
-                onClick={() => setRecordTab(name)}
-                className={
-                  selected
-                    ? "rounded-lg bg-neutral-900 px-4 py-1.5 text-sm font-medium text-white"
-                    : "rounded-lg px-4 py-1.5 text-sm font-medium text-neutral-900 hover:bg-neutral-50"
-                }
-              >
-                {name}
-              </button>
-            );
-          })}
-        </div>
-        {recordTab === "Taken courses" ? (
-          <section
-            id="record-panel-courses"
-            role="tabpanel"
-            aria-labelledby="record-tab-courses"
-            className="mt-6"
-          >
-            {previousTerms.length === 0 ? (
-              <p className="text-sm text-neutral-500">
-                Upload a transcript to see courses you have taken.
-              </p>
+      {recordTab === "Plan" ? (
+        <section id={panelId("Plan")} role="tabpanel" aria-labelledby={tabId("Plan")} className="pane-section">
+          <form className="pane-search" role="search" onSubmit={runSearch}>
+            <label className="professor-search">
+              <Icon name="search" />
+              <span className="sr-only">Search the catalog</span>
+              <input id="course-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search classes, like CS 146 or data structures" />
+            </label>
+            <button type="submit" className="button">Search</button>
+          </form>
+          <div aria-live="polite">
+            {!hasSearched ? null : loading ? (
+              <p className="pane-note">Searching…</p>
+            ) : searchError ? (
+              <p className="pane-note is-error">{searchError}</p>
+            ) : results.length === 0 ? (
+              <p className="pane-note">No classes match that search.</p>
             ) : (
-              <div className="flex flex-col gap-8">
-                {previousTerms.map((section) => (
-                  <section key={section.title} aria-label={section.title}>
-                    <h2 className="text-sm font-semibold text-neutral-900">
-                      {section.title}
-                    </h2>
-                    <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                      {section.courses.map((course) => (
-                        <li
-                          key={course.id}
-                          className="rounded-xl border border-neutral-200 bg-neutral-50 p-4"
-                        >
-                          <div className="flex items-start justify-between gap-3">
-                            <h3 className="text-base font-semibold text-neutral-900">
-                              {course.code}
-                            </h3>
-                            <button
-                              type="button"
-                              aria-label={`Remove ${course.code}`}
-                              onClick={() => removePreviousCourse(course.id)}
-                              className="inline-flex size-6 shrink-0 items-center justify-center text-lg leading-none font-semibold text-red-600 hover:text-red-700"
-                            >
-                              ×
-                            </button>
-                          </div>
-                          {course.title ? (
-                            <p className="mt-1 text-sm text-neutral-600">{course.title}</p>
-                          ) : null}
-                          <div className="mt-4 grid grid-cols-3 gap-3">
-                            <div>
-                              <p className="text-xs font-medium text-neutral-500">
-                                Letter grade
-                              </p>
-                              <p className="mt-1 text-sm font-medium text-neutral-900">
-                                {course.letterGrade || "—"}
-                              </p>
-                            </div>
-                            <div>
-                              <p className="text-xs font-medium text-neutral-500">Credits</p>
-                              <p className="mt-1 text-sm font-medium text-neutral-900">
-                                {course.units || "—"}
-                              </p>
-                            </div>
-                            <div>
-                              <p className="text-xs font-medium text-neutral-500">Grade points</p>
-                              <p className="mt-1 text-sm font-medium text-neutral-900">
-                                {course.points || "—"}
-                              </p>
-                            </div>
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                ))}
-              </div>
-            )}
-          </section>
-        ) : (
-          <div
-            id="record-panel-checklist"
-            role="tabpanel"
-            aria-labelledby="record-tab-checklist"
-          >
-            {audit ? (
-              <DegreeChecklist audit={audit} />
-            ) : (
-              <p className="mt-6 text-sm text-neutral-500">
-                Upload a transcript to see your degree checklist.
-              </p>
+              <ul className="list-card">
+                {results.map((course) => {
+                  const added = plannedIds.has(course.catalog_course_id);
+                  return (
+                    <li key={course.catalog_course_id} className="list-row">
+                      <button type="button" className="list-main" onClick={() => openCourseModal(course)}>
+                        <strong>{course.code}</strong><span>{course.title}</span>
+                      </button>
+                      <small>{unitsLabel(course)}</small>
+                      <button type="button" className="button list-action" disabled={added} onClick={() => addCourse(course)}>{added ? "Added" : "Add"}</button>
+                    </li>
+                  );
+                })}
+              </ul>
             )}
           </div>
-        )}
-      </div>
-      <section className="mt-8" aria-label="Planned courses">
-        <h2 className="text-sm font-semibold text-neutral-900">Your plan</h2>
-        {planned.length === 0 ? (
-          <p className="mt-3 text-sm text-neutral-500">
-            Search the catalog and add a course.
-          </p>
-        ) : (
-          <ul className="mt-3 grid max-w-3xl grid-cols-1 gap-3 sm:grid-cols-2">
-            {planned.map((course) => (
-              <li
-                key={course.catalog_course_id}
-                className="rounded-xl border border-neutral-200 bg-neutral-50 p-4"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <button
-                    type="button"
-                    onClick={() => openCourseModal(course)}
-                    className="min-w-0 flex-1 text-left"
-                  >
-                    <h3 className="text-base font-semibold text-neutral-900">
-                      {course.code}
-                    </h3>
-                    <p className="mt-1 text-sm text-neutral-600">{course.title}</p>
-                    <p className="mt-1 text-xs text-neutral-500">
-                      {unitsLabel(course)}
-                    </p>
+          <h2 className="pane-subheading">Your plan</h2>
+          {planned.length === 0 ? (
+            <p className="pane-note">Search the catalog above and add the classes you want to take.</p>
+          ) : (
+            <ul className="list-card" aria-label="Planned courses">
+              {planned.map((course) => (
+                <li key={course.catalog_course_id} className="list-row">
+                  <button type="button" className="list-main" onClick={() => openCourseModal(course)}>
+                    <strong>{course.code}</strong><span>{course.title}</span>
                   </button>
-                  <button
-                    type="button"
-                    aria-label={`Remove ${course.code}`}
-                    onClick={() => removeCourse(course.catalog_course_id)}
-                    className="inline-flex size-6 shrink-0 items-center justify-center text-lg leading-none font-semibold text-red-600 hover:text-red-700"
-                  >
-                    ×
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+                  <small>{unitsLabel(course)}</small>
+                  {removeButton(course.code, () => removeCourse(course.catalog_course_id))}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ) : recordTab === "Taken" ? (
+        <section id={panelId("Taken")} role="tabpanel" aria-labelledby={tabId("Taken")} className="pane-section">
+          {previousTerms.length === 0 ? (
+            <p className="pane-note">Upload your transcript to see the classes you’ve taken.</p>
+          ) : previousTerms.map((section) => (
+            <section key={section.title} aria-label={section.title}>
+              <h2 className="pane-subheading">{section.title}</h2>
+              <ul className="list-card">
+                {section.courses.map((course) => (
+                  <li key={course.id} className="list-row">
+                    <div className="list-main"><strong>{course.code}</strong><span>{course.title}</span></div>
+                    <b>{course.letterGrade || "—"}</b>
+                    <small>{course.units ? `${course.units} units` : ""}</small>
+                    {removeButton(course.code, () => removePreviousCourse(course.id))}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </section>
+      ) : (
+        <div id={panelId("Checklist")} role="tabpanel" aria-labelledby={tabId("Checklist")} className="pane-section">
+          {audit ? <DegreeChecklist audit={audit} /> : <p className="pane-note">Upload your transcript to see your degree checklist.</p>}
+        </div>
+      )}
       <dialog
         ref={dialogRef}
         aria-label="Course"
@@ -464,7 +314,7 @@ export function CoursePlanner() {
             id="upload-transcript-title"
             className="text-base font-semibold text-neutral-900"
           >
-            Upload Transcript
+            Upload transcript
           </h2>
           <button
             type="button"
