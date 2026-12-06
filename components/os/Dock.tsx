@@ -32,6 +32,8 @@ export function Dock() {
   const [launching, setLaunching] = useState<string | null>(null);
   // Minute-level clock; the server renders nothing so hydration never disagrees.
   const clock = useSyncExternalStore(subscribeClock, clockLabel, () => "");
+  // With an app already open, the next one takes its place, so closing it goes back to the desktop rather than to the last app.
+  const replace = pathname !== "/";
 
   function launch(id: string) {
     setLaunching(id);
@@ -48,7 +50,7 @@ export function Dock() {
         return <span key={app.id} className="dock-slot" data-tour={`dock-${app.id}`}>
           {app.action === "study" && <span className="dock-divider" aria-hidden="true" />}
           {app.href
-            ? <Link href={app.href} className={className} aria-current={active ? "page" : undefined} aria-label={`${app.label}: ${app.description}`} transitionTypes={[app.href.startsWith("/?") ? "app-close" : "app-open"]} onClick={() => launch(app.id)}>{content}</Link>
+            ? <Link href={app.href} replace={replace} className={className} aria-current={active ? "page" : undefined} aria-label={`${app.label}: ${app.description}`} transitionTypes={[app.href.startsWith("/?") ? "app-close" : "app-open"]} onClick={() => launch(app.id)}>{content}</Link>
             : <button type="button" className={className} aria-label={`${app.label}: ${app.description}`} onClick={() => { launch(app.id); runAction(app.action!); }}>{content}</button>}
         </span>;
       })}
