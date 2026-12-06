@@ -6,15 +6,6 @@ import { signIn, signUp, type AuthState } from "@/app/auth/actions";
 import { LockScreen } from "@/components/os/LockScreen";
 import { createClient } from "@/utils/supabase/client";
 import { authEvent, type AuthMode } from "@/components/os/auth";
-import { tourKey } from "@/components/os/tour";
-
-/**
- * A visitor's first visit opens with the desktop's welcome and tour instead (see Dashboard), which
- * ends at this sheet. After that, each new session greets them here, ready to sign in.
- */
-function returningVisitor() {
-  try { return window.localStorage.getItem(tourKey("visitor")) === JSON.stringify("done"); } catch { return false; }
-}
 
 const initialState: AuthState = { error: null, message: null };
 
@@ -89,7 +80,7 @@ export function AuthDialog() {
           Sign up
         </button>
       </div>
-      <LockScreen dialogRef={dialogRef} title={mode === "sign-in" ? "Sign in" : "Sign up"} dismissLabel="Continue as guest" greet={returningVisitor}>
+      <LockScreen dialogRef={dialogRef} title={mode === "sign-in" ? "Sign in" : "Sign up"} dismissLabel="Continue as guest">
         <button type="button" onClick={continueWithGoogle} disabled={googlePending} className="lock-button">
           {googlePending ? "Redirecting…" : "Continue with Google"}
         </button>
