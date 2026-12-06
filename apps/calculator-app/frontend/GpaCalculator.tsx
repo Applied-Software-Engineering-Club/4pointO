@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState } from "react";
 import { addUserCourse } from "@/apps/calculator-app/backend/courses/addUserCourse";
 import { deleteUserCourse } from "@/apps/calculator-app/backend/courses/deleteUserCourse";
 import { updateUserCourses } from "@/apps/calculator-app/backend/courses/updateUserCourses";
@@ -12,8 +12,8 @@ import {
   type GpaCourse,
 } from "@/apps/calculator-app/backend/gpa";
 import { AddCourseDialog, type AddCourseDialogHandle } from "./AddCourseDialog";
-import { GpaResults } from "./GpaResults";
 import { searchDemoCourses } from "@/utils/demo/fixtures";
+import { Icon } from "@/components/dashboard/Icon";
 
 function toGpaCourse(course: DisplayUserCourse): GpaCourse {
   return {
@@ -87,38 +87,18 @@ const creditOptions = ["1", "2", "3", "4"];
 const seasons = ["Fall", "Spring", "Summer"];
 const defaultYear = String(new Date().getFullYear());
 
-const controlClassName =
-  "cursor-pointer appearance-none justify-self-start border-0 bg-transparent bg-[length:0.65rem] bg-[position:right_center] bg-no-repeat p-0 pr-[0.85rem] font-medium text-inherit outline-none";
-const dropdownArrow = {
-  backgroundImage:
-    "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' stroke='%23737373' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")",
-};
-
-const quietButtonClassName =
-  "rounded-lg border border-neutral-200 bg-white px-2.5 py-1 text-xs font-medium text-neutral-900 shadow-sm hover:bg-neutral-50";
-const activeButtonClassName =
-  "rounded-lg border border-neutral-900 bg-neutral-900 px-2.5 py-1 text-xs font-medium text-white";
-
 type CourseField = "season" | "year" | "letterGrade" | "percentGrade";
 
 type GpaCalculatorProps = {
   courses: DisplayUserCourse[];
   preview?: boolean;
   onCoursesChange?: (courses: DisplayUserCourse[]) => void;
+  /** Opens Bring in grades, the quickest way to fill an empty list. */
+  onImport?: () => void;
 };
 
-function dropdownWidth(label: string) {
-  return `calc(${Math.max(label.length, 1)}ch + 0.85rem)`;
-}
-
-function CardField({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div>
-      <p className="text-xs font-medium text-neutral-500">{label}</p>
-      <div className="mt-1 text-sm font-medium text-neutral-900">{children}</div>
-    </div>
-  );
-}
+const gpaText = (gpa: number | null) => (gpa === null ? "—" : gpa.toFixed(2));
+const unitsText = (units: number) => `${units} ${units === 1 ? "unit" : "units"}`;
 
 function isYearDraft(value: string) {
   return /^\d{0,4}$/.test(value);
@@ -132,14 +112,10 @@ function isPercentDraft(value: string) {
   return /^\d{1,3}(\.\d{0,2})?$/.test(value) && Number(value) <= 100;
 }
 
-export function GpaCalculator({ courses: loadedCourses, preview = false, onCoursesChange }: GpaCalculatorProps) {
+export function GpaCalculator({ courses: loadedCourses, preview = false, onCoursesChange, onImport }: GpaCalculatorProps) {
   const addCourseDialogRef = useRef<AddCourseDialogHandle>(null);
   const [courses, setCourses] = useState(loadedCourses);
   const [editing, setEditing] = useState(false);
-  const [whatIfEnabled, setWhatIfEnabled] = useState(false);
-  const [whatIfChanges, setWhatIfChanges] = useState<
-    Record<string, Partial<Pick<DisplayUserCourse, CourseField>>>
-  >({});
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -161,11 +137,6 @@ export function GpaCalculator({ courses: loadedCourses, preview = false, onCours
       const remaining = courses.filter((course) => course.id !== id);
       setCourses(remaining);
       onCoursesChange?.(remaining);
-      setWhatIfChanges((current) => {
-        const next = { ...current };
-        delete next[id];
-        return next;
-      });
     } catch {
       setDeleteError("Couldn't remove this course. Try again.");
     } finally {
@@ -183,14 +154,6 @@ export function GpaCalculator({ courses: loadedCourses, preview = false, onCours
       return;
     }
 
-    if (whatIfEnabled) {
-      setWhatIfChanges((current) => ({
-        ...current,
-        [id]: { ...current[id], [field]: value },
-      }));
-      return;
-    }
-
     setCourses((current) =>
       current.map((course) =>
         course.id === id ? { ...course, [field]: value } : course,
@@ -199,7 +162,7 @@ export function GpaCalculator({ courses: loadedCourses, preview = false, onCours
   }
 
   function updateCredits(id: string, value: string) {
-    if (!editing || whatIfEnabled || !creditOptions.includes(value)) {
+    if (!editing || !creditOptions.includes(value)) {
       return;
     }
 
@@ -211,13 +174,6 @@ export function GpaCalculator({ courses: loadedCourses, preview = false, onCours
   }
 
   async function toggleEditing() {
-    if (whatIfEnabled) {
-      setWhatIfChanges({});
-      setWhatIfEnabled(false);
-      setEditing(true);
-      return;
-    }
-
     if (!editing) {
       setSaveError(null);
       setEditing(true);
@@ -243,16 +199,6 @@ export function GpaCalculator({ courses: loadedCourses, preview = false, onCours
       savingRef.current = false;
       setSavingEdits(false);
     }
-  }
-
-  function toggleWhatIf() {
-    setEditing(false);
-    if (whatIfEnabled) {
-      setWhatIfChanges({});
-      setWhatIfEnabled(false);
-      return;
-    }
-    setWhatIfEnabled(true);
   }
 
   async function appendCourse(course: CourseSelection) {
@@ -294,216 +240,68 @@ export function GpaCalculator({ courses: loadedCourses, preview = false, onCours
     onCoursesChange?.(next);
   }
 
-  const displayCourses = courses.map((course) =>
-    whatIfEnabled ? { ...course, ...whatIfChanges[course.id] } : course,
-  );
-  const termSections = coursesByTerm(displayCourses);
+  const termSections = coursesByTerm(courses);
   const semesterId = termSections[0]?.title ?? `Fall ${defaultYear}`;
-  const gpaCourses = displayCourses.map(toGpaCourse);
+  const gpaCourses = courses.map(toGpaCourse);
   const semesterResult = calculateSemesterGpa(gpaCourses, semesterId);
   const cgpaResult = calculateCgpa(gpaCourses);
 
   return (
-    <main className="tool-page gpa-page flex-1 px-6 py-6">
-      {preview ? <p className="preview-tool-notice">Sample GPA data · Changes stay in memory and reset when you leave this page.</p> : null}
-      <section aria-label="Course grades">
-        <h1 className="text-lg font-semibold text-neutral-900">Courses</h1>
-        <div className="mt-4 flex items-center justify-between gap-2">
-          <p className="text-sm font-medium text-neutral-900">
-            {whatIfEnabled ? "What if mode" : null}
-          </p>
-          <div className="flex gap-2">
-          <button
-            type="button"
-            aria-pressed={whatIfEnabled}
-            onClick={toggleWhatIf}
-            className={whatIfEnabled ? activeButtonClassName : quietButtonClassName}
-          >
-            What if
+    <section className="grades-page" aria-label="Course grades">
+      <div className="gpa-pair">
+        <div className="gpa-stat summary-yellow"><span>{semesterId} GPA</span><strong>{gpaText(semesterResult.gpa)}</strong><small>{unitsText(semesterResult.units)}</small></div>
+        <div className="gpa-stat summary-green"><span>Overall GPA</span><strong>{gpaText(cgpaResult.gpa)}</strong><small>{unitsText(cgpaResult.units)}</small></div>
+      </div>
+      <div className="grades-heading">
+        <h1>Your classes</h1>
+        <div className="grades-actions">
+          <button type="button" className="button" aria-pressed={editing} disabled={savingEdits} onClick={toggleEditing}>
+            {savingEdits ? "Saving…" : editing ? "Done" : "Edit"}
           </button>
-          <button
-            type="button"
-            aria-pressed={editing}
-            disabled={savingEdits}
-            onClick={toggleEditing}
-            className={quietButtonClassName}
-          >
-            {savingEdits ? "Saving" : editing ? "Done" : "Edit"}
-          </button>
-          <button
-            type="button"
-            onClick={() => addCourseDialogRef.current?.open()}
-            className={quietButtonClassName}
-          >
-            Add
-          </button>
-          </div>
+          <button type="button" className="button" onClick={() => addCourseDialogRef.current?.open()}>Add class</button>
         </div>
-        <div className="mt-6 flex flex-col gap-8">
-          {termSections.map((section) => (
-            <section key={section.title} aria-label={section.title}>
-              <h2 className="text-sm font-semibold text-neutral-900">
-                {section.title}
-              </h2>
-              <ul className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
-                {section.courses.map((course) => {
-                  const adjusting = editing || whatIfEnabled;
-
-                  return (
-                    <li
-                      key={course.id}
-                      className="rounded-xl border border-neutral-200 bg-neutral-50 p-4"
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <h3 className="text-base font-semibold text-neutral-900">
-                          {course.courseName}
-                        </h3>
-                        <button
-                          type="button"
-                          aria-label={`Remove ${course.courseName}`}
-                          disabled={deletingId === course.id}
-                          onClick={() => removeCourse(course.id)}
-                          className="inline-flex size-6 shrink-0 items-center justify-center text-lg leading-none font-semibold text-red-600 hover:text-red-700 disabled:opacity-60"
-                        >
-                          ×
-                        </button>
-                      </div>
-                      <div className="mt-4 grid grid-cols-2 gap-3">
-                        <CardField label="Semester">
-                          {adjusting ? (
-                            <span className="inline-flex items-center gap-2">
-                              <select
-                                aria-label={`Season for ${course.courseName}`}
-                                value={course.season}
-                                onChange={(event) =>
-                                  updateCourse(course.id, "season", event.target.value)
-                                }
-                                className={`${controlClassName} w-fit [field-sizing:content]`}
-                                style={dropdownArrow}
-                              >
-                                {seasons.map((season) => (
-                                  <option key={season} value={season}>
-                                    {season}
-                                  </option>
-                                ))}
-                              </select>
-                              <input
-                                aria-label={`Year for ${course.courseName}`}
-                                inputMode="numeric"
-                                value={course.year}
-                                onChange={(event) =>
-                                  updateCourse(course.id, "year", event.target.value)
-                                }
-                                placeholder="Year"
-                                style={{ width: "4ch" }}
-                                className="bg-transparent p-0 font-medium text-inherit outline-none placeholder:text-neutral-400"
-                              />
-                            </span>
-                          ) : (
-                            semesterIdFor(course) || "—"
-                          )}
-                        </CardField>
-                        <CardField label="Letter grade">
-                          {adjusting ? (
-                            <select
-                              aria-label={`Letter grade for ${course.courseName}`}
-                              value={course.letterGrade}
-                              onChange={(event) =>
-                                updateCourse(course.id, "letterGrade", event.target.value)
-                              }
-                              className={controlClassName}
-                              style={{
-                                ...dropdownArrow,
-                                width: dropdownWidth(course.letterGrade || "—"),
-                              }}
-                            >
-                              <option value="">—</option>
-                              {letterGrades.map((grade) => (
-                                <option key={grade} value={grade}>
-                                  {grade}
-                                </option>
-                              ))}
-                            </select>
-                          ) : (
-                            course.letterGrade || "—"
-                          )}
-                        </CardField>
-                        <CardField label="Percent grade">
-                          {adjusting ? (
-                            <span className="inline-flex items-center">
-                              <input
-                                aria-label={`Percent grade for ${course.courseName}`}
-                                inputMode="decimal"
-                                value={course.percentGrade}
-                                onChange={(event) =>
-                                  updateCourse(
-                                    course.id,
-                                    "percentGrade",
-                                    event.target.value,
-                                  )
-                                }
-                                placeholder="—"
-                                style={{
-                                  width: `${Math.max(course.percentGrade.length, 1)}ch`,
-                                }}
-                                className="bg-transparent p-0 font-medium text-inherit outline-none placeholder:text-neutral-400"
-                              />
-                              {course.percentGrade ? "%" : null}
-                            </span>
-                          ) : course.percentGrade ? (
-                            `${course.percentGrade}%`
-                          ) : (
-                            "—"
-                          )}
-                        </CardField>
-                        <CardField label="Credits">
-                          {editing && !whatIfEnabled ? (
-                            <select
-                              aria-label={`Credits for ${course.courseName}`}
-                              value={course.credits}
-                              onChange={(event) =>
-                                updateCredits(course.id, event.target.value)
-                              }
-                              className={controlClassName}
-                              style={{
-                                ...dropdownArrow,
-                                width: dropdownWidth(course.credits || "—"),
-                              }}
-                            >
-                              <option value="">—</option>
-                              {creditOptions.map((credit) => (
-                                <option key={credit} value={credit}>
-                                  {credit}
-                                </option>
-                              ))}
-                            </select>
-                          ) : (
-                            course.credits || "—"
-                          )}
-                        </CardField>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          ))}
-        </div>
-        {saveError ? (
-          <p className="mt-3 text-sm text-red-600">{saveError}</p>
-        ) : null}
-        {deleteError ? (
-          <p className="mt-3 text-sm text-red-600">{deleteError}</p>
-        ) : null}
-      </section>
-      <GpaResults
-        semesterLabel={semesterId}
-        semesterGpa={semesterResult.gpa}
-        semesterUnits={semesterResult.units}
-        cgpa={cgpaResult.gpa}
-        totalUnits={cgpaResult.units}
-      />
+      </div>
+      {termSections.map((section) => (
+        <section key={section.title} className="grade-term" aria-label={section.title}>
+          <h2>{section.title}</h2>
+          <ul className={`grade-rows ${editing ? "is-editing" : ""}`}>
+            {section.courses.map((course) => (
+              <li key={course.id} className="grade-row">
+                <strong className="grade-course">{course.courseName}</strong>
+                {editing ? <>
+                  <span className="grade-edit-term">
+                    <select aria-label={`Season for ${course.courseName}`} value={course.season} onChange={(event) => updateCourse(course.id, "season", event.target.value)}>
+                      {seasons.map((season) => <option key={season} value={season}>{season}</option>)}
+                    </select>
+                    <input aria-label={`Year for ${course.courseName}`} inputMode="numeric" value={course.year} placeholder="Year" onChange={(event) => updateCourse(course.id, "year", event.target.value)} />
+                  </span>
+                  <select aria-label={`Letter grade for ${course.courseName}`} value={course.letterGrade} onChange={(event) => updateCourse(course.id, "letterGrade", event.target.value)}>
+                    <option value="">—</option>
+                    {letterGrades.map((grade) => <option key={grade} value={grade}>{grade}</option>)}
+                  </select>
+                  <span className="grade-edit-percent">
+                    <input aria-label={`Percent grade for ${course.courseName}`} inputMode="decimal" value={course.percentGrade} placeholder="—" onChange={(event) => updateCourse(course.id, "percentGrade", event.target.value)} />%
+                  </span>
+                  <select aria-label={`Credits for ${course.courseName}`} value={course.credits} onChange={(event) => updateCredits(course.id, event.target.value)}>
+                    <option value="">—</option>
+                    {creditOptions.map((credit) => <option key={credit} value={credit}>{credit} {credit === "1" ? "unit" : "units"}</option>)}
+                  </select>
+                  <button type="button" className="grade-remove" aria-label={`Remove ${course.courseName}`} disabled={deletingId === course.id} onClick={() => removeCourse(course.id)}>×</button>
+                </> : <>
+                  <span className="grade-letter">{course.letterGrade || "—"}</span>
+                  <span className="grade-percent">{course.percentGrade ? `${course.percentGrade}%` : ""}</span>
+                  <span className="grade-units">{course.credits ? unitsText(Number(course.credits)) : ""}</span>
+                </>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      {!courses.length ? <div className="grades-empty"><p>No classes yet. Bring in your grades from Canvas or your transcript, or add a class.</p>{onImport ? <button type="button" className="button dark" onClick={onImport}><Icon name="import" />Bring in grades</button> : null}</div> : null}
+      {saveError ? <p className="grades-error" role="alert">{saveError}</p> : null}
+      {deleteError ? <p className="grades-error" role="alert">{deleteError}</p> : null}
+      {preview ? <p className="grades-demo">Sample grades · Changes reset when you leave this page.</p> : null}
       <AddCourseDialog ref={addCourseDialogRef} onAdd={appendCourse} search={preview ? searchDemoCourses : undefined} />
-    </main>
+    </section>
   );
 }
