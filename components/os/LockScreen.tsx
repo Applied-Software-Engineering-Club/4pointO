@@ -21,14 +21,13 @@ export function unlock(dialog: HTMLDialogElement | null) {
 
 /**
  * A full-screen lock screen over the blurred desktop: the time, the date, and whatever unlocks it.
- * With `greet`, it shows itself once per tab session, right after the boot splash. `greet` can be a
- * check, asked on load, for screens that greet only some visitors.
+ * With `greet`, it shows itself once per tab session, right after the boot splash.
  */
 export function LockScreen({ dialogRef, title, dismissLabel, greet = false, children }: {
   dialogRef: RefObject<HTMLDialogElement | null>;
   title: string;
   dismissLabel?: string;
-  greet?: boolean | (() => boolean);
+  greet?: boolean;
   children: ReactNode;
 }) {
   // The server renders no time, so hydration never disagrees with the visitor's clock.
@@ -57,7 +56,7 @@ export function LockScreen({ dialogRef, title, dismissLabel, greet = false, chil
   }
 
   useEffect(() => {
-    if (!greet || (typeof greet === "function" && !greet())) return;
+    if (!greet) return;
     try { if (sessionStorage.getItem(greetedKey)) return; } catch { return; }
     const splash = !document.documentElement.dataset.booted;
     const timer = window.setTimeout(() => {

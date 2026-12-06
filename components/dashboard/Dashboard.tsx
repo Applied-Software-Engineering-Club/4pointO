@@ -26,6 +26,10 @@ function greeting(hour: number) {
 const isBoolean = (value: unknown): value is boolean => typeof value === "boolean";
 const isTourPreference = (value: unknown): value is TourState | "none" => value === "none" || isTourState(value);
 const noSubscribe = () => () => {};
+/** A visitor's welcome shows once per visit (this tab's session), not once per device. */
+const visitorWelcomeKey = "4pointo.welcomed";
+function readVisitorWelcomed() { try { return sessionStorage.getItem(visitorWelcomeKey) === "1"; } catch { return false; } }
+function markVisitorWelcomed() { try { sessionStorage.setItem(visitorWelcomeKey, "1"); } catch { /* Shows again next load. */ } }
 const liveSetup = { readCourses: readCanvasCourses, setUp: setUpFromCanvas, saveTimes: setClassTimes };
 const demoSetup = { readCourses: readDemoCanvasCourses, setUp: setUpDemoCanvas, saveTimes: setDemoClassTimes };
 
@@ -93,12 +97,14 @@ export function Dashboard({ data, preview, sample = false, mode, hour }: { data:
   }
   // The first-minute tour. A new account (the demo's empty desktop stands in for one) is offered it
   // once, on Overview, after setup; everyone can replay it from the account menu. It's remembered
-  // per account on this device. A visitor's first visit opens with it too, as the welcome that
-  // asks them to sign in, sign up or look around as a guest.
+  // per account on this device. A visitor who hasn't signed in is welcomed every time they open
+  // the app (once per visit): sign in, sign up, or look around as a guest with the tour.
   const pathname = usePathname();
   const tourUser = preview ? "demo" : data.signedIn ? data.userId : sample ? "visitor" : undefined;
   const [tourState, setTourState] = useLocalPreference<TourState | "none">(tourKey(tourUser ?? "visitor"), "none", isTourPreference);
-  const newAccount = preview ? empty : sample || Boolean(data.firstRun);
+  const newAccount = preview ? empty : Boolean(data.firstRun);
+  const visitorWelcomed = useSyncExternalStore(noSubscribe, readVisitorWelcomed, () => true);
+  const [welcomedNow, setWelcomedNow] = useState(false);
   useEffect(() => { if (loaded && tourUser && newAccount && tourState === "none") setTourState("eligible"); }, [loaded, tourUser, newAccount, tourState, setTourState]);
   const [tourRun, setTourRun] = useState<number | null>(null);
   useEffect(() => {
@@ -112,7 +118,7 @@ export function Dashboard({ data, preview, sample = false, mode, hour }: { data:
     window.addEventListener(tourEvent, replay);
     return () => window.removeEventListener(tourEvent, replay);
   }, [tourUser, pathname]);
-  const inviting = Boolean(tourUser) && tourState === "eligible" && loaded && !mode && !showSetup && !studyMode && !editing && view === "overview" && pathname === "/";
+  const inviting = Boolean(tourUser) && (sample ? !visitorWelcomed && !welcomedNow : tourState === "eligible") && loaded && !mode && !showSetup && !studyMode && !editing && view === "overview" && pathname === "/";
   const customize = useCallback((on: boolean) => { if (on) { setStudyMode(false); setEditing(true); } else setEditing(false); }, []);
   return <main id="main-content" className={`dashboard ${studyMode ? "is-studying" : ""} ${switched ? "is-settled" : ""}`} onPointerMove={spotlight}>
     {sample && <div className="sample-banner" role="note"><p><strong>This is a sample</strong><span aria-hidden="true"> · </span><span>Sign up to make it yours</span></p><button type="button" className="button dark" onClick={() => openAuth("sign-up")}>Sign up</button></div>}
@@ -123,7 +129,7 @@ export function Dashboard({ data, preview, sample = false, mode, hour }: { data:
     <WidgetGrid namespace={namespace} view={view} editing={editing} onDone={() => setEditing(false)} studyMode={studyMode} content={content} />
     <SyllabusDrop preview={preview} visitor={sample} namespace={namespace} today={data.date} />
     {tourUser && (tourRun !== null || inviting) && <FirstMinuteTour key={`${tourUser}-${tourRun ?? 0}`} namespace={namespace} view={view} editing={editing} customize={customize} guest={sample}
-      onStart={() => setTourRun((run) => run ?? 0)} onClose={() => { setTourRun(null); setTourState("done"); }} />}
+      onStart={() => setTourRun((run) => run ?? 0)} onClose={() => { setTourRun(null); if (sample) { markVisitorWelcomed(); setWelcomedNow(true); } else setTourState("done"); }} />}
     {preview && <div className="preview-footer"><span>Sample data · Changes stay on this device</span><button className="text-button" onClick={() => { setDemoSetupClosed(false); setEmpty(!empty); }}>{empty ? "Show sample data" : "Explore empty states"}</button></div>}
   </main>;
 }
