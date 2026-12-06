@@ -6,51 +6,31 @@ import { Calendar } from "./Calendar";
 import { CourseList } from "./CourseList";
 import { TodoList } from "./TodoList";
 
-const tabs = ["Main", "Calendar", "Grade Calc"] as const;
+const tabs = ["Classes", "Calendar", "Grade calculator"] as const;
 
 type Tab = (typeof tabs)[number];
 
-export function SyllabusTracker({ initialTab = "Main" }: { initialTab?: Tab }) {
+/** Courses: your classes and assignments, the week's calendar, and each class's grade calculator. */
+export function SyllabusTracker({ initialTab = "Classes" }: { initialTab?: Tab }) {
   const [tab, setTab] = useState<Tab>(initialTab);
 
   return (
-    <main className="flex-1 bg-white px-6 py-6">
-      <div
-        role="tablist"
-        aria-label="Syllabus tracker"
-        className="inline-flex rounded-xl border border-neutral-200 bg-white p-1 shadow-sm"
-      >
-        {tabs.map((name) => {
-          const selected = tab === name;
-
-          return (
-            <button
-              key={name}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              onClick={() => setTab(name)}
-              className={
-                selected
-                  ? "rounded-lg bg-neutral-900 px-4 py-1.5 text-sm font-medium text-white"
-                  : "rounded-lg px-4 py-1.5 text-sm font-medium text-neutral-900 hover:bg-neutral-50"
-              }
-            >
-              {name}
-            </button>
-          );
-        })}
+    <main className="app-pane">
+      <div role="tablist" aria-label="Courses views" className="pill-tabs">
+        {tabs.map((name) => (
+          <button key={name} type="button" role="tab" aria-selected={tab === name} onClick={() => setTab(name)}>{name}</button>
+        ))}
       </div>
       {tab === "Calendar" ? (
         <div role="tabpanel" aria-label="Calendar">
           <Calendar />
         </div>
-      ) : tab === "Grade Calc" ? (
-        <div role="tabpanel" aria-label="Grade Calc">
+      ) : tab === "Grade calculator" ? (
+        <div role="tabpanel" aria-label="Grade calculator">
           <GradeCalc embedded />
         </div>
       ) : (
-        <div role="tabpanel" aria-label="Main">
+        <div role="tabpanel" aria-label="Classes">
           <CourseList />
           <TodoList />
         </div>
