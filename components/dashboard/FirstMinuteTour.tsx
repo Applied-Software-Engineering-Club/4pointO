@@ -5,14 +5,16 @@ import { usePathname } from "next/navigation";
 import { BrandMark } from "../Brand";
 import { switchWorkspace, type Workspace } from "../os/workspace";
 import { tourSteps, widgetShown, type TourStep } from "../os/tour";
+import { openAuth, type AuthMode } from "../os/auth";
 
 /** `targets` are tried in order; `fallbackBody` is the copy for when only a later one is on screen. */
 type Stop = { view: Workspace | null; editing: boolean | null; targets: string[]; heading: string; body: string; fallbackBody?: string; next: string };
 export type TourEnd = "done" | "dismissed" | "left";
 
-function stopFor(step: TourStep, professorShown: boolean): Stop {
+function stopFor(step: TourStep, professorShown: boolean, guest: boolean): Stop {
   switch (step) {
-    case "welcome": return { view: null, editing: null, targets: [], heading: "Welcome to 4pointO", body: "Want a quick look around? I’ll show you where to bring in your classes and grades, find a professor, and start a study session.", next: "Show me around" };
+    case "welcome": if (guest) return { view: null, editing: null, targets: [], heading: "Welcome to 4pointO", body: "Your SJSU classes, grades, professors and study time, all on one desktop. Sign in to pick up where you left off, or look around first and I’ll show you how it works.", next: "Continue as guest" };
+      return { view: null, editing: null, targets: [], heading: "Welcome to 4pointO", body: "Want a quick look around? I’ll show you where to bring in your classes and grades, find a professor, and start a study session.", next: "Show me around" };
     case "classes": return { view: "overview", editing: false, targets: ['[data-tour="dock-courses"]'], heading: "Bring in your classes", body: "Open Courses to connect your Canvas calendar or add a syllabus, or drop a syllabus PDF anywhere on the desktop.", next: "Next" };
     case "grades": return { view: "overview", editing: false, targets: ['[data-tour="dock-grades"]'], heading: "Bring in your grades", body: "Open Grades to add this semester’s grades from a Canvas screenshot, or past ones from your transcript.", next: "Next" };
     case "professor": return professorShown
@@ -20,7 +22,7 @@ function stopFor(step: TourStep, professorShown: boolean): Stop {
       : { view: "overview", editing: false, targets: ['[data-tour="dock-professors"]'], heading: "Find a professor", body: "Looking for a professor? Open Profs and type their name.", next: "Next" };
     case "personal": return { view: "overview", editing: false, targets: ['[data-tour="workspace-personal"]'], heading: "Move between areas", body: "Open Personal when you want your notes, calendar, or focus timer.", next: "Open Personal" };
     case "focus": return { view: "personal", editing: false, targets: ["#widget-focus"], heading: "Start a study session", body: "Start a study timer here. Your notes and calendar are in Personal too.", next: "Open Customize" };
-    case "customize": return { view: "personal", editing: true, targets: ['[data-tour="layout-preview"]', ".widget-toolbox"], heading: "Make it yours", body: "This preview shows how your widgets fit when you change their size or the number of columns.", fallbackBody: "Turn widgets on or off here, and pick one to change its size or column.", next: "Back to Overview" };
+    case "customize": return { view: "personal", editing: true, targets: ['[data-tour="layout-preview"]', ".widget-toolbox"], heading: "Make it yours", body: "This preview shows how your widgets fit when you change their size or the number of columns.", fallbackBody: "Turn widgets on or off here, and pick one to change its size or column.", next: guest ? "Finish" : "Back to Overview" };
   }
 }
 
@@ -69,9 +71,12 @@ function focusAfter(element: HTMLElement | null) {
  * Focus timer and Customize's layout preview. It moves the desktop with the same handlers the
  * tabs and the Customize button use, never adds a widget, and leaves the timer, notes, layout and
  * wallpaper as they were.
+ *
+ * For a `guest` (a visitor who hasn't signed in) the welcome asks first: sign in, sign up, or look
+ * around as a guest. Finishing the walk-through then offers the sign-up sheet.
  */
-export function FirstMinuteTour({ namespace, view, editing, customize, onStart, onClose }: {
-  namespace: string; view: Workspace; editing: boolean;
+export function FirstMinuteTour({ namespace, view, editing, customize, guest = false, onStart, onClose }: {
+  namespace: string; view: Workspace; editing: boolean; guest?: boolean;
   customize: (on: boolean) => void; onStart: () => void; onClose: (end: TourEnd) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -95,7 +100,7 @@ export function FirstMinuteTour({ namespace, view, editing, customize, onStart, 
   // The ring and callout glide only between stops; while scrolling they stay right on the target.
   const [gliding, setGliding] = useState(false);
   const step = steps[index];
-  const stop = stopFor(step, professorShown);
+  const stop = stopFor(step, professorShown, guest);
   // The view and Customize state each stop expects. Anything else means the student moved on.
   const expected = useRef({ view, editing });
   const settling = useRef(false);
@@ -110,7 +115,7 @@ export function FirstMinuteTour({ namespace, view, editing, customize, onStart, 
   }
 
   function go(next: number) {
-    const target = stopFor(steps[next], professorShown);
+    const target = stopFor(steps[next], professorShown, guest);
     expected.current = { view: target.view ?? expected.current.view, editing: target.editing ?? expected.current.editing };
     settling.current = true;
     setGliding(true);
@@ -125,9 +130,15 @@ export function FirstMinuteTour({ namespace, view, editing, customize, onStart, 
     settling.current = true;
     if (editing) flushSync(() => customize(false));
     switchWorkspace("overview");
+    if (guest) { window.scrollTo({ top: 0, behavior: "instant" }); end("done"); openAuth("sign-up"); return; }
     const search = professorShown ? document.getElementById("professor-widget-search") : null;
     search?.scrollIntoView({ block: "center", behavior: "instant" });
     end("done", search);
+  }
+
+  function account(mode: AuthMode) {
+    end("dismissed");
+    openAuth(mode);
   }
 
   // Shown once the desktop is really there: after the launch screen and any other sheet.
@@ -189,16 +200,22 @@ export function FirstMinuteTour({ namespace, view, editing, customize, onStart, 
   return <dialog ref={dialog} className={`tour ${gliding ? "is-gliding" : ""}`} aria-labelledby="tour-title" aria-describedby="tour-progress tour-body"
     onCancel={(event) => { event.preventDefault(); end("dismissed"); }}>
     {ring ? <div className="tour-ring" style={ring} aria-hidden="true" /> : <div className="tour-dim" aria-hidden="true" />}
-    <div ref={callout} className={`tour-callout ${box ? "is-placed" : ""} ${up ? "is-up" : ""}`} style={position}>
+    <div ref={callout} className={`tour-callout ${box ? "is-placed" : ""} ${up ? "is-up" : ""} ${guest && index === 0 ? "is-welcome" : ""}`} style={position}>
       <span className="tour-guide" aria-hidden="true"><BrandMark /></span>
       <div className="tour-copy" key={step}>
         <p id="tour-progress" className={index ? "tour-progress" : "sr-only"}>{index ? `Step ${index} of ${total}` : "Tour invitation"}</p>
         <h2 id="tour-title" tabIndex={-1}>{stop.heading}</h2>
         <p id="tour-body">{fallback && stop.fallbackBody ? stop.fallbackBody : stop.body}</p>
         <div className="tour-actions">
-          {index > 0 && <button type="button" className="text-button" onClick={() => go(index - 1)}>Back</button>}
-          <button type="button" className="text-button" onClick={() => end("dismissed")}>Skip tour</button>
-          <button type="button" className="button dark" onClick={() => index === steps.length - 1 ? finish() : go(index + 1)}>{stop.next}</button>
+          {guest && index === 0 ? <>
+            <button type="button" className="text-button" onClick={() => account("sign-in")}>Sign in</button>
+            <button type="button" className="button" onClick={() => go(1)}>{stop.next}</button>
+            <button type="button" className="button dark" onClick={() => account("sign-up")}>Sign up</button>
+          </> : <>
+            {index > 0 && <button type="button" className="text-button" onClick={() => go(index - 1)}>Back</button>}
+            <button type="button" className="text-button" onClick={() => end("dismissed")}>Skip tour</button>
+            <button type="button" className="button dark" onClick={() => index === steps.length - 1 ? finish() : go(index + 1)}>{stop.next}</button>
+          </>}
         </div>
       </div>
     </div>
