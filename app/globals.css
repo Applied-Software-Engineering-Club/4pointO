@@ -1344,3 +1344,6 @@ html[data-scene="paper"] { --wall-base: #e4e0d8; --wall-a: #dcd7cd; --wall-b: #e
 .swatch-ember { background: linear-gradient(165deg, #ffd3ad, #ffab7a 45%, #d9667e); }
 .swatch-coast { background: radial-gradient(120% 60% at 25% 112%, #0b1924 55%, transparent 57%), radial-gradient(140% 60% at 90% 116%, #15324a 55%, transparent 57%), linear-gradient(180deg, #4f86a6, #183448); }
 .swatch-paper { background: radial-gradient(#00000059 .8px, transparent 1.1px) 0 0 / 3px 3px, #d9d5cc; }
+
+/* A visitor's welcome has three choices; on wider screens it's wide enough to keep them in a row. */
+@media (min-width: 561px) { .tour-callout.is-welcome { width: min(450px, calc(100vw - 32px)); } }

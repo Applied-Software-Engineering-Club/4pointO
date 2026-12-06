@@ -93,11 +93,12 @@ export function Dashboard({ data, preview, sample = false, mode, hour }: { data:
   }
   // The first-minute tour. A new account (the demo's empty desktop stands in for one) is offered it
   // once, on Overview, after setup; everyone can replay it from the account menu. It's remembered
-  // per account on this device.
+  // per account on this device. A visitor's first visit opens with it too, as the welcome that
+  // asks them to sign in, sign up or look around as a guest.
   const pathname = usePathname();
-  const tourUser = preview ? "demo" : data.signedIn ? data.userId : undefined;
+  const tourUser = preview ? "demo" : data.signedIn ? data.userId : sample ? "visitor" : undefined;
   const [tourState, setTourState] = useLocalPreference<TourState | "none">(tourKey(tourUser ?? "visitor"), "none", isTourPreference);
-  const newAccount = preview ? empty : Boolean(data.firstRun);
+  const newAccount = preview ? empty : sample || Boolean(data.firstRun);
   useEffect(() => { if (loaded && tourUser && newAccount && tourState === "none") setTourState("eligible"); }, [loaded, tourUser, newAccount, tourState, setTourState]);
   const [tourRun, setTourRun] = useState<number | null>(null);
   useEffect(() => {
@@ -115,13 +116,13 @@ export function Dashboard({ data, preview, sample = false, mode, hour }: { data:
   const customize = useCallback((on: boolean) => { if (on) { setStudyMode(false); setEditing(true); } else setEditing(false); }, []);
   return <main id="main-content" className={`dashboard ${studyMode ? "is-studying" : ""} ${switched ? "is-settled" : ""}`} onPointerMove={spotlight}>
     {sample && <div className="sample-banner" role="note"><p><strong>This is a sample</strong><span aria-hidden="true"> · </span><span>Sign up to make it yours</span></p><button type="button" className="button dark" onClick={() => openAuth("sign-up")}>Sign up</button></div>}
-    <div className="greeting-row"><div><h1 key={String(studyMode)}><RevealText text={shown.name ? `${greeting(hour)}, ${shown.name}` : greeting(hour)} />{!studyMode && view === "overview" && shown.name && <span className="greeting-detail"><RevealText text={`${todayClasses} ${todayClasses === 1 ? "class" : "classes"}, ${todayTasks} ${todayTasks === 1 ? "assignment" : "assignments"} today`} delay={3} /></span>}</h1></div>{!editing && <div className="greeting-actions"><button className="button" onClick={() => { setStudyMode(false); setEditing(true); }}><Icon name="sliders" />Customize</button></div>}</div>
+    <div className="greeting-row"><div><h1 key={String(studyMode)}><RevealText text={shown.name ? `${greeting(hour)}, ${shown.name}` : greeting(hour)} />{!studyMode && view === "overview" && (shown.name || shown.courses.length > 0) && <span className="greeting-detail"><RevealText text={`${todayClasses} ${todayClasses === 1 ? "class" : "classes"}, ${todayTasks} ${todayTasks === 1 ? "assignment" : "assignments"} today`} delay={3} /></span>}</h1></div>{!editing && <div className="greeting-actions"><button className="button" onClick={() => { setStudyMode(false); setEditing(true); }}><Icon name="sliders" />Customize</button></div>}</div>
     {data.notice && <p className="data-notice" role="status">{data.notice}</p>}
     {showSetup && <GetStarted actions={preview ? demoSetup : liveSetup} demo={preview} onImported={() => { if (!preview) router.refresh(); }} onClose={closeSetup} />}
     {studyMode && <p className="study-mode-status" role="status">Study mode is on <button className="text-button" onClick={() => setStudyMode(false)}>Turn off</button></p>}
     <WidgetGrid namespace={namespace} view={view} editing={editing} onDone={() => setEditing(false)} studyMode={studyMode} content={content} />
     <SyllabusDrop preview={preview} visitor={sample} namespace={namespace} today={data.date} />
-    {tourUser && (tourRun !== null || inviting) && <FirstMinuteTour key={`${tourUser}-${tourRun ?? 0}`} namespace={namespace} view={view} editing={editing} customize={customize}
+    {tourUser && (tourRun !== null || inviting) && <FirstMinuteTour key={`${tourUser}-${tourRun ?? 0}`} namespace={namespace} view={view} editing={editing} customize={customize} guest={sample}
       onStart={() => setTourRun((run) => run ?? 0)} onClose={() => { setTourRun(null); setTourState("done"); }} />}
     {preview && <div className="preview-footer"><span>Sample data · Changes stay on this device</span><button className="text-button" onClick={() => { setDemoSetupClosed(false); setEmpty(!empty); }}>{empty ? "Show sample data" : "Explore empty states"}</button></div>}
   </main>;

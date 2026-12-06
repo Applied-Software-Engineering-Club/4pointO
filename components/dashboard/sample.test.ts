@@ -5,7 +5,7 @@ import { sampleFor } from "./sample";
 // A Monday sample, like the real one: a class at 10, work due that day, an exam on Friday.
 const sample: DashboardData = {
   ...emptyDashboard("2026-10-19"),
-  name: "Maya", term: "Fall 2026", signedIn: true,
+  name: null, term: "Fall 2026", signedIn: true,
   assignments: [
     { id: "a", title: "Problem set", course: "CS 146", dueDate: "2026-10-19T23:59:00", completed: false },
     { id: "b", title: "Midterm", course: "CS 147", dueDate: "2026-10-23T10:30:00", completed: false },
@@ -31,7 +31,7 @@ describe("sampleFor", () => {
 
   it("is a visitor's view: not signed in, never a new account", () => {
     const moved = sampleFor(sample, "2027-02-10");
-    expect(moved).toMatchObject({ signedIn: false, firstRun: false, name: "Maya", term: "Spring 2027" });
+    expect(moved).toMatchObject({ signedIn: false, firstRun: false, name: null, term: "Spring 2027" });
   });
 
   it("works back in time too, and across a daylight-saving change", () => {

@@ -14,7 +14,7 @@ export const demoGpaCourses: DisplayUserCourse[] = [
 }));
 const sampleGpa = calculateCgpa(demoGpaCourses.map((course) => ({ ...course, units: Number(course.credits) }))).gpa;
 export const demoDashboard: DashboardData = {
-  name: "Maya", date: "2026-10-19", term: "Fall 2026",
+  name: null, date: "2026-10-19", term: "Fall 2026",
   semesterGpa: sampleGpa, cumulativeGpa: sampleGpa,
   courses: demoGpaCourses.map((course, index) => ({
     id: course.id, code: course.courseName,
