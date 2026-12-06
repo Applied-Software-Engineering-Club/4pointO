@@ -37,6 +37,8 @@ export type DashboardData = {
   professors: { name: string; course: string }[];
   /** Reviews are only readable with an SJSU account. */
   signedIn: boolean;
+  /** The signed-in account, so what's remembered on this device (like the tour) stays per account. */
+  userId?: string;
   notice?: string;
   /** A new account: no classes, no assignments and no Canvas yet, so the desktop offers setup. */
   firstRun?: boolean;

@@ -37,6 +37,7 @@ export async function loadDashboard(): Promise<DashboardData> {
   const user = await getAuthUser();
   if (!user) return data;
   data.signedIn = true;
+  data.userId = user.id;
   data.name = accountFirstName(user.user_metadata, user.email);
   const [gpa, courses, tasks, schedule] = await Promise.allSettled([
     listGpaCourses(), listUserCourses(), listTodoItems(), listScheduleEvents(),

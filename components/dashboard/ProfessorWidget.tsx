@@ -72,7 +72,7 @@ export function ProfessorWidget({ search, suggestions, signedIn, preview }: { se
 
   return <>
     <div className="card-heading"><h2>Professors</h2><Link href={query ? professorHref(query) : "/rate-my-professor"} className="card-link" transitionTypes={["app-open"]}>Reviews<Icon name="arrow" /></Link></div>
-    <form className="professor-search" role="search" onSubmit={(event) => { event.preventDefault(); if (professorQuery(query).length >= 2) pick(query); }}>
+    <form className="professor-search" role="search" data-tour="professor-search" onSubmit={(event) => { event.preventDefault(); if (professorQuery(query).length >= 2) pick(query); }}>
       <Icon name="search" />
       <label htmlFor="professor-widget-search" className="sr-only">Search SJSU professors</label>
       <input id="professor-widget-search" type="search" autoComplete="off" placeholder="Search an SJSU professor…" value={query} maxLength={80} onChange={(event) => type(event.target.value)} />

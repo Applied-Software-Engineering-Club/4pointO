@@ -80,7 +80,7 @@ export function WidgetToolbox({ view, layout, selected, onSelect, onUpdate, onMo
             </div>
           </div>
           <label className="inspector-row private-switch"><span>Private</span><small>Blurred until you click it</small><input type="checkbox" role="switch" className="toggle" checked={privateIds.includes(selected)} onChange={(event) => setPrivate(selected, event.target.checked)} /></label>
-          <div className="minimap" aria-hidden="true">{[0, 1, 2].map((column) => <div key={column}>{layout.filter((item) => item.visible && item.column === column).map((item) => <button type="button" tabIndex={-1} key={item.id} className={`mini-block mini-${widgetCatalog[item.id].tone} mini-${item.size} ${item.id === selected ? "is-selected" : ""}`} onClick={() => onSelect(item.id)} />)}</div>)}</div>
+          <div className="minimap" aria-hidden="true" data-tour="layout-preview">{[0, 1, 2].map((column) => <div key={column}>{layout.filter((item) => item.visible && item.column === column).map((item) => <button type="button" tabIndex={-1} key={item.id} className={`mini-block mini-${widgetCatalog[item.id].tone} mini-${item.size} ${item.id === selected ? "is-selected" : ""}`} onClick={() => onSelect(item.id)} />)}</div>)}</div>
         </> : <>
           <button type="button" className="button dark" onClick={() => toggle(selected, true)}>Add to {viewLabels[view]}</button>
         </>}

@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState, useSyncExternalStore, type PointerEvent } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { DashboardData } from "./model";
 import { Icon } from "./Icon";
 import { WidgetGrid } from "./WidgetGrid";
@@ -17,11 +17,14 @@ import { readDemoCanvasCourses, setDemoClassTimes, setUpDemoCanvas } from "@/uti
 import { GetStarted } from "./GetStarted";
 import { useLocalPreference } from "./useLocalPreference";
 import { openAuth } from "../os/auth";
+import { FirstMinuteTour } from "./FirstMinuteTour";
+import { isTourState, tourEvent, tourKey, tourReplayKey, type TourState } from "../os/tour";
 
 function greeting(hour: number) {
   return hour >= 5 && hour < 12 ? "Good morning" : hour >= 12 && hour < 17 ? "Good afternoon" : "Good evening";
 }
 const isBoolean = (value: unknown): value is boolean => typeof value === "boolean";
+const isTourPreference = (value: unknown): value is TourState | "none" => value === "none" || isTourState(value);
 const noSubscribe = () => () => {};
 const liveSetup = { readCourses: readCanvasCourses, setUp: setUpFromCanvas, saveTimes: setClassTimes };
 const demoSetup = { readCourses: readDemoCanvasCourses, setUp: setUpDemoCanvas, saveTimes: setDemoClassTimes };
@@ -88,6 +91,28 @@ export function Dashboard({ data, preview, sample = false, mode, hour }: { data:
     setInSetup(false);
     setSetupClosed(true);
   }
+  // The first-minute tour. A new account (the demo's empty desktop stands in for one) is offered it
+  // once, on Overview, after setup; everyone can replay it from the account menu. It's remembered
+  // per account on this device.
+  const pathname = usePathname();
+  const tourUser = preview ? "demo" : data.signedIn ? data.userId : undefined;
+  const [tourState, setTourState] = useLocalPreference<TourState | "none">(tourKey(tourUser ?? "visitor"), "none", isTourPreference);
+  const newAccount = preview ? empty : Boolean(data.firstRun);
+  useEffect(() => { if (loaded && tourUser && newAccount && tourState === "none") setTourState("eligible"); }, [loaded, tourUser, newAccount, tourState, setTourState]);
+  const [tourRun, setTourRun] = useState<number | null>(null);
+  useEffect(() => {
+    if (!tourUser || pathname !== "/") return;
+    const replay = () => {
+      let asked = false;
+      try { asked = sessionStorage.getItem(tourReplayKey) === "1"; sessionStorage.removeItem(tourReplayKey); } catch { /* Nothing to replay. */ }
+      if (asked) setTourRun(Date.now());
+    };
+    replay();
+    window.addEventListener(tourEvent, replay);
+    return () => window.removeEventListener(tourEvent, replay);
+  }, [tourUser, pathname]);
+  const inviting = Boolean(tourUser) && tourState === "eligible" && loaded && !mode && !showSetup && !studyMode && !editing && view === "overview" && pathname === "/";
+  const customize = useCallback((on: boolean) => { if (on) { setStudyMode(false); setEditing(true); } else setEditing(false); }, []);
   return <main id="main-content" className={`dashboard ${studyMode ? "is-studying" : ""} ${switched ? "is-settled" : ""}`} onPointerMove={spotlight}>
     {sample && <div className="sample-banner" role="note"><p><strong>This is a sample</strong><span aria-hidden="true"> · </span><span>Sign up to make it yours</span></p><button type="button" className="button dark" onClick={() => openAuth("sign-up")}>Sign up</button></div>}
     <div className="greeting-row"><div><h1 key={String(studyMode)}><RevealText text={shown.name ? `${greeting(hour)}, ${shown.name}` : greeting(hour)} />{!studyMode && view === "overview" && shown.name && <span className="greeting-detail"><RevealText text={`${todayClasses} ${todayClasses === 1 ? "class" : "classes"}, ${todayTasks} ${todayTasks === 1 ? "assignment" : "assignments"} today`} delay={3} /></span>}</h1></div>{!editing && <div className="greeting-actions"><button className="button" onClick={() => { setStudyMode(false); setEditing(true); }}><Icon name="sliders" />Customize</button></div>}</div>
@@ -96,6 +121,8 @@ export function Dashboard({ data, preview, sample = false, mode, hour }: { data:
     {studyMode && <p className="study-mode-status" role="status">Study mode is on <button className="text-button" onClick={() => setStudyMode(false)}>Turn off</button></p>}
     <WidgetGrid namespace={namespace} view={view} editing={editing} onDone={() => setEditing(false)} studyMode={studyMode} content={content} />
     <SyllabusDrop preview={preview} visitor={sample} namespace={namespace} today={data.date} />
+    {tourUser && (tourRun !== null || inviting) && <FirstMinuteTour key={`${tourUser}-${tourRun ?? 0}`} namespace={namespace} view={view} editing={editing} customize={customize}
+      onStart={() => setTourRun((run) => run ?? 0)} onClose={() => { setTourRun(null); setTourState("done"); }} />}
     {preview && <div className="preview-footer"><span>Sample data · Changes stay on this device</span><button className="text-button" onClick={() => { setDemoSetupClosed(false); setEmpty(!empty); }}>{empty ? "Show sample data" : "Explore empty states"}</button></div>}
   </main>;
 }
