@@ -19,7 +19,7 @@ const setup = (page: Page) => page.locator(".setup-card");
 const feed = "https://sjsu.instructure.com/feeds/calendars/user_abcdefgh12345678.ics";
 
 test("a link that isn't from Canvas is explained, and a real one lists the classes to pick", async ({ page }) => {
-  await expect(setup(page).getByRole("heading", { name: "Bring in your classes from Canvas" })).toBeVisible();
+  await expect(setup(page).getByRole("heading", { name: "Import your Canvas calendar" })).toBeVisible();
   const link = setup(page).getByRole("textbox", { name: "Canvas calendar feed link" });
   await link.fill("https://sjsu.instructure.com/courses/1");
   await setup(page).getByRole("button", { name: "Continue" }).click();

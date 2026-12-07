@@ -83,7 +83,7 @@ export function CanvasConnect({ onImported }: { onImported: () => void }) {
       {status.connected ? (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <p className="flex-1 text-sm text-neutral-900">
-            Canvas connected
+            Canvas calendar imported
             <span className="ml-2 text-xs text-neutral-500">{syncedAgo(status.lastSyncedAt)}</span>
           </p>
           <button type="button" onClick={() => void sync()} disabled={busy} className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-neutral-800 disabled:opacity-60">
@@ -95,9 +95,9 @@ export function CanvasConnect({ onImported }: { onImported: () => void }) {
         </div>
       ) : open ? (
         <form onSubmit={connect} noValidate>
-          <label className="text-sm font-medium text-neutral-900" htmlFor="canvas-feed">Canvas calendar feed</label>
-          <p className="mt-1 text-xs leading-relaxed text-neutral-500">
-            In Canvas, open Calendar and click Calendar Feed at the bottom right. Copy the link and paste it here. New assignments come in whenever you open your desktop.
+          <label className="text-sm font-medium text-neutral-900" htmlFor="canvas-feed">Canvas calendar link</label>
+          <p className="mt-1 text-xs leading-relaxed text-neutral-600">
+            You don&apos;t sign in to Canvas. In Canvas, open Calendar and click Calendar Feed at the bottom right, then copy the link and paste it here. Only due dates and class names come over, not grades or messages. New assignments come in when you open your desktop, every few hours at most.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <input
@@ -112,7 +112,7 @@ export function CanvasConnect({ onImported }: { onImported: () => void }) {
               className="min-w-0 flex-1 rounded-lg border border-neutral-200 bg-white px-2 py-1.5 text-sm text-neutral-900 outline-none focus:border-neutral-400"
             />
             <button type="submit" disabled={busy || !link.trim()} className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-neutral-800 disabled:opacity-60">
-              {busy ? "Connecting" : "Connect"}
+              {busy ? "Importing" : "Import"}
             </button>
             <button type="button" onClick={() => { setOpen(false); setMessage(null); }} className="px-2 text-sm text-neutral-500 hover:text-neutral-900">
               Cancel
@@ -126,7 +126,7 @@ export function CanvasConnect({ onImported }: { onImported: () => void }) {
             <span className="ml-2 text-xs text-neutral-500">Due dates stay up to date</span>
           </p>
           <button type="button" onClick={() => setOpen(true)} className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-neutral-800">
-            Connect Canvas
+            Import Canvas calendar
           </button>
         </div>
       )}

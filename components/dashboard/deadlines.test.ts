@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildNotices, daysUntil, isExam } from "./deadlines";
+import { buildNotices, daysUntil, dueStatus, isExam } from "./deadlines";
 import type { DashboardAssignment } from "./model";
 
 const task = (id: string, title: string, dueDate: string | null, completed = false): DashboardAssignment => ({ id, title, course: "CS 146", dueDate, completed });
@@ -37,5 +37,23 @@ describe("deadlines", () => {
       ["Reading", "soon", "In 2 days"],
       ["Midterm 2", "exam", "In 21 days"],
     ]);
+  });
+});
+
+describe("dueStatus", () => {
+  const today = "2026-10-19";
+  it("counts hours on the day itself", () => {
+    expect(dueStatus("2026-10-19T17:00:00", today, 14 * 60)).toEqual({ label: "In 3 hr", tone: "today" });
+    expect(dueStatus("2026-10-19T17:00:00", today, 16 * 60 + 20)).toEqual({ label: "In 40 min", tone: "today" });
+    expect(dueStatus("2026-10-19T17:00:00", today, 19 * 60 + 5)).toEqual({ label: "2 hr late", tone: "late" });
+    expect(dueStatus("2026-10-19T17:00:00", today, 17 * 60 + 15)).toEqual({ label: "15 min late", tone: "late" });
+    expect(dueStatus("2026-10-19T23:59:00", today, 9 * 60)).toEqual({ label: "Today", tone: "today" });
+  });
+  it("crosses midnight, and goes by days further out", () => {
+    expect(dueStatus("2026-10-20T01:00:00", today, 23 * 60)).toEqual({ label: "In 2 hr", tone: "today" });
+    expect(dueStatus("2026-10-17T09:00:00", today, 9 * 60)).toEqual({ label: "2 days late", tone: "late" });
+    expect(dueStatus("2026-10-19", today, 23 * 60)).toEqual({ label: "Today", tone: "today" });
+    expect(dueStatus("2026-10-20", today, 9 * 60)).toEqual({ label: "Tomorrow", tone: "soon" });
+    expect(dueStatus("2026-11-02", today, 9 * 60)).toEqual({ label: "2 wk", tone: "later" });
   });
 });

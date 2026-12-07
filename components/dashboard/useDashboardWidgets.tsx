@@ -16,7 +16,7 @@ import { FinalsWidget } from "./FinalsWidget";
 import type { WidgetId } from "./WidgetGrid";
 import { importedKey, isAssignments } from "../os/SyllabusDrop";
 import { publishNotices } from "../os/notices";
-import { buildNotices, daysUntil, isExam } from "./deadlines";
+import { buildNotices, dueStatus, isExam } from "./deadlines";
 import { pickNext } from "./priorities";
 
 const isString = (value: unknown): value is string => typeof value === "string";
@@ -28,18 +28,9 @@ const defaultNote = "Ask about the lab 4 extension";
 function ArrowLink({ href, children }: { href: string; children: ReactNode }) {
   return <Link href={href} className="card-link">{children}<Icon name="arrow" /></Link>;
 }
-/** How soon it's due, measured from the dashboard's own date so the demo day works too. */
-function dueChip(dueDate: string | null, today: string) {
-  if (!dueDate) return { label: "No date", tone: "later" };
-  const days = daysUntil(dueDate, today);
-  if (days < 0) return { label: "Late", tone: "late" };
-  if (days === 0) return { label: "Today", tone: "today" };
-  if (days === 1) return { label: "Tomorrow", tone: "soon" };
-  if (days < 7) return { label: `${days} days`, tone: "soon" };
-  return { label: `${Math.round(days / 7)} wk`, tone: "later" };
-}
-function DueChip({ dueDate, completed, today }: { dueDate: string | null; completed: boolean; today: string }) {
-  const chip = completed ? { label: "Done", tone: "done" } : dueChip(dueDate, today);
+/** How soon it's due, to the hour on the day itself. Measured from the dashboard's own date and time, so the demo day works too. */
+function DueChip({ dueDate, completed, today, minute }: { dueDate: string | null; completed: boolean; today: string; minute: number }) {
+  const chip = completed ? { label: "Done", tone: "done" } : dueDate ? dueStatus(dueDate, today, minute) : { label: "No date", tone: "later" };
   return <span className={`status-chip ${chip.tone}`}>{chip.label}</span>;
 }
 /** Saved to-dos carry only a day; showing "12:00 AM" for them would be made up. */
@@ -55,7 +46,7 @@ function Empty({ children, href, action }: { children: ReactNode; href?: string;
  * `preview` means changes stay on this device: the local demo, and the sample desktop that
  * visitors see before signing in. Each keeps its own `space` in device storage.
  */
-export function useDashboardWidgets({ data, preview, space, studyMode, setStudyMode, empty, setEmpty }: { data: DashboardData; preview: boolean; space: "demo" | "sample" | "personal"; studyMode: boolean; setStudyMode: (value: boolean) => void; empty: boolean; setEmpty: (value: boolean) => void }) {
+export function useDashboardWidgets({ data, minute, preview, space, studyMode, setStudyMode, empty, setEmpty }: { data: DashboardData; minute: number; preview: boolean; space: "demo" | "sample" | "personal"; studyMode: boolean; setStudyMode: (value: boolean) => void; empty: boolean; setEmpty: (value: boolean) => void }) {
   const namespace = `4pointo.${space}.v1`;
   const [note, setNote] = useLocalPreference(`${namespace}.note`, preview ? defaultNote : "", isString);
   const [completedIds, setCompletedIds] = useLocalPreference(`${namespace}.completed`, defaultIds, isIds);
@@ -98,7 +89,7 @@ export function useDashboardWidgets({ data, preview, space, studyMode, setStudyM
     ...shown.events.filter((event) => event.day === selectedDay).map((event) => ({ id: event.id, at: event.start, time: clock(event.start), title: event.title, side: clock(event.end), kind: event.kind })),
   ].sort((a, b) => a.at - b.at);
   const dueOn = (index: number) => upcoming.filter((task) => task.dueDate?.slice(0, 10) === format(addDays(weekStart, index), "yyyy-MM-dd")).length;
-  const picks = pickNext(assignments, data.date);
+  const picks = pickNext(assignments, data.date, 3, minute);
   const notices = buildNotices(assignments, data.date);
   const noticeKey = JSON.stringify(notices);
   // The header lives outside the desktop, so it hears about deadlines through a small shared store.
@@ -126,7 +117,7 @@ export function useDashboardWidgets({ data, preview, space, studyMode, setStudyM
       <div className="assignment-tabs" aria-label="Assignment view"><button aria-pressed={!completedView} onClick={() => setCompletedView(false)}>Upcoming <span>{upcoming.length}</span></button><button aria-pressed={completedView} onClick={() => setCompletedView(true)}>Completed <span>{completed.length}</span></button></div>
       {(completedView ? completed : assignments).length ? <ul className="assignment-list">{(completedView ? completed : [...upcoming, ...completed]).slice(0, 4).map((task) => <li key={task.id} className={task.completed ? "task-complete" : ""}>
         <input type="checkbox" checked={task.completed} aria-label={`Mark ${task.title} ${task.completed ? "upcoming" : "complete"}`} onChange={(event) => void toggleTask(task.id, event.currentTarget)} />
-        <div className="task-copy"><p>{task.title}</p><span>{task.course} · {task.dueDate ? dueText(task.dueDate) : "No due date"}</span></div><DueChip dueDate={task.dueDate} completed={task.completed} today={data.date} />
+        <div className="task-copy"><p>{task.title}</p><span>{task.course} · {task.dueDate ? dueText(task.dueDate) : "No due date"}</span></div><DueChip dueDate={task.dueDate} completed={task.completed} today={data.date} minute={minute} />
       </li>)}</ul> : <Empty>{completedView ? "Nothing completed yet." : "Nothing due."}</Empty>}
       <p className="task-message" role="status">{taskMessage}</p>
     </>,
@@ -152,7 +143,7 @@ export function useDashboardWidgets({ data, preview, space, studyMode, setStudyM
     courses: <>
       <div className="card-heading"><h2>This semester</h2></div>
       {shown.courses.length ? <ul className="semester-courses">{shown.courses.slice(0, 6).map((course) => <li key={course.id}><Link href="/gpa-calc"><strong>{course.code}</strong><span>{course.title}</span><b>{course.grade}</b></Link></li>)}</ul> : <Empty href="/syllabus-tracker" action="Add courses">No courses yet.</Empty>}
-      <div className="course-tool-links"><ArrowLink href="/grade-calc">Grade calculator</ArrowLink></div>
+      <div className="course-tool-links"><ArrowLink href="/gpa-calc?tab=calculator">Grade calculator</ArrowLink></div>
     </>,
     professor: <ProfessorWidget search={preview ? searchDemoProfessors : (name) => searchProfessors(name)} suggestions={shown.professors} signedIn={shown.signedIn} preview={preview} />,
     finals: <FinalsWidget courses={shown.courses} />,

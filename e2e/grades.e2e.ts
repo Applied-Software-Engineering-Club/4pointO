@@ -102,3 +102,10 @@ test("the desktop's empty GPA card offers to bring grades in", async ({ page }) 
   await page.getByRole("link", { name: "Bring in grades" }).click();
   await expect(sheet(page).getByRole("heading", { name: "Bring in grades" })).toBeVisible();
 });
+
+test("the grade calculator lives in Grades, and its old address lands there", async ({ page }) => {
+  await page.goto("/grade-calc");
+  await expect(page).toHaveURL(/\/gpa-calc\?tab=calculator$/);
+  await expect(page.getByRole("navigation", { name: "Grades views" }).getByRole("button", { name: "Calculator" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("region", { name: "Grade calculator" })).toBeVisible();
+});

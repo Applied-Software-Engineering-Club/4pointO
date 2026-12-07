@@ -83,12 +83,12 @@ export async function syncCanvas(): Promise<CanvasResult> {
   const session = await signedIn();
   if (!session) return { ok: false, error: "Sign in to sync Canvas." };
   const { data, error } = await session.supabase.from("canvas-feeds").select("feed_url").eq("user_id", session.userId).maybeSingle();
-  if (error || !data) return { ok: false, error: "Connect Canvas first." };
+  if (error || !data) return { ok: false, error: "Import your Canvas calendar first." };
   let link: string;
   try {
     link = canvasFeedUrl(data.feed_url);
   } catch {
-    return { ok: false, error: "Connect Canvas again." };
+    return { ok: false, error: "Import your Canvas calendar again." };
   }
   return importFeed(session.supabase, session.userId, link);
 }

@@ -2,6 +2,7 @@ import type { DisplayUserCourse } from "@/apps/calculator-app/backend/courses/li
 import { calculateCgpa } from "@/apps/calculator-app/backend/gpa";
 import type { CatalogCourse } from "@/apps/calculator-app/backend/course-service";
 import type { DashboardData } from "@/components/dashboard/model";
+import { nextClassFrom, type ClassSlot } from "@/components/dashboard/nextClass";
 
 // Deliberately non-database identifiers. Shown in the local demo and, moved to today, to visitors
 // who haven't signed in (see components/dashboard/sample.ts). Never written anywhere.
@@ -12,6 +13,16 @@ export const demoGpaCourses: DisplayUserCourse[] = [
   id: `demo-course-${index}`, courseName, letterGrade, percentGrade,
   season: "Fall", year: "2026", credits: "3",
 }));
+/** The sample student's week of classes. "Up next" is worked out from these and the time of day. */
+export const demoClassSlots: ClassSlot[] = [
+  { day: 0, start: 600, end: 675, title: "Data structures & algorithms", code: "CS 146", professor: "Prof. Elena Rivera", location: "MacQuarrie 225 · Lecture 15" },
+  { day: 0, start: 780, end: 855, title: "Elementary statistics", code: "STAT 95", professor: "Prof. Daniel Okafor", location: "Duncan 135" },
+  { day: 1, start: 660, end: 735, title: "Computer architecture", code: "CS 147", professor: "Prof. Marcus Chen", location: "Engineering 189" },
+  { day: 2, start: 600, end: 675, title: "Linear algebra", code: "MATH 129A", professor: "Prof. Priya Natarajan", location: "MacQuarrie 222" },
+  { day: 3, start: 840, end: 915, title: "Computers, ethics & society", code: "PHIL 134", professor: "Prof. Sofia Alvarez", location: "Sweeney Hall 238" },
+];
+/** The local demo's frozen moment: Monday, October 19, 9:41 AM. */
+export const demoMinute = 9 * 60 + 41;
 const sampleGpa = calculateCgpa(demoGpaCourses.map((course) => ({ ...course, units: Number(course.credits) }))).gpa;
 export const demoDashboard: DashboardData = {
   name: null, date: "2026-10-19", term: "Fall 2026",
@@ -50,10 +61,7 @@ export const demoDashboard: DashboardData = {
     { id: "demo-event-7", title: "Ethics seminar", day: 3, start: 840, end: 915, kind: "class" },
     { id: "demo-event-8", title: "Weekly review · King Library", day: 4, start: 900, end: 960, kind: "study" },
   ],
-  nextClass: {
-    title: "Data structures & algorithms", code: "CS 146", professor: "Prof. Elena Rivera",
-    time: "10:00–11:15 AM", location: "MacQuarrie 225 · Lecture 15", status: "Up next · Monday",
-  },
+  nextClass: nextClassFrom(demoClassSlots, 0, demoMinute),
   degree: { completed: 60, total: 120, label: "B.S. Computer Science" },
   professors: [{ name: "Elena Rivera", course: "CS 146" }, { name: "Marcus Chen", course: "CS 147" }, { name: "Priya Natarajan", course: "MATH 129A" }],
   signedIn: true,

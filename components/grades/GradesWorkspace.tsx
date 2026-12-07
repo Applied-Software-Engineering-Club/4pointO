@@ -8,23 +8,27 @@ import { updateUserCourses } from "@/apps/calculator-app/backend/courses/updateU
 import { useLocalPreference } from "../dashboard/useLocalPreference";
 import { Icon } from "../dashboard/Icon";
 import { GradeImport } from "./GradeImport";
+import { GradeCalc } from "@/apps/grade-calc/frontend";
+import { PreviewUnavailable } from "../PreviewUnavailable";
 
 const scale: Record<string, number> = { "A+": 4, A: 4, "A-": 3.7, "B+": 3.3, B: 3, "B-": 2.7, "C+": 2.3, C: 2, "C-": 1.7, "D+": 1.3, D: 1, "D-": .7, F: 0 };
 const excluded = ["I", "CR", "NC", "W", "WU"];
 type Scenario = { id: string; name: string; grades: Record<string, string> };
-type Tab = "grades" | "what-if";
+type Tab = "grades" | "what-if" | "calculator";
+const asTab = (value: string | null): Tab => (value === "what-if" || value === "calculator" ? value : "grades");
 const noScenarios: Scenario[] = [];
 function isScenarios(value: unknown): value is Scenario[] { return Array.isArray(value) && value.every((s) => s && typeof s.id === "string" && typeof s.name === "string" && s.grades && typeof s.grades === "object" && Object.values(s.grades).every((g) => typeof g === "string" && (g in scale || excluded.includes(g)))); }
 function gpa(courses: DisplayUserCourse[]) { return courses.map((c) => ({ ...c, units: Number(c.credits) })); }
 const metric = (value: number | null) => value === null ? "—" : value.toFixed(2);
 
 /**
- * The Grades app: your grades, and What if for trying other grades before they're real. Bring in
- * grades (from Canvas or a transcript) sits beside both.
+ * The Grades app: your grades, What if for trying other grades before they're real, and the
+ * calculator for one class's grade from its scores. Bring in grades (from Canvas or a transcript)
+ * sits beside them.
  */
 export function GradesWorkspace({ courses: initial, preview = false, signedIn = false }: { courses: DisplayUserCourse[]; preview?: boolean; signedIn?: boolean }) {
   const params = useSearchParams();
-  const [tab, setTab] = useState<Tab>(params.get("tab") === "what-if" ? "what-if" : "grades");
+  const [tab, setTab] = useState<Tab>(asTab(params.get("tab")));
   // The desktop's empty GPA card links here with ?import=1 to open Bring in grades straight away.
   const [importing, setImporting] = useState(params.has("import"));
   const [imported, setImported] = useState({ version: 0, message: "" });
@@ -64,12 +68,14 @@ export function GradesWorkspace({ courses: initial, preview = false, signedIn = 
       <nav className="grades-tabs" aria-label="Grades views">
         <button aria-pressed={tab === "grades"} onClick={() => setTab("grades")}>Grades</button>
         <button aria-pressed={tab === "what-if"} onClick={() => setTab("what-if")}>What if</button>
+        <button aria-pressed={tab === "calculator"} onClick={() => setTab("calculator")}>Calculator</button>
       </nav>
       <button type="button" className="button dark grades-import-button" onClick={() => setImporting(true)}><Icon name="import" />Bring in grades</button>
     </div>
     <p className="grades-import-status" role="status">{imported.message}</p>
     {importing && <GradeImport courses={courses} preview={preview} signedIn={signedIn} onSaved={savedImport} onClose={() => setImporting(false)} />}
-    {tab === "grades" ? <GpaCalculator key={imported.version} courses={courses} preview={preview} onCoursesChange={setCourses} onImport={() => setImporting(true)} /> : <>
+    {tab === "calculator" ? <section className="grades-calculator" aria-label="Grade calculator">{preview ? <PreviewUnavailable tool="Course grade calculator" /> : <GradeCalc embedded />}</section>
+      : tab === "grades" ? <GpaCalculator key={imported.version} courses={courses} preview={preview} onCoursesChange={setCourses} onImport={() => setImporting(true)} /> : <>
       <div className="grades-heading">
         <div><h1>What if</h1><p>Try other grades for {term}. Nothing changes until you apply them.</p></div>
         <div className="grades-actions">{terms.length > 1 && <label className="term-select"><span className="sr-only">Semester</span><select value={term} onChange={(e) => setTerm(e.target.value)}>{terms.map((t) => <option key={t}>{t}</option>)}</select></label>}{changed && <button className="text-button" onClick={reset}>Reset</button>}<button className="button dark" onClick={save} disabled={!changed}>Save scenario</button></div>

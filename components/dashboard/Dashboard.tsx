@@ -27,6 +27,17 @@ import { isTourState, tourEvent, tourKey, tourReplayKey, type TourState } from "
 function greeting(hour: number) {
   return hour >= 5 && hour < 12 ? "Good morning" : hour >= 12 && hour < 17 ? "Good afternoon" : "Good evening";
 }
+/** Minutes after midnight on campus: from the server at load, then kept current. The demo's clock stands still. */
+function useCampusMinute(initial: number, frozen: boolean) {
+  const [minute, setMinute] = useState(initial);
+  useEffect(() => {
+    if (frozen) return;
+    const started = Date.now();
+    const timer = window.setInterval(() => setMinute(Math.min(1439, initial + Math.floor((Date.now() - started) / 60000))), 30000);
+    return () => window.clearInterval(timer);
+  }, [initial, frozen]);
+  return minute;
+}
 const isBoolean = (value: unknown): value is boolean => typeof value === "boolean";
 const isTourPreference = (value: unknown): value is TourState | "none" => value === "none" || isTourState(value);
 const noSubscribe = () => () => {};
@@ -51,7 +62,9 @@ function spotlight(event: PointerEvent<HTMLElement>) {
  * The desktop. `sample` is a visitor who hasn't signed in: they see the sample student, with a
  * way to sign up, and like the local demo (`preview`) nothing they change leaves the device.
  */
-export function Dashboard({ data, preview, sample = false, mode, hour }: { data: DashboardData; preview: boolean; sample?: boolean; mode?: OsAction; hour: number }) {
+export function Dashboard({ data, preview, sample = false, mode, minute: loadedMinute }: { data: DashboardData; preview: boolean; sample?: boolean; mode?: OsAction; minute: number }) {
+  const minute = useCampusMinute(loadedMinute, preview);
+  const hour = Math.floor(minute / 60);
   // The tabs switch workspaces in the browser (see WorkspaceNav): no trip to the server, no
   // remount. The URL keeps back/forward and reloads in step.
   const urlView = asView(useSearchParams().get("view"));
@@ -86,7 +99,7 @@ export function Dashboard({ data, preview, sample = false, mode, hour }: { data:
     else { setStudyMode(false); setEditing((value) => !value); }
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []));
-  const { content, shown, assignments, todayClasses, namespace } = useDashboardWidgets({ data, preview: preview || sample, space: preview ? "demo" : sample ? "sample" : "personal", studyMode, setStudyMode, empty, setEmpty });
+  const { content, shown, assignments, todayClasses, namespace } = useDashboardWidgets({ data, minute, preview: preview || sample, space: preview ? "demo" : sample ? "sample" : "personal", studyMode, setStudyMode, empty, setEmpty });
   // Setup shows on a new account's first visits until it's finished or skipped. In the demo, the
   // empty desktop is a new account, so it shows there too. It waits for the page to load, which
   // knows whether this device already put it away.
@@ -127,7 +140,7 @@ export function Dashboard({ data, preview, sample = false, mode, hour }: { data:
   // The day in a sentence or two, and the weeks ahead, on Overview only.
   const [grading] = useLocalPreference(gradingKey, noGrading, isGradingStore);
   const briefing = !studyMode && view === "overview" && (Boolean(shown.name) || shown.courses.length > 0 || assignments.length > 0);
-  const brief = briefing ? dailyBrief({ assignments, courses: shown.courses, grading, today: data.date, classesToday: todayClasses }) : "";
+  const brief = briefing ? dailyBrief({ assignments, courses: shown.courses, grading, today: data.date, minute, classesToday: todayClasses }) : "";
   const weeks = briefing ? weeksAhead(assignments, data.date) : [];
   const customize = useCallback((on: boolean) => { if (on) { setStudyMode(false); setEditing(true); } else setEditing(false); }, []);
   return <main id="main-content" className={`dashboard ${studyMode ? "is-studying" : ""} ${switched ? "is-settled" : ""}`} onPointerMove={spotlight}>

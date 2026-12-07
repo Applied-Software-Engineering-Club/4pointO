@@ -62,4 +62,13 @@ describe("pickNext", () => {
       ["Final Exam", "Exam tomorrow"],
     ]);
   });
+
+  it("with the time of day, counts hours today and puts work whose time has passed first", () => {
+    const tasks = [task("a", "Lab 4", "2026-10-19T23:59:00"), task("b", "Quiz", "2026-10-19T17:00:00"), task("c", "Midterm", "2026-10-19T20:00:00")];
+    expect(pickNext(tasks, today, 3, 18 * 60).map((pick) => [pick.task.title, pick.reason, pick.tone])).toEqual([
+      ["Quiz", "1 hr late", "late"],
+      ["Midterm", "Exam in 2 hr", "today"],
+      ["Lab 4", "Due in 5 hr", "today"],
+    ]);
+  });
 });
