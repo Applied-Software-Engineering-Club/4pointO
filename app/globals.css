@@ -953,7 +953,7 @@ html[data-daypart="night"] .dashboard-card:not(.card-next):not(.card-focus) { bo
 .auth-link.primary { border-color: var(--foreground); background: var(--foreground); color: var(--surface); }
 button.profile-circle { border: 0; padding: 0; color: var(--foreground); cursor: pointer; transition: transform 160ms var(--ease-spring); }
 button.profile-circle:hover { transform: scale(1.08); }
-.lock-screen { --lift: 0px; position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--on-wall); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.lock-screen { --lift: 0px; position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--on-wall); overflow: hidden auto; overscroll-behavior: contain; touch-action: none; user-select: none; -webkit-user-select: none; }
 .lock-screen[open] { display: grid; grid-template-rows: auto 1fr auto; justify-items: center; animation: lock-in 520ms var(--ease-out) both; }
 .lock-screen::backdrop { background: color-mix(in srgb, var(--wall-base) 55%, transparent); backdrop-filter: blur(30px) saturate(1.5); animation: lock-backdrop 520ms ease both; }
 .lock-screen > * { translate: 0 var(--lift); transition: translate 380ms var(--ease-spring), opacity 380ms; }
@@ -988,6 +988,13 @@ html[data-daypart="night"] .lock-error { color: #ff8a80; }
 .lock-switch:hover { color: var(--foreground); }
 .lock-dismiss { display: inline-flex; align-items: center; gap: 8px; margin-bottom: clamp(22px, 5vh, 48px); padding: 9px 16px; border: 0; border-radius: 20px; background: color-mix(in srgb, var(--on-wall) 10%, transparent); color: var(--on-wall); font-size: 12px; font-weight: 600; }
 .lock-dismiss span { animation: nudge-up 1.6s ease-in-out infinite; }
+/* Short windows (a laptop with the app installed, or zoomed in): a smaller clock so the card and Continue as guest fit. */
+@media (max-height: 900px) {
+  .lock-time { margin-top: clamp(16px, 4vh, 40px); }
+  .lock-clock { font-size: clamp(56px, 12vh, 110px); }
+  .lock-panel { gap: 8px; padding: 22px 22px 18px; margin: 12px 0; }
+  .lock-dismiss { margin-bottom: clamp(12px, 3vh, 28px); }
+}
 .lock-dismiss:hover { background: color-mix(in srgb, var(--on-wall) 16%, transparent); }
 @keyframes lock-in { from { opacity: 0; } }
 @keyframes lock-backdrop { from { opacity: 0; } }

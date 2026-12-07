@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { signIn, signUp, type AuthState } from "@/app/auth/actions";
 import { LockScreen } from "@/components/os/LockScreen";
 import { createClient } from "@/utils/supabase/client";
+import { getSupabaseEnv } from "@/utils/supabase/env";
 import { authEvent, type AuthMode } from "@/components/os/auth";
 
 const initialState: AuthState = { error: null, message: null };
@@ -15,6 +16,7 @@ export function AuthDialog() {
   const [mode, setMode] = useState<AuthMode>("sign-in");
   const [googleError, setGoogleError] = useState<string | null>(null);
   const [googlePending, setGooglePending] = useState(false);
+  const googleOn = useGoogleSignIn();
   const callbackError = useSearchParams().get("auth_error");
 
   useEffect(() => {
@@ -81,11 +83,13 @@ export function AuthDialog() {
         </button>
       </div>
       <LockScreen dialogRef={dialogRef} title={mode === "sign-in" ? "Sign in" : "Sign up"} dismissLabel="Continue as guest">
-        <button type="button" onClick={continueWithGoogle} disabled={googlePending} className="lock-button">
-          {googlePending ? "Redirecting…" : "Continue with Google"}
-        </button>
-        {googleError ? <p className="lock-error">{googleError}</p> : null}
-        <p className="lock-or">or</p>
+        {googleOn && <>
+          <button type="button" onClick={continueWithGoogle} disabled={googlePending} className="lock-button">
+            {googlePending ? "Redirecting…" : "Continue with Google"}
+          </button>
+          {googleError ? <p className="lock-error">{googleError}</p> : null}
+          <p className="lock-or">or</p>
+        </>}
         {mode === "sign-in" ? (
           <AuthForm key="sign-in" mode="sign-in" action={signIn} callbackError={callbackError} onSwitch={() => setMode("sign-up")} />
         ) : (
@@ -94,6 +98,25 @@ export function AuthDialog() {
       </LockScreen>
     </>
   );
+}
+
+/**
+ * Whether Google sign-in is switched on for this Supabase project. Until it is, the button stays
+ * hidden, so nobody lands on Supabase's "provider is not enabled" error page.
+ */
+function useGoogleSignIn() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const env = getSupabaseEnv();
+    if (!env) return;
+    let live = true;
+    fetch(`${env.url}/auth/v1/settings`, { headers: { apikey: env.anonKey } })
+      .then((response) => response.ok ? response.json() : null)
+      .then((settings: { external?: { google?: boolean } } | null) => { if (live) setOn(settings?.external?.google === true); })
+      .catch(() => { /* Email sign-in still works. */ });
+    return () => { live = false; };
+  }, []);
+  return on;
 }
 
 function AuthForm({
