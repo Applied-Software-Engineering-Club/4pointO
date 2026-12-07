@@ -1,10 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { addUserCourse } from "@/apps/syllabus-tracker/backend/courses/addUserCourse";
-import { deleteUserCourse } from "@/apps/syllabus-tracker/backend/courses/deleteUserCourse";
-import { listUserCourses } from "@/apps/syllabus-tracker/backend/courses/listUserCourses";
-import { updateCourseProgress } from "@/apps/syllabus-tracker/backend/courses/updateCourseProgress";
 import { SyllabusUpload } from "./SyllabusUpload";
 import {
   progressSliderMax,
@@ -12,6 +8,7 @@ import {
   type UserCourse,
   type UserCourseDraft,
 } from "@/apps/syllabus-tracker/backend/courses/userCourse";
+import { useCoursesSource } from "./source";
 
 type Progress = {
   label: string;
@@ -214,6 +211,7 @@ function CourseDetails({
   onProgress: (course: UserCourse) => void;
   onDelete: (id: string) => void;
 }) {
+  const source = useCoursesSource();
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
   const courseTime = formatWindow(course.courseDays, course.courseStart, course.courseEnd);
@@ -238,7 +236,7 @@ function CourseDetails({
     setProgressError(null);
 
     try {
-      onProgress(await updateCourseProgress(course.id, progress));
+      onProgress(await source.updateCourseProgress(course.id, progress));
     } catch (caught) {
       setProgressError(caught instanceof Error ? caught.message : "Couldn't save this course.");
     } finally {
@@ -257,7 +255,7 @@ function CourseDetails({
     setProgressError(null);
 
     try {
-      await deleteUserCourse(course.id);
+      await source.deleteUserCourse(course.id);
       onDelete(course.id);
     } catch (caught) {
       setProgressError(caught instanceof Error ? caught.message : "Couldn't remove this course.");
@@ -424,6 +422,7 @@ function AddCourseDialog({
   onClose: () => void;
   onSave: (course: UserCourse) => void;
 }) {
+  const source = useCoursesSource();
   const titleId = useId();
   const numberRef = useRef<HTMLInputElement>(null);
   const savingRef = useRef(false);
@@ -465,7 +464,7 @@ function AddCourseDialog({
     setError(null);
 
     try {
-      onSave(await addUserCourse(draft));
+      onSave(await source.addUserCourse(draft));
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Couldn't save this course.");
       savingRef.current = false;
@@ -620,6 +619,7 @@ function AddCourseDialog({
 }
 
 export function CourseList() {
+  const source = useCoursesSource();
   const [courses, setCourses] = useState<UserCourse[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -630,7 +630,7 @@ export function CourseList() {
   useEffect(() => {
     let active = true;
 
-    listUserCourses()
+    source.listUserCourses()
       .then((loaded) => {
         if (!active) {
           return;
@@ -651,7 +651,7 @@ export function CourseList() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [source]);
 
   const closeCourse = useCallback(() => {
     setSelectedId(null);

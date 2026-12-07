@@ -16,7 +16,7 @@ import { setClassTimes } from "@/apps/syllabus-tracker/backend/courses/setClassT
 import { readDemoCanvasCourses, setDemoClassTimes, setUpDemoCanvas } from "@/utils/demo/canvas";
 import { GetStarted } from "./GetStarted";
 import { useLocalPreference } from "./useLocalPreference";
-import { openAuth } from "../os/auth";
+import { SampleBanner } from "../os/SampleBanner";
 import { FirstMinuteTour } from "./FirstMinuteTour";
 import { dailyBrief } from "./brief";
 import { gradingKey, isGradingStore, type GradingStore } from "./finals";
@@ -144,7 +144,7 @@ export function Dashboard({ data, preview, sample = false, mode, minute: loadedM
   const weeks = briefing ? weeksAhead(assignments, data.date) : [];
   const customize = useCallback((on: boolean) => { if (on) { setStudyMode(false); setEditing(true); } else setEditing(false); }, []);
   return <main id="main-content" className={`dashboard ${studyMode ? "is-studying" : ""} ${switched ? "is-settled" : ""}`} onPointerMove={spotlight}>
-    {sample && <div className="sample-banner" role="note"><p><strong>This is a sample</strong><span aria-hidden="true"> · </span><span>Sign up to make it yours</span></p><button type="button" className="button dark" onClick={() => openAuth("sign-up")}>Sign up</button></div>}
+    {sample && <SampleBanner />}
     <div className="greeting-row"><div className="greeting-copy"><h1 key={String(studyMode)}><RevealText text={shown.name ? `${greeting(hour)}, ${shown.name}` : greeting(hour)} /></h1>{brief && <p className="daily-brief"><RevealText text={brief} delay={3} /></p>}</div>{weeks.length > 0 && <WeeksAhead weeks={weeks} />}{!editing && <div className="greeting-actions"><button className="button" onClick={() => { setStudyMode(false); setEditing(true); }}><Icon name="sliders" />Customize</button></div>}</div>
     {data.notice && <p className="data-notice" role="status">{data.notice}</p>}
     {showSetup && <GetStarted actions={preview ? demoSetup : liveSetup} demo={preview} onImported={() => { if (!preview) router.refresh(); }} onClose={closeSetup} />}

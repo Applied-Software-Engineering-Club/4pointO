@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { addUserCourse } from "@/apps/syllabus-tracker/backend/courses/addUserCourse";
-import { listUserCourses } from "@/apps/syllabus-tracker/backend/courses/listUserCourses";
 import type { UserCourse, UserCourseDraft } from "@/apps/syllabus-tracker/backend/courses/userCourse";
+import { useCoursesSource } from "@/apps/syllabus-tracker/frontend/source";
 
 type Category = { id: string; name: string; weight: number };
 type Assignment = {
@@ -634,6 +633,7 @@ function WeightsPanel({
 }
 
 function AddCourseForm({ onAdd }: { onAdd: (course: UserCourse) => void }) {
+  const source = useCoursesSource();
   const [courseNumber, setCourseNumber] = useState("");
   const [courseName, setCourseName] = useState("");
   const [error, setError] = useState("");
@@ -655,7 +655,7 @@ function AddCourseForm({ onAdd }: { onAdd: (course: UserCourse) => void }) {
 
     try {
       onAdd(
-        await addUserCourse({
+        await source.addUserCourse({
           ...emptyCourseDraft,
           courseNumber: number,
           courseName: name,
@@ -849,6 +849,7 @@ function CourseCard({ course }: { course: GradeCourse }) {
 }
 
 export function GradeCalc({ embedded = false }: { embedded?: boolean }) {
+  const source = useCoursesSource();
   const [courses, setCourses] = useState<UserCourse[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [adding, setAdding] = useState(false);
@@ -856,7 +857,7 @@ export function GradeCalc({ embedded = false }: { embedded?: boolean }) {
   useEffect(() => {
     let active = true;
 
-    listUserCourses()
+    source.listUserCourses()
       .then((loaded) => {
         if (!active) return;
         setCourses(loaded);
@@ -871,7 +872,7 @@ export function GradeCalc({ embedded = false }: { embedded?: boolean }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [source]);
 
   const body = (
     <>

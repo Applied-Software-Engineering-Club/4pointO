@@ -1548,3 +1548,7 @@ html[data-daypart="night"] .privacy-danger:not(.is-solid), html[data-daypart="ni
 /* Disabled buttons look switched off, not just slightly faded. */
 .button:disabled, .button[aria-disabled="true"] { opacity: .42; cursor: not-allowed; box-shadow: none; filter: saturate(.4); }
 .button.dark:disabled:hover { background: var(--foreground); }
+
+/* The sample notice inside an app's window: a card at the top of the page, not a band. */
+.app-window-body > .sample-banner { max-width: 1016px; margin: 18px auto 0; box-shadow: none; }
+@media (max-width: 1100px) { .app-window-body > .sample-banner { margin: 14px 16px 0; } }

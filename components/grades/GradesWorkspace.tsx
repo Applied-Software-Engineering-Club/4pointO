@@ -9,7 +9,9 @@ import { useLocalPreference } from "../dashboard/useLocalPreference";
 import { Icon } from "../dashboard/Icon";
 import { GradeImport } from "./GradeImport";
 import { GradeCalc } from "@/apps/grade-calc/frontend";
-import { PreviewUnavailable } from "../PreviewUnavailable";
+import { SampleCourses } from "@/apps/syllabus-tracker/frontend/source";
+import type { SampleVisit } from "@/utils/demo/visit";
+import { SampleBanner } from "../os/SampleBanner";
 
 const scale: Record<string, number> = { "A+": 4, A: 4, "A-": 3.7, "B+": 3.3, B: 3, "B-": 2.7, "C+": 2.3, C: 2, "C-": 1.7, "D+": 1.3, D: 1, "D-": .7, F: 0 };
 const excluded = ["I", "CR", "NC", "W", "WU"];
@@ -26,7 +28,9 @@ const metric = (value: number | null) => value === null ? "—" : value.toFixed(
  * calculator for one class's grade from its scores. Bring in grades (from Canvas or a transcript)
  * sits beside them.
  */
-export function GradesWorkspace({ courses: initial, preview = false, signedIn = false }: { courses: DisplayUserCourse[]; preview?: boolean; signedIn?: boolean }) {
+export function GradesWorkspace({ courses: initial, sample, signedIn = false }: { courses: DisplayUserCourse[]; sample?: SampleVisit; signedIn?: boolean }) {
+  // The sample student's grades: nothing here is saved anywhere but this browser.
+  const preview = Boolean(sample);
   const params = useSearchParams();
   const [tab, setTab] = useState<Tab>(asTab(params.get("tab")));
   // The desktop's empty GPA card links here with ?import=1 to open Bring in grades straight away.
@@ -38,7 +42,7 @@ export function GradesWorkspace({ courses: initial, preview = false, signedIn = 
   const [selected, setSelected] = useState<string | null>(null);
   const [status, setStatus] = useState("");
   const [saving, setSaving] = useState(false);
-  const [scenarios, setScenarios] = useLocalPreference(`4pointo.${preview ? "demo" : "personal"}.scenarios.v1`, noScenarios, isScenarios);
+  const [scenarios, setScenarios] = useLocalPreference(`${sample?.namespace.replace(/\.v1$/, "") ?? "4pointo.personal"}.scenarios.v1`, noScenarios, isScenarios);
   const terms = [...new Set(courses.map((c) => `${c.season} ${c.year}`))];
   const [term, setTerm] = useState(terms[0] ?? "Fall 2026");
   const visible = courses.filter((c) => `${c.season} ${c.year}` === term);
@@ -64,6 +68,7 @@ export function GradesWorkspace({ courses: initial, preview = false, signedIn = 
     { title: "Overall GPA", saved: savedOverall, next: scenarioOverall, color: "green" },
   ];
   return <main className="grades-app">
+    {sample && !sample.preview && <SampleBanner />}
     <div className="grades-bar">
       <nav className="grades-tabs" aria-label="Grades views">
         <button aria-pressed={tab === "grades"} onClick={() => setTab("grades")}>Grades</button>
@@ -74,7 +79,7 @@ export function GradesWorkspace({ courses: initial, preview = false, signedIn = 
     </div>
     <p className="grades-import-status" role="status">{imported.message}</p>
     {importing && <GradeImport courses={courses} preview={preview} signedIn={signedIn} onSaved={savedImport} onClose={() => setImporting(false)} />}
-    {tab === "calculator" ? <section className="grades-calculator" aria-label="Grade calculator">{preview ? <PreviewUnavailable tool="Course grade calculator" /> : <GradeCalc embedded />}</section>
+    {tab === "calculator" ? <section className="grades-calculator" aria-label="Grade calculator">{sample ? <SampleCourses namespace={sample.namespace} today={sample.today}><GradeCalc embedded /></SampleCourses> : <GradeCalc embedded />}</section>
       : tab === "grades" ? <GpaCalculator key={imported.version} courses={courses} preview={preview} onCoursesChange={setCourses} onImport={() => setImporting(true)} /> : <>
       <div className="grades-heading">
         <div><h1>What if</h1><p>Try other grades for {term}. Nothing changes until you apply them.</p></div>

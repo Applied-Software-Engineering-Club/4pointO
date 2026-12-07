@@ -8,6 +8,7 @@ import { auditDegree, type DegreeProgram } from "@/apps/course-planner/backend/d
 import csProgram from "@/utils/data/programs/computer-science-bs.json";
 import { DegreeChecklist } from "./DegreeChecklist";
 import { Icon } from "@/components/dashboard/Icon";
+import { searchDemoCourses } from "@/utils/demo/fixtures";
 
 function unitsLabel(course: CatalogCourse) {
   return course.units_min === course.units_max
@@ -52,7 +53,14 @@ function coursesByTerm(courses: PreviousCourse[]) {
     .sort((a, b) => termRank(b.title) - termRank(a.title));
 }
 
-export function CoursePlanner() {
+const withIds = (courses: TranscriptCourse[]): PreviousCourse[] =>
+  courses.map((course, index) => ({ ...course, id: `${course.season}-${course.year}-${course.code}-${index}` }));
+
+/**
+ * `taken`: a record to start from (the sample student's, for visitors), opening on the checklist.
+ * `demoSearch`: the local demo searches the sample's classes instead of the catalog.
+ */
+export function CoursePlanner({ taken, demoSearch = false }: { taken?: TranscriptCourse[]; demoSearch?: boolean } = {}) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<CatalogCourse[]>([]);
   const [loading, setLoading] = useState(false);
@@ -60,8 +68,8 @@ export function CoursePlanner() {
   const [searchError, setSearchError] = useState<string | null>(null);
   const [planned, setPlanned] = useState<CatalogCourse[]>([]);
   const [selectedCourse, setSelectedCourse] = useState<CatalogCourse | null>(null);
-  const [previousCourses, setPreviousCourses] = useState<PreviousCourse[]>([]);
-  const [recordTab, setRecordTab] = useState<RecordTab>("Plan");
+  const [previousCourses, setPreviousCourses] = useState<PreviousCourse[]>(() => withIds(taken ?? []));
+  const [recordTab, setRecordTab] = useState<RecordTab>(taken?.length ? "Checklist" : "Plan");
   const [transcriptStatus, setTranscriptStatus] = useState<
     "idle" | "reading" | "error"
   >("idle");
@@ -104,7 +112,7 @@ export function CoursePlanner() {
 
     try {
       const normalized = query.trim();
-      setResults(normalized ? await searchCourses(normalized) : []);
+      setResults(normalized ? await (demoSearch ? searchDemoCourses : searchCourses)(normalized) : []);
     } catch {
       setResults([]);
       setSearchError("Couldn't search courses.");
@@ -159,12 +167,7 @@ export function CoursePlanner() {
         throw new Error(data.error ?? "The transcript could not be read.");
       }
 
-      setPreviousCourses(
-        data.courses.map((course, index) => ({
-          ...course,
-          id: `${course.season}-${course.year}-${course.code}-${index}`,
-        })),
-      );
+      setPreviousCourses(withIds(data.courses));
       setTranscriptStatus("idle");
       closeTranscriptModal();
     } catch (caught) {
