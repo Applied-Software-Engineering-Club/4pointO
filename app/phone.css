@@ -6,7 +6,7 @@
    area is 0 everywhere else, so this border and the strip below are too. */
 .workspace-header { border-top: env(safe-area-inset-top, 0px) solid transparent; }
 /* While the header is away, a strip of frost keeps the page from showing through behind the clock. */
-.os-body::before { content: ""; position: fixed; inset: 0 0 auto; z-index: 19; height: env(safe-area-inset-top, 0px); background: color-mix(in srgb, var(--wall-base) 72%, transparent); backdrop-filter: blur(14px) saturate(1.2); pointer-events: none; opacity: 0; transition: opacity 200ms; }
+.os-body::before { content: ""; position: fixed; inset: 0 0 auto; z-index: 19; height: env(safe-area-inset-top, 0px); background: var(--glass); backdrop-filter: var(--glass-blur); pointer-events: none; opacity: 0; transition: opacity 200ms; }
 html[data-scrolled] .os-body::before { opacity: 1; }
 
 /* Sheets: an open app fills the screen above the tab bar and swipes down to close. */
@@ -38,6 +38,7 @@ html[data-scrolled] .os-body::before { opacity: 1; }
 
   /* Tab bar: every app gets an equal share of the bottom edge, clear of the home indicator. */
   .os-dock-layer { padding: 0; gap: 0; background: none; }
+  .os-dock-layer::before { display: none; }
   .os-dock {
     width: 100%; max-width: none; overflow: visible; justify-content: space-between; gap: 0;
     padding: 7px 2px calc(7px + env(safe-area-inset-bottom));

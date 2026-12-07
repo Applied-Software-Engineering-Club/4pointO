@@ -9,7 +9,8 @@ const labels: Record<Workspace, string> = { overview: "Overview", academic: "Aca
 export function WorkspaceNav() {
   const pathname = usePathname();
   const params = useSearchParams();
-  const selected = pathname === "/" ? params.get("view") ?? "overview" : "academic";
+  // Only the desktop has workspaces; on any other page (an app, Privacy) none of them is current.
+  const selected = pathname === "/" ? params.get("view") ?? "overview" : null;
 
   // On the desktop, a workspace is just a different arrangement of the same data: switch it in
   // the browser, with no trip to the server, and slide the widgets over. Elsewhere (an app open
