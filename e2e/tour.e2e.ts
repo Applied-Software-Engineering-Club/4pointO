@@ -165,3 +165,28 @@ test("with reduced motion the mark holds still, and at night the callout turns d
   await expect(tour(page).locator(".tour-guide")).toHaveCSS("animation-name", "none");
   await expect(tour(page).locator(".tour-callout")).toHaveCSS("background-color", "rgb(28, 31, 39)");
 });
+
+test("each stop is on screen, clear of the header and the callout", async ({ page }) => {
+  await newAccount(page);
+  await button(page, "Show me around").click();
+  const clear = async (selector: string) => {
+    await expect(async () => {
+      const [target, card, header] = await Promise.all([page.locator(selector).boundingBox(), tour(page).locator(".tour-callout").boundingBox(), page.locator(".workspace-header").boundingBox()]);
+      const viewport = page.viewportSize()!;
+      expect(target!.y).toBeGreaterThanOrEqual(0);
+      expect(target!.y + Math.min(target!.height, 80)).toBeLessThanOrEqual(viewport.height);
+      if (!selector.includes("workspace")) expect(target!.y).toBeGreaterThanOrEqual(header!.y + header!.height - 1);
+      const overlap = Math.min(target!.y + Math.min(target!.height, 80), card!.y + card!.height) - Math.max(target!.y, card!.y);
+      const sideBySide = target!.x + target!.width <= card!.x || card!.x + card!.width <= target!.x;
+      expect(overlap <= 0 || sideBySide).toBe(true);
+    }).toPass({ timeout: 5000 });
+  };
+  await clear('[data-tour="dock-courses"]');
+  await button(page, "Next").click();
+  await button(page, "Next").click();
+  await clear(await professorSearch(page).isVisible() ? '[data-tour="professor-search"]' : '[data-tour="dock-professors"]');
+  await button(page, "Next").click();
+  await clear('[data-tour="workspace-personal"]');
+  await button(page, "Open Personal").click();
+  await clear("#widget-focus");
+});
