@@ -1456,3 +1456,21 @@ button.list-main:hover span { color: var(--foreground); }
   .list-main { flex-direction: column; gap: 2px; }
   .list-main span { white-space: normal; }
 }
+
+/* Privacy page: reading width, plain lists, and a red delete action that asks once. */
+.privacy { max-width: 760px; }
+.privacy-lead { margin: 0 0 26px; padding: 14px 16px; border-radius: 16px; background: color-mix(in srgb, var(--foreground) 4%, transparent); font-size: 13.5px; line-height: 1.65; }
+.privacy .pane-section { margin-bottom: 30px; }
+.privacy .pane-title { margin-bottom: 10px; }
+.privacy-list { display: grid; gap: 10px; margin: 0; padding-left: 18px; list-style: disc; font-size: 13.5px; line-height: 1.65; color: var(--muted); }
+.privacy-list strong, .privacy-text strong { color: var(--foreground); font-weight: 600; }
+.privacy-text { margin: 0 0 14px; font-size: 13.5px; line-height: 1.65; color: var(--muted); }
+.privacy-text a { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
+.privacy-danger { color: #c62f26; border-color: color-mix(in srgb, #c62f26 40%, var(--border)); }
+.privacy-danger.is-solid { background: #c62f26; border-color: #c62f26; color: #fff; }
+.privacy-confirm { display: grid; gap: 8px; padding: 16px; border: 1px solid color-mix(in srgb, #c62f26 35%, var(--border)); border-radius: 16px; font-size: 13.5px; line-height: 1.6; }
+.privacy-confirm p { margin: 0; }
+.privacy-confirm-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+.privacy-error { color: #c62f26; }
+html[data-daypart="night"] .privacy-danger:not(.is-solid), html[data-daypart="night"] .privacy-error { color: #ff8a80; }
+.lock-link { color: var(--foreground); text-decoration: underline; text-underline-offset: 2px; }

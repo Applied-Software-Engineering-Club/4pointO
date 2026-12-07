@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { signOut } from "@/app/auth/actions";
 import { useReminders } from "@/components/os/reminders";
@@ -108,6 +109,14 @@ export function AccountMenu({
           >
             Replay tour
           </button>
+          <Link
+            href="/privacy"
+            role="menuitem"
+            onClick={() => setOpen(false)}
+            className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-neutral-900 hover:bg-neutral-100"
+          >
+            Privacy and your data
+          </Link>
           <form action={signOut}>
             <button
               type="submit"

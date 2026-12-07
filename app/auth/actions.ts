@@ -98,3 +98,19 @@ export async function signOut() {
   await rememberDevSignOut();
   redirect("/");
 }
+
+/**
+ * Deletes the signed-in student's account and, through the database's cascades, everything saved
+ * with it (see supabase/migrations/20261206120000_delete_account.sql). The page then clears what
+ * this browser keeps and goes home.
+ */
+export async function deleteAccount(): Promise<{ error: string | null }> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "Sign in again to delete your account." };
+  const { error } = await supabase.rpc("delete_my_account");
+  if (error) return { error: "Your account couldn't be deleted. Nothing was removed. Try again in a minute." };
+  await supabase.auth.signOut().catch(() => {});
+  await rememberDevSignOut();
+  return { error: null };
+}
