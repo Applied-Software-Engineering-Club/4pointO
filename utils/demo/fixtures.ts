@@ -21,6 +21,8 @@ export const demoClassSlots: ClassSlot[] = [
   { day: 2, start: 600, end: 675, title: "Linear algebra", code: "MATH 129A", professor: "Prof. Priya Natarajan", location: "MacQuarrie 222" },
   { day: 3, start: 840, end: 915, title: "Computers, ethics & society", code: "PHIL 134", professor: "Prof. Sofia Alvarez", location: "Sweeney Hall 238" },
 ];
+/** What each final is worth in the sample's syllabi, so the Finals card has an answer to show. */
+export const demoFinalWeights: Record<string, number> = { CS146: 25, CS147: 30, MATH129A: 30, STAT95: 25, PHIL134: 20 };
 /** The local demo's frozen moment: Monday, October 19, 9:41 AM. */
 export const demoMinute = 9 * 60 + 41;
 const sampleGpa = calculateCgpa(demoGpaCourses.map((course) => ({ ...course, units: Number(course.credits) }))).gpa;

@@ -10,19 +10,20 @@ import { chooseSyllabusEvent } from "../os/SyllabusDrop";
 const emptyStore: GradingStore = {};
 const article = (letter: string) => (/^[AF]/.test(letter) ? "an" : "a");
 
-export function FinalsWidget({ courses }: { courses: DashboardCourse[] }) {
+/** `sampleWeights`: the sample student's final weights by course key, used until the visitor enters their own. */
+export function FinalsWidget({ courses, sampleWeights }: { courses: DashboardCourse[]; sampleWeights?: Record<string, number> }) {
   const [store, setStore] = useLocalPreference(gradingKey, emptyStore, isGradingStore);
   const [picked, setPicked] = useState<string | null>(null);
   const [target, setTarget] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const graded = courses.filter((course) => course.percent !== null);
-  const course = graded.find((item) => item.id === picked) ?? graded.find((item) => store[courseKey(item.code)]?.finalWeight) ?? graded[0];
+  const course = graded.find((item) => item.id === picked) ?? graded.find((item) => store[courseKey(item.code)]?.finalWeight ?? sampleWeights?.[courseKey(item.code)]) ?? graded[0];
 
   const heading = <div className="card-heading"><h2>Finals <span className="info-tip" tabIndex={0} role="img" aria-label="Assumes your current grade covers everything but the final" title="Assumes your current grade covers everything but the final">i</span></h2><Link href="/gpa-calc" className="card-link">Grades<Icon name="arrow" /></Link></div>;
   if (!course) return <>{heading}<div className="empty-state"><p>Add your current course grades to see what you need on each final.</p><Link href="/gpa-calc" className="card-link">Open Grades<Icon name="arrow" /></Link></div></>;
 
   const key = courseKey(course.code);
-  const entry = store[key];
+  const entry = store[key] ?? (sampleWeights?.[key] ? { grading: [], cutoffs: [], finalWeight: sampleWeights[key] } : undefined);
   const weight = entry?.finalWeight ?? null;
   const fromSyllabus = Boolean(entry?.cutoffs.length);
   const cutoffs = fromSyllabus ? entry!.cutoffs : typicalCutoffs;
