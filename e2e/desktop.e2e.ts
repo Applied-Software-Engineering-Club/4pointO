@@ -74,6 +74,15 @@ test("the day in a sentence, and the weeks ahead with the busiest one picked", a
   await expect(page.locator(".daily-brief")).toHaveCount(0);
 });
 
+test("times are to the hour: the class that's really next, and how long until something is due", async ({ page }) => {
+  // The demo's day stands still at 9:41 AM on a Monday.
+  await expect(card(page, "next").getByRole("heading", { level: 2 }).first()).toHaveText("Up next · Today");
+  const row = card(page, "assignments").getByRole("listitem").filter({ hasText: "Probability practice" });
+  await expect(row.locator(".status-chip")).toHaveText("In 7 hr");
+  await expect(card(page, "assignments").getByRole("listitem").filter({ hasText: "Graph problem set" }).locator(".status-chip")).toHaveText("Today");
+  await expect(card(page, "priorities").getByRole("listitem").filter({ hasText: "Probability practice" })).toContainText("Due in 7 hr");
+});
+
 test("do next keeps the week's exam in view and moves up when one is ticked off", async ({ page }) => {
   const picks = card(page, "priorities").getByRole("listitem");
   await expect(picks).toHaveCount(3);

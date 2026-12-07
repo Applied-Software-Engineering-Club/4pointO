@@ -35,3 +35,31 @@ export function buildNotices(assignments: DashboardAssignment[], today: string):
   if (exam) notices.push({ id: `${exam.task.id}:${exam.task.dueDate}`, title: exam.task.title, course: exam.task.course, dueDate: exam.task.dueDate, tone: "exam", when: when(exam.days) });
   return notices;
 }
+
+/**
+ * Minutes from `minute` on `today` (minutes after midnight on campus) until something is due, for
+ * deadlines with a time. Null for date-only ones, which are due sometime that day.
+ */
+export function minutesUntil(dueDate: string, today: string, minute: number) {
+  if (dueDate.length <= 10) return null;
+  const [hour, min] = dueDate.slice(11, 16).split(":").map(Number);
+  return daysUntil(dueDate, today) * 1440 + hour * 60 + min - minute;
+}
+
+export type DueStatus = { label: string; tone: "late" | "today" | "soon" | "later" };
+/** "In 3 hr", "2 hr late", "45 min late", then "Today", "Tomorrow", "4 days", "2 wk" further out. */
+export function dueStatus(dueDate: string, today: string, minute: number): DueStatus {
+  const days = daysUntil(dueDate, today);
+  const left = minutesUntil(dueDate, today, minute);
+  if (left !== null && left < 0) {
+    const over = -left;
+    return { label: over < 60 ? `${over} min late` : over < 1440 ? `${Math.floor(over / 60)} hr late` : `${Math.max(1, -days)} ${-days === 1 ? "day" : "days"} late`, tone: "late" };
+  }
+  if (left !== null && left < 60) return { label: `In ${Math.max(1, left)} min`, tone: "today" };
+  if (left !== null && left < 12 * 60) return { label: `In ${Math.floor(left / 60)} hr`, tone: "today" };
+  if (days < 0) return { label: "Late", tone: "late" };
+  if (days === 0) return { label: "Today", tone: "today" };
+  if (days === 1) return { label: "Tomorrow", tone: "soon" };
+  if (days < 7) return { label: `${days} days`, tone: "soon" };
+  return { label: `${Math.round(days / 7)} wk`, tone: "later" };
+}

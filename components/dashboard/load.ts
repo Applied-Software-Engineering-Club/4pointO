@@ -8,6 +8,7 @@ import { listScheduleEvents } from "@/apps/syllabus-tracker/backend/schedule/lis
 import { emptyDashboard, type DashboardData } from "./model";
 import { accountFirstName } from "@/utils/auth/accountName";
 import { getCanvasStatus } from "@/apps/syllabus-tracker/backend/canvas/actions";
+import { nextClassFrom } from "./nextClass";
 
 const weekdayNumbers: Record<string, number> = {
   mon: 0, monday: 0, tue: 1, tues: 1, tuesday: 1, wed: 2, wednesday: 2,
@@ -24,9 +25,6 @@ function minutes(value: string) {
   if (!/^\d{2}:\d{2}(?::\d{2})?$/.test(value)) return null;
   const [hour, minute] = value.split(":").map(Number);
   return hour < 24 && minute < 60 ? hour * 60 + minute : null;
-}
-function timeLabel(value: number) {
-  return `${Math.floor(value / 60) % 12 || 12}:${String(value % 60).padStart(2, "0")} ${value >= 720 ? "PM" : "AM"}`;
 }
 
 /** Read adapter only. Existing tools continue to own all real mutations. */
@@ -85,14 +83,10 @@ export async function loadDashboard(): Promise<DashboardData> {
       id: `class-${slot.course.id}-${slot.day}`, day: slot.day, start: slot.start, end: slot.end,
       title: `${slot.course.courseNumber} · ${slot.course.courseName}`, kind: "class" as const,
     })));
-    const next = classSlots.map((slot) => ({ ...slot, distance: ((slot.day - currentDay + 7) % 7) * 1440 + slot.start - currentMinute }))
-      .map((slot) => ({ ...slot, distance: slot.distance < 0 ? slot.distance + 7 * 1440 : slot.distance }))
-      .sort((a, b) => a.distance - b.distance)[0];
-    if (next) data.nextClass = {
-      title: next.course.courseName, code: next.course.courseNumber,
-      professor: next.course.professorName || "Professor not provided", time: `${timeLabel(next.start)}–${timeLabel(next.end)}`,
-      location: "Location not provided", status: `Up next · ${["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][next.day]}`,
-    };
+    data.nextClass = nextClassFrom(classSlots.map(({ course, day, start, end }) => ({
+      day, start, end, title: course.courseName, code: course.courseNumber,
+      professor: course.professorName || "Professor not provided", location: "Location not provided",
+    })), currentDay, currentMinute);
   }
   if (courses.status === "fulfilled" && tasks.status === "fulfilled" && !courses.value.length && !tasks.value.length) {
     data.firstRun = !(await getCanvasStatus().catch(() => ({ connected: true }))).connected;

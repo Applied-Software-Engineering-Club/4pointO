@@ -1,16 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { GradeCalc } from "@/apps/grade-calc/frontend";
 import { Calendar } from "./Calendar";
 import { CourseList } from "./CourseList";
 import { TodoList } from "./TodoList";
 
-const tabs = ["Classes", "Calendar", "Grade calculator"] as const;
+const tabs = ["Classes", "Calendar"] as const;
 
 type Tab = (typeof tabs)[number];
 
-/** Courses: your classes and assignments, the week's calendar, and each class's grade calculator. */
+/** Courses: your classes and assignments, and the week's calendar. The grade calculator is in Grades. */
 export function SyllabusTracker({ initialTab = "Classes" }: { initialTab?: Tab }) {
   const [tab, setTab] = useState<Tab>(initialTab);
 
@@ -24,10 +23,6 @@ export function SyllabusTracker({ initialTab = "Classes" }: { initialTab?: Tab }
       {tab === "Calendar" ? (
         <div role="tabpanel" aria-label="Calendar">
           <Calendar />
-        </div>
-      ) : tab === "Grade calculator" ? (
-        <div role="tabpanel" aria-label="Grade calculator">
-          <GradeCalc embedded />
         </div>
       ) : (
         <div role="tabpanel" aria-label="Classes">

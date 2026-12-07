@@ -16,6 +16,11 @@ describe("dailyBrief", () => {
     expect(brief([task("Lab 4", "CS 147", "2026-10-19T18:00:00"), task("Quiz", "STAT 95", "2026-10-19T17:00:00")])).toBe("2 things are due today, starting with Quiz at 5 PM.");
   });
 
+  it("counts something whose time today has passed as late", () => {
+    const work = [task("Quiz", "STAT 95", "2026-10-19T17:00:00"), task("Lab 4", "CS 147", "2026-10-19T23:59:00")];
+    expect(brief(work, { minute: 19 * 60 })).toBe("Quiz for STAT 95 was due at 5 PM. Lab 4 for CS 147 is due today at 11:59 PM.");
+  });
+
   it("leads with late work, then today", () => {
     expect(brief([task("Essay", "PHIL 134", "2026-10-17"), task("Lab 4", "CS 147", "2026-10-19")])).toBe("Essay for PHIL 134 was due 2 days ago. Lab 4 for CS 147 is due today.");
   });

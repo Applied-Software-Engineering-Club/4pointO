@@ -20,7 +20,7 @@ type Step =
 type Draft = Omit<MeetingTime, "id">;
 
 const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
-const steps = ["Connect Canvas", "Pick your classes", "Class times", "Done"];
+const steps = ["Canvas calendar", "Pick your classes", "Class times", "Done"];
 const order: Step["at"][] = ["link", "pick", "times", "done"];
 const dayLetters = ["M", "T", "W", "Th", "F", "Sa"];
 const blank: Draft = { days: [], start: "", end: "" };
@@ -114,14 +114,20 @@ export function GetStarted({ actions, demo = false, onImported, onClose }: { act
     </ol>
 
     {step.at === "link" && <form onSubmit={readCourses} noValidate>
-      <h2 id="setup-title" tabIndex={-1}>Bring in your classes from Canvas</h2>
-      <p>In Canvas, open Calendar and click Calendar Feed at the bottom right. Copy the link and paste it here.</p>
+      <h2 id="setup-title" tabIndex={-1}>Import your Canvas calendar</h2>
+      <p>You don&apos;t sign in to Canvas. It gives you a private link to your calendar, and we read your classes and due dates from it.</p>
+      <ol className="setup-howto">
+        <li><span>In Canvas, open <strong>Calendar</strong></span></li>
+        <li><span>Click <strong>Calendar Feed</strong> at the bottom right</span></li>
+        <li><span>Copy the link and paste it below</span></li>
+      </ol>
       <div className="setup-field">
         <label htmlFor="setup-feed" className="sr-only">Canvas calendar feed link</label>
         <input id="setup-feed" type="url" inputMode="url" autoComplete="off" spellCheck={false} value={link} onChange={(event) => setLink(event.target.value)} placeholder="https://sjsu.instructure.com/feeds/calendars/user_…" />
         <button type="submit" className="button dark" disabled={busy || !link.trim()}>{busy ? "Reading Canvas…" : "Continue"}</button>
       </div>
       {error && <p className="setup-error" role="alert">{error}</p>}
+      <p className="setup-note">Only due dates and class names come over, not grades or messages. New assignments come in on their own when you open your desktop, every few hours at most.</p>
       <div className="setup-other">
         <Link href="/syllabus-tracker" className="text-button">Add classes yourself</Link>
         <button type="button" className="text-button" onClick={onClose}>Skip for now</button>
@@ -137,11 +143,11 @@ export function GetStarted({ actions, demo = false, onImported, onClose }: { act
             <span><strong>{course.code}</strong>{course.title && course.title !== course.code && <span>{course.title}</span>}</span>
             <small>{plural(course.assignments, "assignment")}</small>
           </label></li>)}</ul></>
-        : <p>Canvas has no assignments for you this semester yet. Connect anyway and they&apos;ll come in as your instructors post them.</p>}
+        : <p>Canvas has no assignments for you this semester yet. Import anyway and they&apos;ll come in as your instructors post them.</p>}
       {error && <p className="setup-error" role="alert">{error}</p>}
       <div className="setup-actions">
         <button type="button" className="text-button" onClick={() => { setError(""); setStep({ at: "link" }); }} disabled={busy}>Back</button>
-        <button type="submit" className="button dark" disabled={busy}>{busy ? "Adding…" : step.courses.length ? "Add classes" : "Connect Canvas"}</button>
+        <button type="submit" className="button dark" disabled={busy}>{busy ? "Adding…" : step.courses.length ? "Add classes" : "Import calendar"}</button>
       </div>
     </form>}
 

@@ -47,7 +47,7 @@ html[data-scrolled] .os-body::before { opacity: 1; }
   .dock-slot { flex: 1 1 0; justify-content: center; gap: 0; }
   .dock-item { width: 100%; gap: 3px; }
   .dock-item .app-tile { width: 32px; height: 32px; }
-  .dock-label { font-size: 9.5px; }
+  .dock-label { font-size: 10.5px; }
   .dock-divider { display: none; }
   .dock-item.is-open::after { bottom: -5px; }
 

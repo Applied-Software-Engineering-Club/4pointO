@@ -4,7 +4,7 @@
  */
 import { format, parseISO } from "date-fns";
 import type { DashboardAssignment, DashboardCourse } from "./model";
-import { daysUntil, isExam } from "./deadlines";
+import { daysUntil, isExam, minutesUntil } from "./deadlines";
 import { courseKey, neededOnFinal, typicalCutoffs, type GradingStore } from "./finals";
 
 type Dated = DashboardAssignment & { dueDate: string };
@@ -13,6 +13,8 @@ export type BriefInput = {
   courses: DashboardCourse[];
   grading: GradingStore;
   today: string;
+  /** Minutes after midnight on campus: work whose time today has passed counts as late. */
+  minute?: number;
   classesToday: number;
 };
 
@@ -57,21 +59,25 @@ function finalNeed(task: Dated, courses: DashboardCourse[], grading: GradingStor
 }
 
 /** Up to two sentences. Late work first, then today (or what's next), then an exam coming up. */
-export function dailyBrief({ assignments, courses, grading, today, classesToday }: BriefInput): string {
+export function dailyBrief({ assignments, courses, grading, today, minute, classesToday }: BriefInput): string {
   const open = assignments
     .filter((task): task is Dated => !task.completed && Boolean(task.dueDate))
-    .map((task) => ({ task, days: daysUntil(task.dueDate, today) }))
+    .map((task) => {
+      const days = daysUntil(task.dueDate, today);
+      const passed = minute !== undefined && days === 0 && (minutesUntil(task.dueDate, today, minute) ?? 0) < 0;
+      return { task, days, passed };
+    })
     .sort((a, b) => a.task.dueDate.localeCompare(b.task.dueDate));
   const sentences: string[] = [];
   const mentioned = new Set<string>();
 
-  const late = open.filter(({ days }) => days < 0 && days >= -lateWindow).at(-1);
+  const late = open.filter(({ days, passed }) => passed || (days < 0 && days >= -lateWindow)).at(-1);
   if (late) {
-    sentences.push(`${named(late.task)} was due ${late.days === -1 ? "yesterday" : `${-late.days} days ago`}.`);
+    sentences.push(`${named(late.task)} was due ${late.passed ? `at ${time(late.task.dueDate)}` : late.days === -1 ? "yesterday" : `${-late.days} days ago`}.`);
     mentioned.add(late.task.id);
   }
 
-  const dueToday = open.filter(({ days }) => days === 0);
+  const dueToday = open.filter(({ days, passed }) => days === 0 && !passed);
   const dueTomorrow = open.filter(({ days }) => days === 1);
   const next = open.find(({ days }) => days > 0 && days <= lookahead);
   if (dueToday.length === 1) {
