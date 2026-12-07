@@ -1,15 +1,15 @@
 import { listUserCourses } from "@/apps/calculator-app/backend/courses/listUserCourses";
 import { GradesWorkspace } from "@/components/grades/GradesWorkspace";
-import { isLocalPreview } from "@/utils/preview";
-import { demoGpaCourses } from "@/utils/demo/fixtures";
 import { AppWindow } from "@/components/os/AppWindow";
-import { getAuthUser } from "@/utils/supabase/server";
+import { sampleGrades } from "@/utils/demo/student";
+import { sampleVisit } from "@/utils/demo/visit";
 
 export const dynamic = "force-dynamic";
 
 export default async function GpaCalcPage() {
-  // Grades keeps its own toolbar, so its window has no title bar of its own.
-  if (isLocalPreview()) return <AppWindow app="grades" chrome={false}><GradesWorkspace courses={demoGpaCourses} preview /></AppWindow>;
-  const [courses, user] = await Promise.all([listUserCourses(), getAuthUser()]);
-  return <AppWindow app="grades" chrome={false}><GradesWorkspace courses={courses} signedIn={Boolean(user)} /></AppWindow>;
+  // Grades keeps its own toolbar, so its window has no title bar of its own. Visitors (and the
+  // local demo) see the sample student's grades, the same ones as on the desktop.
+  const sample = await sampleVisit();
+  if (sample) return <AppWindow app="grades" chrome={false}><GradesWorkspace courses={sampleGrades(sample.today)} sample={sample} /></AppWindow>;
+  return <AppWindow app="grades" chrome={false}><GradesWorkspace courses={await listUserCourses()} signedIn /></AppWindow>;
 }

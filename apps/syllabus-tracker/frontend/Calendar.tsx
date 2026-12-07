@@ -23,15 +23,12 @@ import withDragAndDrop, {
 } from "react-big-calendar/lib/addons/dragAndDrop";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 import "react-big-calendar/lib/addons/dragAndDrop/styles.css";
-import { addScheduleEvent } from "@/apps/syllabus-tracker/backend/schedule/addScheduleEvent";
-import { deleteScheduleEvent } from "@/apps/syllabus-tracker/backend/schedule/deleteScheduleEvent";
-import { listScheduleEvents } from "@/apps/syllabus-tracker/backend/schedule/listScheduleEvents";
 import {
   scheduleColors,
   type ScheduleEvent,
 } from "@/apps/syllabus-tracker/backend/schedule/scheduleEvent";
-import { updateScheduleEvent } from "@/apps/syllabus-tracker/backend/schedule/updateScheduleEvent";
 import "./calendar.css";
+import { useCoursesSource } from "./source";
 
 const weekdayLabels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const weekdayNames = [
@@ -177,6 +174,7 @@ function WeekdayHeader({ date }: HeaderProps) {
 }
 
 export function Calendar() {
+  const source = useCoursesSource();
   const [events, setEvents] = useState<ScheduleEvent[] | null>(null);
   const [editor, setEditor] = useState<EditorState | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -189,7 +187,7 @@ export function Calendar() {
   useEffect(() => {
     let active = true;
 
-    listScheduleEvents()
+    source.listScheduleEvents()
       .then((loaded) => {
         if (active) {
           setEvents(loaded);
@@ -207,7 +205,7 @@ export function Calendar() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [source]);
 
   useEffect(() => {
     titleRef.current?.focus();
@@ -320,7 +318,7 @@ export function Calendar() {
       (current ?? []).map((item) => (item.id === event.id ? next : item)),
     );
     setEditor((current) => (current?.id === event.id ? { ...current, ...range } : current));
-    updateScheduleEvent(next).catch(() => {
+    source.updateScheduleEvent(next).catch(() => {
       setEvents((current) =>
         (current ?? []).map((item) => (item.id === previous.id ? previous : item)),
       );
@@ -355,8 +353,8 @@ export function Calendar() {
 
     try {
       const saved = editorId
-        ? await updateScheduleEvent({ id: editorId, ...input })
-        : await addScheduleEvent(input);
+        ? await source.updateScheduleEvent({ id: editorId, ...input })
+        : await source.addScheduleEvent(input);
       setEvents((current) => {
         const list = current ?? [];
         return editorId
@@ -386,7 +384,7 @@ export function Calendar() {
     setSaveError(null);
 
     try {
-      await deleteScheduleEvent(eventId);
+      await source.deleteScheduleEvent(eventId);
       setEvents((current) => (current ?? []).filter((item) => item.id !== eventId));
       setEditor(null);
     } catch (error) {

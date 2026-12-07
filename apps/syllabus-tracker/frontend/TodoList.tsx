@@ -1,16 +1,10 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import {
-  addTodoItem,
-  deleteTodoItem,
-  listTodoItems,
-  updateTodoItem,
-  type TodoItem,
-} from "@/apps/syllabus-tracker/backend/todo";
-import { listUserCourses } from "@/apps/syllabus-tracker/backend/courses/listUserCourses";
+import type { TodoItem } from "@/apps/syllabus-tracker/backend/todo";
 import type { UserCourse } from "@/apps/syllabus-tracker/backend/courses/userCourse";
 import { CanvasConnect } from "./CanvasConnect";
+import { useCoursesSource } from "./source";
 
 function todayString() {
   const now = new Date();
@@ -44,6 +38,7 @@ const fieldClassName =
   "mt-1 w-full rounded-lg border border-neutral-200 bg-white px-2 py-1.5 text-sm text-neutral-900 outline-none focus:border-neutral-400";
 
 export function TodoList() {
+  const source = useCoursesSource();
   const [items, setItems] = useState<TodoItem[]>([]);
   const [courses, setCourses] = useState<UserCourse[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
@@ -57,7 +52,7 @@ export function TodoList() {
   useEffect(() => {
     let active = true;
 
-    Promise.all([listTodoItems(), listUserCourses()])
+    Promise.all([source.listTodoItems(), source.listUserCourses()])
       .then(([loadedItems, loadedCourses]) => {
         if (!active) {
           return;
@@ -75,10 +70,10 @@ export function TodoList() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [source]);
 
   function reload() {
-    Promise.all([listTodoItems(), listUserCourses()])
+    Promise.all([source.listTodoItems(), source.listUserCourses()])
       .then(([loadedItems, loadedCourses]) => {
         setItems(loadedItems);
         setCourses(loadedCourses);
@@ -102,7 +97,7 @@ export function TodoList() {
     setError(null);
 
     try {
-      const saved = await addTodoItem({
+      const saved = await source.addTodoItem({
         title,
         dueDate: dueDate || null,
         courseId: courseId || null,
@@ -123,7 +118,7 @@ export function TodoList() {
     setError(null);
 
     try {
-      const saved = await updateTodoItem(item.id, {
+      const saved = await source.updateTodoItem(item.id, {
         title: item.title,
         dueDate: item.dueDate,
         completed: !item.completed,
@@ -142,7 +137,7 @@ export function TodoList() {
     setError(null);
 
     try {
-      await deleteTodoItem(item.id);
+      await source.deleteTodoItem(item.id);
       setItems((current) => current.filter((entry) => entry.id !== item.id));
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Couldn't remove this assignment.");
@@ -151,7 +146,8 @@ export function TodoList() {
     }
   }
 
-  const today = todayString();
+  // The sample keeps its own day, so the local demo's frozen date lines up with the desktop.
+  const today = source.today ?? todayString();
   const sorted = [...items].sort(byDueDate);
   const overdue = sorted.filter((item) => !item.completed && item.dueDate !== null && item.dueDate < today);
   const upcoming = sorted.filter((item) => !item.completed && item.dueDate !== null && item.dueDate >= today);
@@ -168,7 +164,7 @@ export function TodoList() {
   return (
     <section aria-label="Assignments" className="mt-10">
       <h2 className="pane-title">Assignments</h2>
-      <CanvasConnect onImported={reload} />
+      {!source.sample && <CanvasConnect onImported={reload} />}
 
       {status === "loading" ? (
         <p className="mt-4 text-sm text-neutral-500">Loading assignments…</p>
