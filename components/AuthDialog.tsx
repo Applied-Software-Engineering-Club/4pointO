@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { signIn, signUp, type AuthState } from "@/app/auth/actions";
@@ -164,7 +165,7 @@ function AuthForm({
         placeholder={mode === "sign-up" ? "name@sjsu.edu" : undefined}
         className="lock-field"
       />
-      {mode === "sign-up" ? <p className="lock-hint">Use your @sjsu.edu address.</p> : null}
+      {mode === "sign-up" ? <p className="lock-hint">Use your @sjsu.edu address. <Link href="/privacy" className="lock-link" onClick={(event) => event.currentTarget.closest("dialog")?.close()}>How we use your data</Link></p> : null}
       <label htmlFor={`${mode}-password`} className="lock-label">
         Password
       </label>
