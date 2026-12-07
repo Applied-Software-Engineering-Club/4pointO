@@ -10,11 +10,12 @@ const paper = /\b(essay|paper|report)\b/i;
 const lateWindow = 3;
 const lookahead = 14;
 
-function kind(title: string) {
-  if (isExam(title)) return { name: "Exam", lead: 3 };
-  if (project.test(title)) return { name: "Project", lead: 2 };
-  if (paper.test(title)) return { name: "Paper", lead: 2 };
-  return { name: "", lead: 0 };
+/** What kind of work a title names, and how many days early it's worth starting. */
+export function workKind(title: string) {
+  if (isExam(title)) return { name: "Exam", lead: 3 } as const;
+  if (project.test(title)) return { name: "Project", lead: 2 } as const;
+  if (paper.test(title)) return { name: "Paper", lead: 2 } as const;
+  return { name: "", lead: 0 } as const;
 }
 
 function reason(name: string, days: number) {
@@ -33,7 +34,7 @@ export function pickNext(assignments: DashboardAssignment[], today: string, coun
     .filter((task): task is DashboardAssignment & { dueDate: string } => !task.completed && Boolean(task.dueDate))
     .map((task) => {
       const days = daysUntil(task.dueDate, today);
-      const { name, lead } = kind(task.title);
+      const { name, lead } = workKind(task.title);
       return { task, days, name, rank: days < 0 ? -100 - days : days - lead };
     })
     .filter(({ days }) => days >= -lateWindow && days <= lookahead)

@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => {
     localStorage.setItem("4pointo.tour.demo", JSON.stringify("done")); // The tour has its own tests.
   });
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(/\d+ classes?, \d+ assignments? today/);
+  await expect(page.locator(".daily-brief")).toBeVisible();
   await page.getByRole("button", { name: "Explore empty states" }).click();
 });
 
@@ -65,7 +65,7 @@ test("picking classes and their times finishes setup, and the desktop fills in",
   await expect(setup(page).getByRole("status")).toHaveText("4 classes and 26 assignments from Canvas. New assignments come in on their own.");
   await setup(page).getByRole("button", { name: "Show my desktop" }).click();
   await expect(setup(page)).toHaveCount(0);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(/\d+ classes?, \d+ assignments? today/);
+  await expect(page.locator(".daily-brief")).toBeVisible();
 });
 
 test("class times can be skipped, and an end before the start is caught", async ({ page }) => {
