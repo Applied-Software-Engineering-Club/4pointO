@@ -99,7 +99,7 @@ export function Dashboard({ data, preview, sample = false, mode, minute: loadedM
     else { setStudyMode(false); setEditing((value) => !value); }
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []));
-  const { content, shown, assignments, todayClasses, namespace } = useDashboardWidgets({ data, minute, preview: preview || sample, space: preview ? "demo" : sample ? "sample" : "personal", studyMode, setStudyMode, empty, setEmpty });
+  const { content, shown, assignments, todayClasses, namespace } = useDashboardWidgets({ data, minute, view, preview: preview || sample, space: preview ? "demo" : sample ? "sample" : "personal", studyMode, setStudyMode, empty, setEmpty });
   // Setup shows on a new account's first visits until it's finished or skipped. In the demo, the
   // empty desktop is a new account, so it shows there too. It waits for the page to load, which
   // knows whether this device already put it away.

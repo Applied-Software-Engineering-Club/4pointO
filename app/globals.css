@@ -1545,6 +1545,7 @@ html[data-daypart="night"] .privacy-danger:not(.is-solid), html[data-daypart="ni
 .status-chip { font-size: 10.5px; }
 .dock-label { font-size: 10px; }
 .card-notes .metadata { font-size: 11px; }
+.assignment-note { margin: 10px 0 0; font-size: 11.5px; color: var(--muted); }
 /* Disabled buttons look switched off, not just slightly faded. */
 .button:disabled, .button[aria-disabled="true"] { opacity: .42; cursor: not-allowed; box-shadow: none; filter: saturate(.4); }
 .button.dark:disabled:hover { background: var(--foreground); }

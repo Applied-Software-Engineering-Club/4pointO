@@ -13,11 +13,13 @@ import { searchProfessors } from "@/apps/course-reviews/backend/searchProfessors
 import { searchDemoProfessors } from "@/utils/demo/professors";
 import { ProfessorWidget, professorHref } from "./ProfessorWidget";
 import { FinalsWidget } from "./FinalsWidget";
+import { demoFinalWeights } from "@/utils/demo/fixtures";
 import type { WidgetId } from "./WidgetGrid";
 import { importedKey, isAssignments } from "../os/SyllabusDrop";
 import { publishNotices } from "../os/notices";
 import { buildNotices, dueStatus, isExam } from "./deadlines";
 import { pickNext } from "./priorities";
+import { isStoredLayout, normalizeLayout, starterLayouts, type Placement, type WorkspaceView } from "./widgets";
 
 const isString = (value: unknown): value is string => typeof value === "string";
 const isIds = (value: unknown): value is string[] => Array.isArray(value) && value.every((item) => typeof item === "string");
@@ -46,7 +48,7 @@ function Empty({ children, href, action }: { children: ReactNode; href?: string;
  * `preview` means changes stay on this device: the local demo, and the sample desktop that
  * visitors see before signing in. Each keeps its own `space` in device storage.
  */
-export function useDashboardWidgets({ data, minute, preview, space, studyMode, setStudyMode, empty, setEmpty }: { data: DashboardData; minute: number; preview: boolean; space: "demo" | "sample" | "personal"; studyMode: boolean; setStudyMode: (value: boolean) => void; empty: boolean; setEmpty: (value: boolean) => void }) {
+export function useDashboardWidgets({ data, minute, view, preview, space, studyMode, setStudyMode, empty, setEmpty }: { data: DashboardData; minute: number; view: WorkspaceView; preview: boolean; space: "demo" | "sample" | "personal"; studyMode: boolean; setStudyMode: (value: boolean) => void; empty: boolean; setEmpty: (value: boolean) => void }) {
   const namespace = `4pointo.${space}.v1`;
   const [note, setNote] = useLocalPreference(`${namespace}.note`, preview ? defaultNote : "", isString);
   const [completedIds, setCompletedIds] = useLocalPreference(`${namespace}.completed`, defaultIds, isIds);
@@ -90,6 +92,10 @@ export function useDashboardWidgets({ data, minute, preview, space, studyMode, s
   ].sort((a, b) => a.at - b.at);
   const dueOn = (index: number) => upcoming.filter((task) => task.dueDate?.slice(0, 10) === format(addDays(weekStart, index), "yyyy-MM-dd")).length;
   const picks = pickNext(assignments, data.date, 3, minute);
+  // With Do next on screen too, Assignments leaves out its picks rather than listing them twice.
+  const [layout] = useLocalPreference<Placement[]>(`${namespace}.layout.${view}.v3`, starterLayouts[view], isStoredLayout);
+  const pickedIds = new Set(studyMode || normalizeLayout(layout, view).some((item) => item.id === "priorities" && item.visible) ? picks.map(({ task }) => task.id) : []);
+  const listed = upcoming.filter((task) => !pickedIds.has(task.id));
   const notices = buildNotices(assignments, data.date);
   const noticeKey = JSON.stringify(notices);
   // The header lives outside the desktop, so it hears about deadlines through a small shared store.
@@ -115,14 +121,15 @@ export function useDashboardWidgets({ data, minute, preview, space, studyMode, s
     assignments: <>
       <div className="card-heading"><h2>Assignments</h2></div>
       <div className="assignment-tabs" aria-label="Assignment view"><button aria-pressed={!completedView} onClick={() => setCompletedView(false)}>Upcoming <span>{upcoming.length}</span></button><button aria-pressed={completedView} onClick={() => setCompletedView(true)}>Completed <span>{completed.length}</span></button></div>
-      {(completedView ? completed : assignments).length ? <ul className="assignment-list">{(completedView ? completed : [...upcoming, ...completed]).slice(0, 4).map((task) => <li key={task.id} className={task.completed ? "task-complete" : ""}>
+      {(completedView ? completed : [...listed, ...completed]).length ? <ul className="assignment-list">{(completedView ? completed : [...listed, ...completed]).slice(0, 4).map((task) => <li key={task.id} className={task.completed ? "task-complete" : ""}>
         <input type="checkbox" checked={task.completed} aria-label={`Mark ${task.title} ${task.completed ? "upcoming" : "complete"}`} onChange={(event) => void toggleTask(task.id, event.currentTarget)} />
         <div className="task-copy"><p>{task.title}</p><span>{task.course} · {task.dueDate ? dueText(task.dueDate) : "No due date"}</span></div><DueChip dueDate={task.dueDate} completed={task.completed} today={data.date} minute={minute} />
-      </li>)}</ul> : <Empty>{completedView ? "Nothing completed yet." : "Nothing due."}</Empty>}
+      </li>)}</ul> : <Empty>{completedView ? "Nothing completed yet." : pickedIds.size ? "The rest is in Do next." : "Nothing due."}</Empty>}
+      {!completedView && pickedIds.size > 0 && <p className="assignment-note">{pickedIds.size} more {pickedIds.size === 1 ? "is" : "are"} in Do next</p>}
       <p className="task-message" role="status">{taskMessage}</p>
     </>,
     priorities: <>
-      <div className="card-heading"><h2>Do next</h2></div>
+      <div className="card-heading"><h2>Do next <span className="info-tip" tabIndex={0} role="img" aria-label="Picked by due date. Late work comes first, and exams, projects and papers count as due a few days early." title="Picked by due date. Late work comes first, and exams, projects and papers count as due a few days early.">i</span></h2></div>
       {picks.length ? <ol className="assignment-list priority-list">{picks.map(({ task, reason, tone }) => <li key={task.id}>
         <input type="checkbox" checked={false} aria-label={`Mark ${task.title} complete`} onChange={(event) => void toggleTask(task.id, event.currentTarget)} />
         <div className="task-copy"><p>{task.title}</p><span><b className={`priority-reason ${tone}`}>{reason}</b> · {task.course}</span></div>
@@ -146,7 +153,7 @@ export function useDashboardWidgets({ data, minute, preview, space, studyMode, s
       <div className="course-tool-links"><ArrowLink href="/gpa-calc?tab=calculator">Grade calculator</ArrowLink></div>
     </>,
     professor: <ProfessorWidget search={preview ? searchDemoProfessors : (name) => searchProfessors(name)} suggestions={shown.professors} signedIn={shown.signedIn} preview={preview} />,
-    finals: <FinalsWidget courses={shown.courses} />,
+    finals: <FinalsWidget courses={shown.courses} sampleWeights={preview && !empty ? demoFinalWeights : undefined} />,
     focus: <FocusTimer studyMode={studyMode} onStudyMode={() => setStudyMode(!studyMode)} />,
   };
   return { content, shown, assignments, todayClasses, namespace };
