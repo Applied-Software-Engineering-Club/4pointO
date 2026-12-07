@@ -31,29 +31,40 @@ const sameBox = (a: Box | null, b: Box | null) => a === b || Boolean(a && b && [
 const phoneWidth = "(max-width: 560px)";
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Where the callout sits beside its target on a wider screen: below, above, then beside it. */
-function place(box: Box, callout: HTMLElement): CSSProperties {
+/** Where the callout sits beside its target on a wider screen: below, above, then beside it. It keeps clear of the sticky header. */
+function place(box: Box, callout: HTMLElement, ceiling: number): CSSProperties {
   const gap = 14, margin = 16, width = callout.offsetWidth, height = callout.offsetHeight;
   const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(value, Math.max(low, high)));
   const bottom = box.top + box.height, right = box.left + box.width;
   if (bottom + gap + height <= window.innerHeight - margin) return { top: bottom + gap, left: clamp(box.left, margin, window.innerWidth - width - margin) };
-  if (box.top - gap - height >= margin) return { top: box.top - gap - height, left: clamp(box.left, margin, window.innerWidth - width - margin) };
-  const top = clamp(box.top, margin, window.innerHeight - height - margin);
+  if (box.top - gap - height >= ceiling) return { top: box.top - gap - height, left: clamp(box.left, margin, window.innerWidth - width - margin) };
+  const top = clamp(box.top, ceiling, window.innerHeight - height - margin);
   if (right + gap + width <= window.innerWidth - margin) return { top, left: right + gap };
   if (box.left - gap - width >= margin) return { top, left: box.left - gap - width };
   return { top: window.innerHeight - height - margin, left: window.innerWidth - width - margin };
 }
 
-/** Scrolls a target into the part of the screen the callout and the sticky header leave free. */
-function reveal(target: Element, callout: HTMLElement | null) {
-  const box = target.getBoundingClientRect();
-  const header = document.querySelector(".workspace-header")?.getBoundingClientRect();
-  const top = header && header.bottom > 0 ? header.bottom + 12 : 16;
-  const bottom = window.innerHeight - (window.matchMedia(phoneWidth).matches ? (callout?.offsetHeight ?? 220) + 28 : 24);
-  if (target.closest(".os-dock-layer")) return;
-  if (target.closest(".workspace-header")) { if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: reducedMotion() ? "instant" : "smooth" }); return; }
-  if (box.top >= top && box.bottom <= bottom) return;
-  window.scrollBy({ top: box.top - top, behavior: reducedMotion() ? "instant" : "smooth" });
+/** The band of the screen a target can sit in: below the sticky header, and clear of a phone's docked callout. */
+function freeArea(target: Element, callout: HTMLElement, phone: boolean, up: boolean) {
+  // The header is sticky, and on a phone it slides back in whenever the page scrolls up, so its room is always kept.
+  const header = target.closest(".workspace-header") ? null : document.querySelector<HTMLElement>(".workspace-header");
+  let top = (header?.offsetHeight ?? 0) + 12;
+  let bottom = window.innerHeight - 16;
+  if (phone && up) top = Math.max(top, callout.offsetHeight + 36);
+  else if (phone) bottom = window.innerHeight - callout.offsetHeight - 30;
+  return { top, bottom };
+}
+
+/** How far to scroll so the target (and on a wider screen, its callout) is in view; 0 when it already is. */
+function scrollFor(target: Element, rect: Box, area: { top: number; bottom: number }, callout: HTMLElement, phone: boolean) {
+  if (target.closest(".os-dock-layer")) return 0;
+  if (target.closest(".workspace-header")) return -window.scrollY;
+  const room = phone ? 0 : callout.offsetHeight + 14;
+  const inView = rect.top >= area.top && rect.top + rect.height <= area.bottom;
+  const calloutFits = phone || rect.top + rect.height + room <= area.bottom || rect.top - room >= area.top;
+  if (inView && (calloutFits || rect.height + room > area.bottom - area.top)) return 0;
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  return Math.max(0, Math.min(window.scrollY + rect.top - area.top, max)) - window.scrollY;
 }
 
 /** Leaves focus somewhere useful: the element asked for, or the desktop's greeting. */
@@ -93,11 +104,11 @@ export function FirstMinuteTour({ namespace, view, editing, customize, guest = f
   const [index, setIndex] = useState(0);
   const [box, setBox] = useState<Box | null>(null);
   const [fallback, setFallback] = useState(false);
-  // On a phone the callout docks at the bottom, or at the top when the target is down there.
+  // On a phone the callout docks at the bottom, or at the top when it points at the dock.
   const [up, setUp] = useState(false);
   const [position, setPosition] = useState<CSSProperties>({});
   const [open, setOpen] = useState(false);
-  // The ring and callout glide only between stops; while scrolling they stay right on the target.
+  // The ring and callout glide only between stops; after that they stay right on the target.
   const [gliding, setGliding] = useState(false);
   const step = steps[index];
   const stop = stopFor(step, professorShown, guest);
@@ -141,16 +152,17 @@ export function FirstMinuteTour({ namespace, view, editing, customize, guest = f
     openAuth(mode);
   }
 
-  // Shown once the desktop is really there: after the launch screen and any other sheet.
+  // Shown as soon as the desktop is there: while the launch screen fades out, once no other sheet is open.
   useEffect(() => {
     const timer = window.setInterval(() => {
       const splash = document.querySelector(".boot-splash");
-      const busy = (splash && splash.getClientRects().length > 0) || document.querySelector("dialog[open]:not(.tour)");
+      const style = splash && splash.getClientRects().length > 0 ? getComputedStyle(splash) : null;
+      const busy = (style && style.visibility !== "hidden" && Number(style.opacity) > 0.6) || document.querySelector("dialog[open]:not(.tour)");
       if (busy || !dialog.current) return;
       window.clearInterval(timer);
       if (!dialog.current.open) dialog.current.showModal();
       setOpen(true);
-    }, 250);
+    }, 80);
     return () => window.clearInterval(timer);
   }, []);
 
@@ -162,35 +174,65 @@ export function FirstMinuteTour({ namespace, view, editing, customize, guest = f
     else if (!settling.current) end("left");
   });
 
-  // Follow the target every frame while the step shows: scrolling, resizing and views moving.
+  // Each step: wait for the target to stop moving (a view sliding in, Customize opening), scroll it
+  // into view once, and glide the ring and callout straight to where it will land. After that they
+  // follow the target every frame, through scrolling and resizing.
   useEffect(() => {
-    if (!open || !stop.targets.length) return;
-    let frame = 0, revealed = false;
+    if (!open) return;
+    const phone = window.matchMedia(phoneWidth).matches;
+    const dockStop = stop.targets.some((selector) => selector.includes('data-tour="dock-'));
+    let frame = 0, phase: "settling" | "scrolling" | "following" = "settling", still = 0, last = NaN, goal = 0, waited = 0, glide = 0;
+    const show = (rect: Box, target: Element) => {
+      const area = freeArea(target, callout.current!, phone, phone && dockStop);
+      // Outline only the part of a tall target that's on screen, so the ring's edges stay visible.
+      const top = Math.max(rect.top, area.top - 6), bottom = Math.min(rect.top + rect.height, area.bottom + 6);
+      const next = bottom - top > 48 && !target.closest(".workspace-header, .os-dock-layer") ? { ...rect, top, height: bottom - top } : rect;
+      setBox((current) => sameBox(current, next) ? current : next);
+      const spot = phone ? {} : place(rect, callout.current!, area.top);
+      setPosition((current) => current.top === spot.top && current.left === spot.left ? current : spot);
+    };
     const tick = () => {
+      setUp(phone && dockStop);
+      if (!stop.targets.length) { setBox(null); setPosition({}); setGliding(false); return; }
+      frame = requestAnimationFrame(tick);
       const found = stop.targets.map((selector) => document.querySelector(selector)).findIndex((element) => element && element.getClientRects().length > 0);
       const target = found >= 0 ? document.querySelector(stop.targets[found])! : null;
-      if (target) {
-        setFallback(found > 0);
-        setUp(window.matchMedia(phoneWidth).matches && target.getBoundingClientRect().top > window.innerHeight * 0.55);
-        if (!revealed) { revealed = true; reveal(target, callout.current); }
-        const rect = target.getBoundingClientRect();
-        const next = { top: rect.top, left: rect.left, width: rect.width, height: rect.height };
-        setBox((current) => sameBox(current, next) ? current : next);
-        // On wider screens the callout glides to sit beside the target; on a phone it stays docked.
-        const spot = callout.current && !window.matchMedia(phoneWidth).matches ? place(next, callout.current) : {};
-        setPosition((current) => current.top === spot.top && current.left === spot.left ? current : spot);
+      if (!target || !callout.current) return;
+      setFallback(found > 0);
+      const { top, left, width, height } = target.getBoundingClientRect();
+      const rect = { top, left, width, height };
+      if (phase === "settling") {
+        still = Math.abs(top - last) < 0.5 ? still + 1 : 0;
+        last = top;
+        if (still < 3) return;
+        const area = freeArea(target, callout.current, phone, phone && dockStop);
+        const delta = scrollFor(target, rect, area, callout.current, phone);
+        // The ring heads for where the target will be once the page has scrolled. The header stays
+        // put while the page scrolls, though on a phone it slides back in if it had tucked away.
+        const header = target.closest(".workspace-header");
+        show({ ...rect, top: header ? rect.top - Math.min(0, header.getBoundingClientRect().top) : rect.top - delta }, target);
+        goal = window.scrollY + delta;
+        if (Math.abs(delta) < 1) { phase = "following"; return; }
+        window.scrollTo({ top: goal, behavior: reducedMotion() ? "instant" : "smooth" });
+        phase = "scrolling"; last = window.scrollY; waited = 0;
+        return;
       }
-      frame = requestAnimationFrame(tick);
+      if (phase === "scrolling") {
+        waited = Math.abs(window.scrollY - last) < 0.5 ? waited + 1 : 0;
+        last = window.scrollY;
+        // Some browsers drop a smooth scroll; if the page stops short, finish it in one go.
+        if (Math.abs(window.scrollY - goal) < 1 || waited > 8) {
+          if (Math.abs(window.scrollY - goal) >= 1) window.scrollTo({ top: goal, behavior: "instant" });
+          phase = "following";
+        }
+        return;
+      }
+      if (!glide) glide = window.setTimeout(() => setGliding(false), 420);
+      show(rect, target);
     };
     frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
+    return () => { cancelAnimationFrame(frame); window.clearTimeout(glide); };
   }, [open, index]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => {
-    if (!gliding) return;
-    const timer = window.setTimeout(() => setGliding(false), 450);
-    return () => window.clearTimeout(timer);
-  }, [gliding, index]);
 
   // Each step's heading takes focus as it arrives, so it's read out with its place in the tour.
   useEffect(() => { if (open) dialog.current?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true }); }, [open, index]);
@@ -200,7 +242,7 @@ export function FirstMinuteTour({ namespace, view, editing, customize, guest = f
   return <dialog ref={dialog} className={`tour ${gliding ? "is-gliding" : ""}`} aria-labelledby="tour-title" aria-describedby="tour-progress tour-body"
     onCancel={(event) => { event.preventDefault(); end("dismissed"); }}>
     {ring ? <div className="tour-ring" style={ring} aria-hidden="true" /> : <div className="tour-dim" aria-hidden="true" />}
-    <div ref={callout} className={`tour-callout ${box ? "is-placed" : ""} ${up ? "is-up" : ""} ${guest && index === 0 ? "is-welcome" : ""}`} style={position}>
+    <div ref={callout} className={`tour-callout ${box ? "is-placed" : ""} ${stop.targets.length ? "is-pointing" : ""} ${up ? "is-up" : ""} ${guest && index === 0 ? "is-welcome" : ""}`} style={position}>
       <span className="tour-guide" aria-hidden="true"><BrandMark /></span>
       <div className="tour-copy" key={step}>
         <p id="tour-progress" className={index ? "tour-progress" : "sr-only"}>{index ? `Step ${index} of ${total}` : "Tour invitation"}</p>

@@ -1264,6 +1264,8 @@ dialog, .customize-dialog, .search-results, .notice-list, .syllabus-dates { over
 .tour-copy { min-width: 0; flex: 1; animation: tour-fade 260ms ease both; }
 .tour-progress { margin: 0 0 4px; font-size: 11px; font-weight: 600; letter-spacing: .02em; color: var(--muted); }
 .tour-copy h2 { margin: 0; font-family: var(--font-lora), Georgia, serif; font-size: 19px; line-height: 1.25; outline: none; }
+/* The heading takes focus only so each step is read out; it isn't something to press, so no focus ring. */
+.tour-copy h2:focus-visible { outline: none !important; }
 .tour-copy #tour-body { margin: 6px 0 12px; font-size: 13px; line-height: 1.6; color: var(--muted); }
 .tour-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 10px; }
 .tour-actions .button.dark { margin-left: 4px; }
@@ -1274,9 +1276,19 @@ dialog, .customize-dialog, .search-results, .notice-list, .syllabus-dates { over
   /* Room to scroll the last widget clear of the docked callout. */
   html:has(dialog.tour[open]) .os-body { padding-bottom: calc(var(--dock-height) + 260px); }
   .tour-callout.is-up { top: calc(12px + env(safe-area-inset-top)); bottom: auto; }
+  /* With nothing to point at (the welcome), the card sits in the middle, like any other sheet. */
+  .tour-callout:not(.is-pointing) { top: 50%; bottom: auto; translate: 0 -50%; }
+  .tour-callout { animation: tour-dock 320ms var(--ease-out) both; }
+  .tour-callout.is-up { animation-name: tour-dock-up; }
+  .tour-callout.is-welcome .tour-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tour-callout.is-welcome .tour-actions .button { width: 100%; justify-content: center; margin: 0; }
+  .tour-callout.is-welcome .tour-actions .button.dark { order: -1; grid-column: 1 / -1; min-height: 44px; }
+  .tour-callout.is-welcome .tour-actions .text-button { order: 1; justify-self: center; }
 }
+@keyframes tour-dock { from { opacity: 0; transform: translateY(18px); } }
+@keyframes tour-dock-up { from { opacity: 0; transform: translateY(-18px); } }
 @media (prefers-reduced-motion: reduce) {
-  .tour-dim, .tour-guide, .tour-guide .brand-petals, .tour-guide .brand-petal, .tour-copy { animation: none; }
+  .tour-dim, .tour-guide, .tour-guide .brand-petals, .tour-guide .brand-petal, .tour-copy, .tour-callout { animation: none; }
   .tour-ring, .tour.is-gliding .tour-ring, .tour.is-gliding .tour-callout { animation: none; transition: none; }
 }
 
