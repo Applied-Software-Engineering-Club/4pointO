@@ -53,6 +53,27 @@ test("customize switches a widget off and back on", async ({ page }) => {
   await expect(toolbox).toHaveCount(0);
 });
 
+test("the day in a sentence, and the weeks ahead with the busiest one picked", async ({ page }) => {
+  const brief = page.locator(".daily-brief .sr-only");
+  await expect(brief).toHaveText("3 things are due today, starting with Probability practice at 5 PM. CS 147 Midterm 2 is on Friday.");
+  await card(page, "priorities").getByRole("checkbox", { name: "Mark Probability practice complete" }).click();
+  await expect(brief).toHaveText("2 things are due today, starting with Cache simulator at 6 PM. CS 147 Midterm 2 is on Friday.");
+
+  const weeks = page.locator(".weeks-ahead");
+  await expect(weeks.getByRole("listitem")).toHaveCount(9);
+  await expect(weeks.getByRole("heading")).toHaveText("Week of Dec 14Busiest");
+  await expect(weeks.locator("p")).toContainText("3 exams");
+  await weeks.getByRole("button", { name: /^This week,/ }).click();
+  await expect(weeks.getByRole("button", { name: /^This week,/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(weeks.getByRole("heading")).toHaveText("This week");
+  await expect(weeks.locator("p")).toContainText("1 exam and 3 other assignments");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  await tab(page, "Academic").click();
+  await expect(weeks).toHaveCount(0);
+  await expect(page.locator(".daily-brief")).toHaveCount(0);
+});
+
 test("do next keeps the week's exam in view and moves up when one is ticked off", async ({ page }) => {
   const picks = card(page, "priorities").getByRole("listitem");
   await expect(picks).toHaveCount(3);

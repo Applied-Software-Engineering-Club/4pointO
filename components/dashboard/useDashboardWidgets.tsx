@@ -85,7 +85,6 @@ export function useDashboardWidgets({ data, preview, space, studyMode, setStudyM
   const semesterGpa = useCountUp(shown.semesterGpa);
   const upcoming = assignments.filter((task) => !task.completed);
   const completed = assignments.filter((task) => task.completed);
-  const todayTasks = upcoming.filter((task) => task.dueDate?.slice(0, 10) === data.date).length;
   const todayClasses = shown.events.filter((event) => event.day === (parseISO(data.date).getDay() + 6) % 7 && event.kind === "class").length;
   const weekStart = startOfWeek(parseISO(data.date), { weekStartsOn: 1 });
   const selectedDate = addDays(weekStart, selectedDay);
@@ -159,5 +158,5 @@ export function useDashboardWidgets({ data, preview, space, studyMode, setStudyM
     finals: <FinalsWidget courses={shown.courses} />,
     focus: <FocusTimer studyMode={studyMode} onStudyMode={() => setStudyMode(!studyMode)} />,
   };
-  return { content, shown, todayTasks, todayClasses, namespace };
+  return { content, shown, assignments, todayClasses, namespace };
 }

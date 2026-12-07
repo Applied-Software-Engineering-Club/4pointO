@@ -29,6 +29,16 @@ export const demoDashboard: DashboardData = {
     { id: "demo-task-4", title: "Ethics response", course: "PHIL 134", dueDate: "2026-10-18T09:00:00", completed: true },
     { id: "demo-task-5", title: "Eigenvalues worksheet", course: "MATH 129A", dueDate: "2026-10-21T23:59:00", completed: false },
     { id: "demo-task-6", title: "Midterm 2", course: "CS 147", dueDate: "2026-10-23T10:30:00", completed: false },
+    // The rest of the term, so the weeks ahead have a shape: a busy start of November, finals in December.
+    { id: "demo-task-7", title: "Problem set 6", course: "MATH 129A", dueDate: "2026-10-28T23:59:00", completed: false },
+    { id: "demo-task-8", title: "Term paper draft", course: "PHIL 134", dueDate: "2026-11-03T23:59:00", completed: false },
+    { id: "demo-task-9", title: "Midterm", course: "STAT 95", dueDate: "2026-11-05T13:30:00", completed: false },
+    { id: "demo-task-10", title: "Shortest paths project", course: "CS 146", dueDate: "2026-11-06T23:59:00", completed: false },
+    { id: "demo-task-11", title: "Problem set 8", course: "MATH 129A", dueDate: "2026-11-18T23:59:00", completed: false },
+    { id: "demo-task-12", title: "Pipelined CPU project", course: "CS 147", dueDate: "2026-12-04T23:59:00", completed: false },
+    { id: "demo-task-13", title: "Final exam", course: "CS 146", dueDate: "2026-12-14T09:45:00", completed: false },
+    { id: "demo-task-14", title: "Final exam", course: "MATH 129A", dueDate: "2026-12-15T07:15:00", completed: false },
+    { id: "demo-task-15", title: "Final exam", course: "CS 147", dueDate: "2026-12-16T09:45:00", completed: false },
   ],
   events: [
     { id: "demo-event-1", title: "Algorithms · MacQuarrie 225", day: 0, start: 600, end: 675, kind: "class" },

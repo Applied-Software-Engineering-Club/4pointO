@@ -18,6 +18,10 @@ import { GetStarted } from "./GetStarted";
 import { useLocalPreference } from "./useLocalPreference";
 import { openAuth } from "../os/auth";
 import { FirstMinuteTour } from "./FirstMinuteTour";
+import { dailyBrief } from "./brief";
+import { gradingKey, isGradingStore, type GradingStore } from "./finals";
+import { weeksAhead } from "./weeks";
+import { WeeksAhead } from "./WeeksAhead";
 import { isTourState, tourEvent, tourKey, tourReplayKey, type TourState } from "../os/tour";
 
 function greeting(hour: number) {
@@ -26,6 +30,7 @@ function greeting(hour: number) {
 const isBoolean = (value: unknown): value is boolean => typeof value === "boolean";
 const isTourPreference = (value: unknown): value is TourState | "none" => value === "none" || isTourState(value);
 const noSubscribe = () => () => {};
+const noGrading: GradingStore = {};
 /** A visitor's welcome shows once per visit (this tab's session), not once per device. */
 const visitorWelcomeKey = "4pointo.welcomed";
 function readVisitorWelcomed() { try { return sessionStorage.getItem(visitorWelcomeKey) === "1"; } catch { return false; } }
@@ -81,7 +86,7 @@ export function Dashboard({ data, preview, sample = false, mode, hour }: { data:
     else { setStudyMode(false); setEditing((value) => !value); }
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []));
-  const { content, shown, todayTasks, todayClasses, namespace } = useDashboardWidgets({ data, preview: preview || sample, space: preview ? "demo" : sample ? "sample" : "personal", studyMode, setStudyMode, empty, setEmpty });
+  const { content, shown, assignments, todayClasses, namespace } = useDashboardWidgets({ data, preview: preview || sample, space: preview ? "demo" : sample ? "sample" : "personal", studyMode, setStudyMode, empty, setEmpty });
   // Setup shows on a new account's first visits until it's finished or skipped. In the demo, the
   // empty desktop is a new account, so it shows there too. It waits for the page to load, which
   // knows whether this device already put it away.
@@ -119,10 +124,15 @@ export function Dashboard({ data, preview, sample = false, mode, hour }: { data:
     return () => window.removeEventListener(tourEvent, replay);
   }, [tourUser, pathname]);
   const inviting = Boolean(tourUser) && (sample ? !visitorWelcomed && !welcomedNow : tourState === "eligible") && loaded && !mode && !showSetup && !studyMode && !editing && view === "overview" && pathname === "/";
+  // The day in a sentence or two, and the weeks ahead, on Overview only.
+  const [grading] = useLocalPreference(gradingKey, noGrading, isGradingStore);
+  const briefing = !studyMode && view === "overview" && (Boolean(shown.name) || shown.courses.length > 0 || assignments.length > 0);
+  const brief = briefing ? dailyBrief({ assignments, courses: shown.courses, grading, today: data.date, classesToday: todayClasses }) : "";
+  const weeks = briefing ? weeksAhead(assignments, data.date) : [];
   const customize = useCallback((on: boolean) => { if (on) { setStudyMode(false); setEditing(true); } else setEditing(false); }, []);
   return <main id="main-content" className={`dashboard ${studyMode ? "is-studying" : ""} ${switched ? "is-settled" : ""}`} onPointerMove={spotlight}>
     {sample && <div className="sample-banner" role="note"><p><strong>This is a sample</strong><span aria-hidden="true"> · </span><span>Sign up to make it yours</span></p><button type="button" className="button dark" onClick={() => openAuth("sign-up")}>Sign up</button></div>}
-    <div className="greeting-row"><div><h1 key={String(studyMode)}><RevealText text={shown.name ? `${greeting(hour)}, ${shown.name}` : greeting(hour)} />{!studyMode && view === "overview" && (shown.name || shown.courses.length > 0) && <span className="greeting-detail"><RevealText text={`${todayClasses} ${todayClasses === 1 ? "class" : "classes"}, ${todayTasks} ${todayTasks === 1 ? "assignment" : "assignments"} today`} delay={3} /></span>}</h1></div>{!editing && <div className="greeting-actions"><button className="button" onClick={() => { setStudyMode(false); setEditing(true); }}><Icon name="sliders" />Customize</button></div>}</div>
+    <div className="greeting-row"><div className="greeting-copy"><h1 key={String(studyMode)}><RevealText text={shown.name ? `${greeting(hour)}, ${shown.name}` : greeting(hour)} /></h1>{brief && <p className="daily-brief"><RevealText text={brief} delay={3} /></p>}</div>{weeks.length > 0 && <WeeksAhead weeks={weeks} />}{!editing && <div className="greeting-actions"><button className="button" onClick={() => { setStudyMode(false); setEditing(true); }}><Icon name="sliders" />Customize</button></div>}</div>
     {data.notice && <p className="data-notice" role="status">{data.notice}</p>}
     {showSetup && <GetStarted actions={preview ? demoSetup : liveSetup} demo={preview} onImported={() => { if (!preview) router.refresh(); }} onClose={closeSetup} />}
     {studyMode && <p className="study-mode-status" role="status">Study mode is on <button className="text-button" onClick={() => setStudyMode(false)}>Turn off</button></p>}
