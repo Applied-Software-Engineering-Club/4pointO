@@ -37,7 +37,7 @@ The user wants 4pointO to look less like generic AI-made design ahead of the SJS
 
 ## The design
 
-**Type.** One display serif used only for page titles and the daily sentence; one sans for everything else; tabular numbers for figures. A fixed scale of five text sizes (my call: 12, 13.5, 15, 20, 30 px equivalents as `--text-xs` … `--text-xl`, plus the greeting's clamp), with the small-print floor kept. My call on faces: replace Plus Jakarta Sans and Lora with IBM Plex Sans (body, tabular figures, academic/institutional feel) and Newsreader (display), both via `next/font/google`.
+**Type.** One display serif used only for page titles and the daily sentence; one sans for everything else; tabular numbers for figures. A fixed scale of five text sizes (my call: 11.5, 12.5, 14, 19, 28 px as `--text-xs` … `--text-xl`, plus the greeting's clamp; kept close to today's sizes so dense widgets don't overflow), with the small-print floor kept. My call on faces: replace Plus Jakarta Sans and Lora with IBM Plex Sans (body, tabular figures, academic/institutional feel) and Newsreader (display), both via `next/font/google`.
 
 **Shape and color.** Three radii (`--radius-sm` 8px for controls, `--radius-md` 14px for panels, `--radius-full` for avatars and dots only). Desktop sections are split by headings and hairlines rather than floating shadowed cards; widgets sit on one shared surface panel per column. One accent (a deep blue, close to SJSU blue) for links, selection and the primary state; status colors (late, today, exam) stay but only on small marks, never as whole-card fills.
 
