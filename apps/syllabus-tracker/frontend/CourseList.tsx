@@ -734,7 +734,7 @@ export function CourseList() {
   return (
     <section aria-label="Current courses" className="pane-section">
       <div className="pane-heading">
-        <div><h1>Your classes</h1></div>
+        <div><h2>Your classes</h2></div>
         <button
           type="button"
           className="button"

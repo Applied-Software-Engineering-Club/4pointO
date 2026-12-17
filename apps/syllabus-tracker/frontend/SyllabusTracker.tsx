@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ToolHeader } from "@/components/os/ToolHeader";
 import { Calendar } from "./Calendar";
 import { CourseList } from "./CourseList";
 import { TodoList } from "./TodoList";
@@ -15,11 +16,13 @@ export function SyllabusTracker({ initialTab = "Classes" }: { initialTab?: Tab }
 
   return (
     <main className="app-pane">
-      <div role="tablist" aria-label="Courses views" className="pill-tabs">
-        {tabs.map((name) => (
-          <button key={name} type="button" role="tab" aria-selected={tab === name} onClick={() => setTab(name)}>{name}</button>
-        ))}
-      </div>
+      <ToolHeader title="Courses" purpose="Your classes, assignments and week.">
+        <div role="tablist" aria-label="Courses views" className="tabs">
+          {tabs.map((name) => (
+            <button key={name} type="button" role="tab" aria-selected={tab === name} onClick={() => setTab(name)}>{name}</button>
+          ))}
+        </div>
+      </ToolHeader>
       {tab === "Calendar" ? (
         <div role="tabpanel" aria-label="Calendar">
           <Calendar />

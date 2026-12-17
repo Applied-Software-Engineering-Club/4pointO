@@ -151,3 +151,59 @@ test("opening a second app from the dock replaces the first, so closing it retur
   await expect(page).toHaveURL(/\/$/);
   await expect(windows).toHaveCount(0);
 });
+
+test("every tab bar uses the one tab style", async ({ page }) => {
+  test.slow(); // Opens four pages.
+  const bars: [string, string][] = [
+    ["/", 'nav[aria-label="Workspace"]'],
+    ["/syllabus-tracker", '[aria-label="Courses views"]'],
+    ["/gpa-calc", '[aria-label="Grades views"]'],
+    ["/course-planner", '[aria-label="Degree views"]'],
+  ];
+  for (const [url, selector] of bars) {
+    await page.goto(url);
+    const bar = page.locator(selector);
+    await expect(bar).toHaveClass(/\btabs\b/);
+    // The current tab is underlined in the accent; the others aren't underlined at all.
+    const colors = await bar.evaluate((el) => {
+      const probe = document.createElement("span");
+      document.body.append(probe);
+      // In the header the tabs sit on the wallpaper, so they use the wallpaper's ink instead.
+      probe.style.color = el.matches(".workspace-tabs") ? "var(--on-wall)" : "var(--accent)";
+      const accent = getComputedStyle(probe).color;
+      probe.remove();
+      const items = [...el.querySelectorAll<HTMLElement>(":scope > a, :scope > button")];
+      const isCurrent = (item: HTMLElement) => item.matches('[aria-current], [aria-selected="true"], [aria-pressed="true"]');
+      const line = (item: HTMLElement) => getComputedStyle(item).borderBottomColor;
+      return { accent, current: items.filter(isCurrent).map(line), others: items.filter((item) => !isCurrent(item)).map(line) };
+    });
+    expect(colors.current, url).toEqual([colors.accent]);
+    for (const other of colors.others) expect(other, url).toBe("rgba(0, 0, 0, 0)");
+  }
+});
+
+test("every tool has the window frame and the same header", async ({ page }) => {
+  test.slow(); // Opens three pages.
+  for (const [url, title] of [["/syllabus-tracker", "Courses"], ["/gpa-calc", "Grades"], ["/course-planner", "Degree"]]) {
+    await page.goto(url);
+    await expect(page.getByRole("link", { name: "Close and return to your desktop" }), url).toBeVisible();
+    await expect(page.locator(".tool-header h1"), url).toHaveText(title);
+    await expect(page.locator(".tool-header p"), url).not.toBeEmpty();
+    await expect(page.getByRole("heading", { level: 1 }), url).toHaveCount(1);
+  }
+});
+
+test("the shared look keeps page titles, the focus timer and switches the right shape", async ({ page, isMobile }) => {
+  // Pages outside the tools keep a full-size title.
+  await page.goto("/privacy");
+  await expect(page.getByRole("heading", { level: 1, name: "Privacy" })).toHaveCSS("font-size", "28px");
+  // The focus timer keeps its size on the desktop.
+  if (!isMobile) {
+    await page.goto("/?view=personal");
+    await expect(page.locator(".timer-value").first()).toHaveCSS("font-size", "25px");
+  }
+  // Switches are a full pill, like their round knob.
+  await page.goto("/");
+  await page.getByRole("button", { name: "Customize" }).click();
+  await expect(page.locator(".toggle").first()).toHaveCSS("border-radius", "999px");
+});

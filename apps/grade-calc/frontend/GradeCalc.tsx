@@ -878,7 +878,7 @@ export function GradeCalc({ embedded = false }: { embedded?: boolean }) {
     <>
       <div className="pane-heading">
         <div>
-          <h1>Grade calculator</h1>
+          <h2>Grade calculator</h2>
           <p>Open a class to work out its grade from your assignment scores.</p>
         </div>
         {status === "ready" ? (

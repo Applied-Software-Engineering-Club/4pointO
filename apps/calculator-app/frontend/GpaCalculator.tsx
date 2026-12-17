@@ -253,7 +253,7 @@ export function GpaCalculator({ courses: loadedCourses, preview = false, onCours
         <div className="gpa-stat summary-green"><span>Overall GPA</span><strong>{gpaText(cgpaResult.gpa)}</strong><small>{unitsText(cgpaResult.units)}</small></div>
       </div>
       <div className="grades-heading">
-        <h1>Your classes</h1>
+        <h2>Your classes</h2>
         <div className="grades-actions">
           <button type="button" className="button" aria-pressed={editing} disabled={savingEdits} onClick={toggleEditing}>
             {savingEdits ? "Saving…" : editing ? "Done" : "Edit"}
