@@ -9,18 +9,8 @@ import { emptyDashboard, type DashboardData } from "./model";
 import { accountFirstName } from "@/utils/auth/accountName";
 import { getCanvasStatus } from "@/apps/syllabus-tracker/backend/canvas/actions";
 import { nextClassFrom } from "./nextClass";
+import { courseDays } from "@/apps/syllabus-tracker/backend/courses/meetingTimes";
 
-const weekdayNumbers: Record<string, number> = {
-  mon: 0, monday: 0, tue: 1, tues: 1, tuesday: 1, wed: 2, wednesday: 2,
-  thu: 3, thurs: 3, thursday: 3, fri: 4, friday: 4, sat: 5, saturday: 5, sun: 6, sunday: 6,
-};
-function courseDays(value: string) {
-  const compact: Record<string, number[]> = { mwf: [0, 2, 4], mw: [0, 2], tth: [1, 3], tr: [1, 3] };
-  if (compact[value.toLowerCase()]) return compact[value.toLowerCase()];
-  const tokens = value.toLowerCase().split(/[\s,/;&]+/).filter(Boolean);
-  // Free-form strings are accepted by the original form. Ignore ambiguous schedules.
-  return tokens.length && tokens.every((token) => token in weekdayNumbers) ? tokens.map((token) => weekdayNumbers[token]) : [];
-}
 function minutes(value: string) {
   if (!/^\d{2}:\d{2}(?::\d{2})?$/.test(value)) return null;
   const [hour, minute] = value.split(":").map(Number);

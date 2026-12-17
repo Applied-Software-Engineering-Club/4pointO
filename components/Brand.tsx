@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 
 /** Six traced petals around a coral core. Shapes and fills are original artwork: never recolor. */
-const petals = [
+export const petals = [
   { d: "M17 15V6l4-6 4 6v10Z", fill: "#3AAC6B" },
   { d: "m27 16 10-4 3 9-13 5Z", fill: "#FEBC4A" },
   { d: "m26 28 8 8-1 6-12-9Z", fill: "#C44681" },

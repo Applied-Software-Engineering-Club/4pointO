@@ -9,6 +9,47 @@ import {
   type UserCourseDraft,
 } from "@/apps/syllabus-tracker/backend/courses/userCourse";
 import { useCoursesSource } from "./source";
+import { inviteHref } from "@/apps/syllabus-tracker/backend/courses/invite";
+
+/**
+ * Sends classmates a link that adds this class for them (see app/join). On a phone it opens the
+ * share sheet; elsewhere it copies the link. If neither works, the link shows to copy by hand.
+ */
+function InviteClassmates({ course }: { course: UserCourse }) {
+  const [state, setState] = useState<"idle" | "copied" | "manual">("idle");
+  const [link, setLink] = useState("");
+  async function share() {
+    const url = new URL(inviteHref(course), window.location.origin).toString();
+    setLink(url);
+    try {
+      if (navigator.share && window.matchMedia("(pointer: coarse)").matches) {
+        await navigator.share({ title: `${course.courseNumber} on 4pointO`, text: `I'm keeping track of ${course.courseNumber} on 4pointO. Add it here:`, url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      setState("copied");
+    } catch (caught) {
+      if (!(caught instanceof Error && caught.name === "AbortError")) setState("manual");
+    }
+  }
+  return (
+    <div className="mt-5 rounded-xl border border-neutral-200 p-3">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm text-neutral-600">Taking this with friends? Send them a link that adds {course.courseNumber} for them.</p>
+        <button type="button" onClick={() => void share()} className="shrink-0 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-900 hover:bg-neutral-50">
+          Invite classmates
+        </button>
+      </div>
+      {state === "copied" ? <p role="status" className="mt-2 text-sm text-emerald-700">Link copied. Paste it in your class group chat.</p> : null}
+      {state === "manual" ? (
+        <label className="mt-2 block text-sm text-neutral-600">
+          Copy this link
+          <input readOnly value={link} onFocus={(event) => event.target.select()} className="mt-1 w-full rounded-lg border border-neutral-300 px-2 py-1.5 text-sm text-neutral-900" />
+        </label>
+      ) : null}
+    </div>
+  );
+}
 
 type Progress = {
   label: string;
@@ -332,6 +373,9 @@ function CourseDetails({
           ) : null}
           <Detail label="Prerequisites" value={course.prerequisites} />
         </dl>
+
+        {/* The sample student's classes are made up, so there's nothing real to share. */}
+        {source.sample ? null : <InviteClassmates course={course} />}
 
         <div className="mt-6">
           <ProgressControls value={progress} onChange={setProgress} />
