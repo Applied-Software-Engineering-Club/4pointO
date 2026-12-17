@@ -179,3 +179,13 @@ test("every tab bar uses the one tab style", async ({ page }) => {
     for (const other of colors.others) expect(other, url).toBe("rgba(0, 0, 0, 0)");
   }
 });
+
+test("every tool has the window frame and the same header", async ({ page }) => {
+  for (const [url, title] of [["/syllabus-tracker", "Courses"], ["/gpa-calc", "Grades"], ["/course-planner", "Degree"]]) {
+    await page.goto(url);
+    await expect(page.getByRole("link", { name: "Close and return to your desktop" }), url).toBeVisible();
+    await expect(page.locator(".tool-header h1"), url).toHaveText(title);
+    await expect(page.locator(".tool-header p"), url).not.toBeEmpty();
+    await expect(page.getByRole("heading", { level: 1 }), url).toHaveCount(1);
+  }
+});

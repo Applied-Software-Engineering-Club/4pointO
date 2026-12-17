@@ -1355,8 +1355,6 @@ dialog, .customize-dialog, .search-results, .notice-list, .syllabus-dates { over
 
 /* ───────────────────────── Profs: the full search, in the Overview widget's look ───────────────────────── */
 .profs-app { flex: 1; padding: 24px; color: var(--foreground); }
-.profs-app h1 { margin: 0; font-family: var(--font-lora), Georgia, serif; font-size: var(--text-xl); font-weight: 600; }
-.profs-lede { margin: 4px 0 16px; font-size: var(--text-sm); color: var(--muted); }
 .profs-search { max-width: 560px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
 .profs-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 150px) auto; gap: 8px; align-items: center; }
 .profs-form .button { white-space: nowrap; }
@@ -1392,12 +1390,11 @@ html[data-scene="paper"] { --wall-base: #e4e0d8; --wall-a: #dcd7cd; --wall-b: #e
 
 /* ───────────────────────── Grades: two tabs, Bring in grades up front ───────────────────────── */
 .grades-app { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 32px 120px; animation: workspace-enter 240ms ease; }
-.grades-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--border); }
 .grades-import-button { min-height: 44px; padding: 10px 22px; font-size: var(--text-sm); gap: 9px; }
 .grades-import-button .icon { width: 17px; height: 17px; }
 .grades-import-status:not(:empty) { margin-top: 16px; }
 .grades-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 30px 0 14px; }
-.grades-heading h1 { font-family: var(--font-lora), Georgia, serif; font-size: var(--text-xl); font-weight: 600; letter-spacing: -.5px; }
+.grades-heading h2 { font-family: var(--font-lora), Georgia, serif; font-size: var(--text-lg); font-weight: 600; letter-spacing: -.5px; }
 .grades-heading p { margin-top: 6px; font-size: var(--text-sm); color: var(--muted); }
 .grades-actions { display: flex; align-items: center; gap: 8px; }
 .grades-actions .button { min-height: 36px; }
@@ -1459,7 +1456,6 @@ html[data-daypart="night"] .gpa-scale-track { background: #ffffff1f; }
 html[data-daypart="night"] .comparison-numbers small { background: #ffffff1a; }
 @media (max-width: 560px) {
   .grades-app { padding: 0 16px 140px; }
-  .grades-bar { gap: 10px; }
   .grades-import-button { min-height: 40px; padding: 9px 14px; font-size: var(--text-sm); }
   .gpa-pair, .gpa-comparison { gap: 10px; }
   .gpa-stat, .gpa-summary { padding: 16px; border-radius: var(--radius-md); }
@@ -1481,8 +1477,15 @@ html[data-daypart="night"] .comparison-numbers small { background: #ffffff1a; }
 .app-pane { width: 100%; max-width: 1080px; margin: 0 auto; padding: 24px 32px 120px; }
 .pane-section { margin-top: 26px; }
 .pane-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
-.app-pane > .pane-heading { margin: 6px 0 22px; }
-.pane-heading h1, .pane-title { font-family: var(--font-lora), Georgia, serif; font-size: var(--text-xl); font-weight: 600; letter-spacing: -.5px; color: var(--foreground); }
+/* Every tool opens the same way: its name, one line on what it's for, the main action, its tabs. */
+.tool-header { margin: 6px 0 24px; border-bottom: 1px solid var(--border); }
+.tool-header-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: 14px; }
+.tool-header h1 { margin: 0; font-family: var(--font-lora), Georgia, serif; font-size: var(--text-xl); font-weight: 600; letter-spacing: -.5px; color: var(--foreground); }
+.tool-header p { margin: 6px 0 0; font-size: var(--text-sm); color: var(--muted); }
+.tool-header .tabs { margin-bottom: -1px; }
+.grades-app > .tool-header, .profs-app > .tool-header { margin-top: 24px; }
+@media (max-width: 700px) { .tool-header-row { flex-wrap: wrap; align-items: center; } }
+.pane-heading h2, .pane-title { font-family: var(--font-lora), Georgia, serif; font-size: var(--text-lg); font-weight: 600; letter-spacing: -.5px; color: var(--foreground); }
 .pane-title { font-size: var(--text-lg); }
 .pane-heading p { margin-top: 6px; font-size: var(--text-sm); color: var(--muted); }
 .pane-heading .button { min-height: 36px; }

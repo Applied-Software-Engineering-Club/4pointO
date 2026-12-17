@@ -8,6 +8,7 @@ import { auditDegree, type DegreeProgram } from "@/apps/course-planner/backend/d
 import csProgram from "@/utils/data/programs/computer-science-bs.json";
 import { DegreeChecklist } from "./DegreeChecklist";
 import { Icon } from "@/components/dashboard/Icon";
+import { ToolHeader } from "@/components/os/ToolHeader";
 import { searchDemoCourses } from "@/utils/demo/fixtures";
 
 function unitsLabel(course: CatalogCourse) {
@@ -191,18 +192,14 @@ export function CoursePlanner({ taken, demoSearch = false }: { taken?: Transcrip
   );
   return (
     <main className="app-pane">
-      <div className="pane-heading">
-        <div>
-          <h1>Degree</h1>
-          <p>Plan your next classes and see what’s left for your degree.</p>
+      <ToolHeader title="Degree" purpose="Plan your next classes and see what’s left for your degree."
+        action={<button type="button" className="button dark pane-primary" onClick={openTranscriptModal}><Icon name="import" />Upload transcript</button>}>
+        <div role="tablist" aria-label="Degree views" className="tabs">
+          {recordTabs.map((name) => (
+            <button key={name} type="button" role="tab" id={tabId(name)} aria-selected={recordTab === name} aria-controls={panelId(name)} onClick={() => setRecordTab(name)}>{name}</button>
+          ))}
         </div>
-        <button type="button" className="button dark pane-primary" onClick={openTranscriptModal}><Icon name="import" />Upload transcript</button>
-      </div>
-      <div role="tablist" aria-label="Degree views" className="tabs">
-        {recordTabs.map((name) => (
-          <button key={name} type="button" role="tab" id={tabId(name)} aria-selected={recordTab === name} aria-controls={panelId(name)} onClick={() => setRecordTab(name)}>{name}</button>
-        ))}
-      </div>
+      </ToolHeader>
       {recordTab === "Plan" ? (
         <section id={panelId("Plan")} role="tabpanel" aria-labelledby={tabId("Plan")} className="pane-section">
           <form className="pane-search" role="search" onSubmit={runSearch}>

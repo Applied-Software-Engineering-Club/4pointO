@@ -12,6 +12,7 @@ import { GradeCalc } from "@/apps/grade-calc/frontend";
 import { SampleCourses } from "@/apps/syllabus-tracker/frontend/source";
 import type { SampleVisit } from "@/utils/demo/visit";
 import { SampleBanner } from "../os/SampleBanner";
+import { ToolHeader } from "../os/ToolHeader";
 
 const scale: Record<string, number> = { "A+": 4, A: 4, "A-": 3.7, "B+": 3.3, B: 3, "B-": 2.7, "C+": 2.3, C: 2, "C-": 1.7, "D+": 1.3, D: 1, "D-": .7, F: 0 };
 const excluded = ["I", "CR", "NC", "W", "WU"];
@@ -69,20 +70,20 @@ export function GradesWorkspace({ courses: initial, sample, signedIn = false }: 
   ];
   return <main className="grades-app">
     {sample && !sample.preview && <SampleBanner />}
-    <div className="grades-bar">
+    <ToolHeader title="Grades" purpose="Your GPA, what-if grades and the grade calculator."
+      action={<button type="button" className="button dark pane-primary grades-import-button" onClick={() => setImporting(true)}><Icon name="import" />Bring in grades</button>}>
       <nav className="tabs" aria-label="Grades views">
         <button aria-pressed={tab === "grades"} onClick={() => setTab("grades")}>Grades</button>
         <button aria-pressed={tab === "what-if"} onClick={() => setTab("what-if")}>What if</button>
         <button aria-pressed={tab === "calculator"} onClick={() => setTab("calculator")}>Calculator</button>
       </nav>
-      <button type="button" className="button dark grades-import-button" onClick={() => setImporting(true)}><Icon name="import" />Bring in grades</button>
-    </div>
+    </ToolHeader>
     <p className="grades-import-status" role="status">{imported.message}</p>
     {importing && <GradeImport courses={courses} preview={preview} signedIn={signedIn} onSaved={savedImport} onClose={() => setImporting(false)} />}
     {tab === "calculator" ? <section className="grades-calculator" aria-label="Grade calculator">{sample ? <SampleCourses namespace={sample.namespace} today={sample.today}><GradeCalc embedded /></SampleCourses> : <GradeCalc embedded />}</section>
       : tab === "grades" ? <GpaCalculator key={imported.version} courses={courses} preview={preview} onCoursesChange={setCourses} onImport={() => setImporting(true)} /> : <>
       <div className="grades-heading">
-        <div><h1>What if</h1><p>Try other grades for {term}. Nothing changes until you apply them.</p></div>
+        <div><h2>What if</h2><p>Try other grades for {term}. Nothing changes until you apply them.</p></div>
         <div className="grades-actions">{terms.length > 1 && <label className="term-select"><span className="sr-only">Semester</span><select value={term} onChange={(e) => setTerm(e.target.value)}>{terms.map((t) => <option key={t}>{t}</option>)}</select></label>}{changed && <button className="text-button" onClick={reset}>Reset</button>}<button className="button dark" onClick={save} disabled={!changed}>Save scenario</button></div>
       </div>
       <div className="gpa-comparison">{cards.map((item) => <section key={item.title} className={`gpa-summary summary-${item.color}`}>
