@@ -151,3 +151,31 @@ test("opening a second app from the dock replaces the first, so closing it retur
   await expect(page).toHaveURL(/\/$/);
   await expect(windows).toHaveCount(0);
 });
+
+test("every tab bar uses the one tab style", async ({ page }) => {
+  const bars: [string, string][] = [
+    ["/", 'nav[aria-label="Workspace"]'],
+    ["/syllabus-tracker", '[aria-label="Courses views"]'],
+    ["/gpa-calc", '[aria-label="Grades views"]'],
+    ["/course-planner", '[aria-label="Degree views"]'],
+  ];
+  for (const [url, selector] of bars) {
+    await page.goto(url);
+    const bar = page.locator(selector);
+    await expect(bar).toHaveClass(/\btabs\b/);
+    // The current tab is underlined in the accent; the others aren't underlined at all.
+    const colors = await bar.evaluate((el) => {
+      const probe = document.createElement("span");
+      probe.style.color = "var(--accent)";
+      document.body.append(probe);
+      const accent = getComputedStyle(probe).color;
+      probe.remove();
+      const items = [...el.querySelectorAll<HTMLElement>(":scope > a, :scope > button")];
+      const isCurrent = (item: HTMLElement) => item.matches('[aria-current], [aria-selected="true"], [aria-pressed="true"]');
+      const line = (item: HTMLElement) => getComputedStyle(item).borderBottomColor;
+      return { accent, current: items.filter(isCurrent).map(line), others: items.filter((item) => !isCurrent(item)).map(line) };
+    });
+    expect(colors.current, url).toEqual([colors.accent]);
+    for (const other of colors.others) expect(other, url).toBe("rgba(0, 0, 0, 0)");
+  }
+});

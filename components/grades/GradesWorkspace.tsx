@@ -70,7 +70,7 @@ export function GradesWorkspace({ courses: initial, sample, signedIn = false }: 
   return <main className="grades-app">
     {sample && !sample.preview && <SampleBanner />}
     <div className="grades-bar">
-      <nav className="grades-tabs" aria-label="Grades views">
+      <nav className="tabs" aria-label="Grades views">
         <button aria-pressed={tab === "grades"} onClick={() => setTab("grades")}>Grades</button>
         <button aria-pressed={tab === "what-if"} onClick={() => setTab("what-if")}>What if</button>
         <button aria-pressed={tab === "calculator"} onClick={() => setTab("calculator")}>Calculator</button>

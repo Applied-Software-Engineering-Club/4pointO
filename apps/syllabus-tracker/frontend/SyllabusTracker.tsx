@@ -15,7 +15,7 @@ export function SyllabusTracker({ initialTab = "Classes" }: { initialTab?: Tab }
 
   return (
     <main className="app-pane">
-      <div role="tablist" aria-label="Courses views" className="pill-tabs">
+      <div role="tablist" aria-label="Courses views" className="tabs">
         {tabs.map((name) => (
           <button key={name} type="button" role="tab" aria-selected={tab === name} onClick={() => setTab(name)}>{name}</button>
         ))}

@@ -198,7 +198,7 @@ export function CoursePlanner({ taken, demoSearch = false }: { taken?: Transcrip
         </div>
         <button type="button" className="button dark pane-primary" onClick={openTranscriptModal}><Icon name="import" />Upload transcript</button>
       </div>
-      <div role="tablist" aria-label="Degree views" className="pill-tabs">
+      <div role="tablist" aria-label="Degree views" className="tabs">
         {recordTabs.map((name) => (
           <button key={name} type="button" role="tab" id={tabId(name)} aria-selected={recordTab === name} aria-controls={panelId(name)} onClick={() => setRecordTab(name)}>{name}</button>
         ))}

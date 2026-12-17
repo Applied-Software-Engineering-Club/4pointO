@@ -21,7 +21,7 @@ export function WorkspaceNav() {
     switchWorkspace(view);
   }
 
-  return <nav className="workspace-tabs" aria-label="Workspace">
+  return <nav className="workspace-tabs tabs" aria-label="Workspace">
     {workspaces.map((view) => <Link key={view} href={workspaceHref(view)} aria-current={selected === view ? "page" : undefined} data-tour={`workspace-${view}`}
       transitionTypes={pathname !== "/" ? ["app-close"] : undefined} onClick={(event) => switchView(event, view)}>{labels[view]}</Link>)}
   </nav>;
