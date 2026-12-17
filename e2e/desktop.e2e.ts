@@ -208,3 +208,17 @@ test("the shared look keeps page titles, the focus timer and switches the right 
   await page.getByRole("button", { name: "Customize" }).click();
   await expect(page.locator(".toggle").first()).toHaveCSS("border-radius", "999px");
 });
+
+test("the desktop is calm: columns are panels, colour only marks meaning", async ({ page, isMobile }) => {
+  test.skip(isMobile, "Columns are panels only on wide screens.");
+  const column = page.locator(".dashboard-grid .widget-column").first();
+  await expect(column).toHaveCSS("border-top-width", "1px");
+  expect(await column.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
+  // The next class is plain, not a blue card, and widgets don't float on their own shadows.
+  const next = card(page, "next");
+  await expect(next).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(next).toHaveCSS("box-shadow", "none");
+  // In Customize each widget shows its own outline again, so it can be picked up and moved.
+  await page.getByRole("button", { name: "Customize" }).click();
+  await expect(next).toHaveCSS("border-top-width", "1px");
+});

@@ -1596,6 +1596,35 @@ html[data-daypart="night"] .privacy-danger:not(.is-solid), html[data-daypart="ni
   .weeks-bars button { width: 14px; }
 }
 
+/* A calm desktop. On wide screens each column is one panel and its widgets are sections split by
+   a hairline; in Customize every widget gets its own outline back so it can be picked up. */
+@media (min-width: 801px) {
+  .dashboard-grid:not(.is-customizing) .widget-column:has(> .dashboard-card) { gap: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: 0 1px 2px #2223220d; }
+  :root .dashboard-grid:not(.is-customizing) .widget-column > .dashboard-card { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+  .dashboard-grid:not(.is-customizing) .widget-column > .dashboard-card + .dashboard-card { border-top: 1px solid var(--border); }
+  .dashboard-grid:not(.is-customizing) .widget-column > .dashboard-card::after { border-radius: 0; }
+  /* An empty column folds away (Customize still shows it as a drop target), so a two-widget view isn't lopsided. */
+  .dashboard-grid:not(.is-customizing) > .widget-column.empty-column { display: none; }
+  .dashboard-grid:not(.is-customizing):has(> .empty-column) { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 1100px; margin-inline: auto; }
+  .dashboard-grid:not(.is-customizing):has(> .empty-column ~ .empty-column) { grid-template-columns: minmax(0, 1fr); max-width: 650px; }
+}
+/* Colour marks meaning (today, late, exams), not whole cards: the next class and the focus timer are
+   plain widgets like the rest, with the class time in the accent. */
+:root .dashboard-grid .card-next, :root .dashboard-grid .card-focus { background: var(--surface); border-color: var(--border); color: var(--foreground); }
+:root .card-next h2.next-title, :root .card-next .empty-state p { color: var(--foreground); }
+:root .card-next .empty-state, :root .card-next .card-heading h2 { color: var(--muted); }
+:root .card-next .class-time { color: var(--accent); font-weight: 600; }
+:root .card-next .class-room, :root .card-next .next-course { color: var(--muted); }
+:root .card-next .card-link { color: var(--accent); opacity: 1; }
+:root .card-next .class-open { background: transparent; color: var(--foreground); border: 1px solid var(--border); }
+:root .card-next .class-open:hover { background: color-mix(in srgb, var(--foreground) 6%, transparent); }
+:root .card-focus .card-heading h2, :root .card-focus .timer-status, :root .card-focus .focus-mode { color: var(--muted); }
+:root .card-focus .timer-start { background: var(--foreground); color: var(--surface); }
+:root .card-next .private-cover span, :root .card-focus .private-cover span { background: color-mix(in srgb, var(--foreground) 8%, transparent); }
+/* The grade scenario is a link, not a yellow block. */
+.what-if { display: inline-flex; justify-content: flex-start; padding: 0; background: none; color: var(--accent); font-size: var(--text-sm); }
+.what-if:hover { text-decoration: underline; text-underline-offset: 4px; }
+
 /* A floor for small print: course and due details, times, helper text and dock labels stay
    readable at every width. Last in the file so the compact layouts above can't shrink past it. */
 .task-copy > span, .calendar-events time { font-size: var(--text-xs); }
