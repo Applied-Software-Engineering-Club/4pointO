@@ -6,7 +6,7 @@ import { getAuthUser } from "@/utils/supabase/server";
 
 export const metadata: Metadata = { title: "Privacy · 4pointO" };
 
-const updated = "December 6, 2026";
+const updated = "December 16, 2026";
 const issues = "https://github.com/Applied-Software-Engineering-Club/4pointO/issues";
 
 /** What 4pointO keeps, where it goes, and how to delete it. Keep it in step with the database and the APIs. */
@@ -45,6 +45,11 @@ export default async function PrivacyPage() {
           <section className="pane-section" aria-labelledby="privacy-device">
             <h2 id="privacy-device" className="pane-title">Kept only on this device</h2>
             <p className="privacy-text">Your notes, widget layout, wallpaper, checked-off items, what-if grades and tour progress stay in this browser. We never see them. Clearing this site’s data in your browser removes them.</p>
+          </section>
+
+          <section className="pane-section" aria-labelledby="privacy-counts">
+            <h2 id="privacy-counts" className="pane-title">Counted, not tracked</h2>
+            <p className="privacy-text">To see whether 4pointO is working for students, we count how many people visit, look around, sign up, finish setup and come back in their first week. We keep only the total for each day, never who did what. Your browser remembers which steps it already counted, so a reload doesn’t count twice. Invite links count how often they’re opened and used, along with the class code.</p>
           </section>
 
           <section className="pane-section" aria-labelledby="privacy-read">

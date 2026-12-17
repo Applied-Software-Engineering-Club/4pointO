@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { isSjsuEmail } from "@/utils/auth/sjsuEmail";
 import { clearDevSignOut, rememberDevSignOut } from "@/utils/supabase/devSession";
 import { createClient } from "@/utils/supabase/server";
+import { recordStep } from "@/utils/funnel/record";
 
 export type AuthState = {
   error: string | null;
@@ -80,6 +81,7 @@ export async function signUp(
   if (error) {
     return { error: error.message, message: null };
   }
+  await recordStep("signup");
 
   if (data.session) {
     await clearDevSignOut();

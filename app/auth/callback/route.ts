@@ -3,6 +3,7 @@ import type { EmailOtpType, User } from "@supabase/supabase-js";
 import { isSjsuEmail } from "@/utils/auth/sjsuEmail";
 import { clearDevSignOut, rememberDevSignOut } from "@/utils/supabase/devSession";
 import { createClient } from "@/utils/supabase/server";
+import { recordStep } from "@/utils/funnel/record";
 
 const emailOtpTypes = new Set<EmailOtpType>([
   "signup",
@@ -67,6 +68,8 @@ export async function GET(request: Request) {
         );
       }
 
+      // A Google account made just now is a sign-up; email sign-ups are counted when the form is sent.
+      if (data.user.app_metadata?.provider === "google" && Date.now() - Date.parse(data.user.created_at) < 10 * 60_000) await recordStep("signup");
       await clearDevSignOut();
       return NextResponse.redirect(new URL(next, url.origin));
     }

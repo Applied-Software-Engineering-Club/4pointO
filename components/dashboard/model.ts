@@ -39,6 +39,8 @@ export type DashboardData = {
   signedIn: boolean;
   /** The signed-in account, so what's remembered on this device (like the tour) stays per account. */
   userId?: string;
+  /** The day the account was made, on campus, for counting who comes back (see utils/funnel). */
+  joined?: string;
   notice?: string;
   /** A new account: no classes, no assignments and no Canvas yet, so the desktop offers setup. */
   firstRun?: boolean;
