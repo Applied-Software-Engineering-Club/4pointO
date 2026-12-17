@@ -13,7 +13,8 @@ import type { OsAction } from "../os/apps";
 import { syncCanvasIfStale } from "@/apps/syllabus-tracker/backend/canvas/actions";
 import { readCanvasCourses, setUpFromCanvas } from "@/apps/syllabus-tracker/backend/canvas/setup";
 import { setClassTimes } from "@/apps/syllabus-tracker/backend/courses/setClassTimes";
-import { readDemoCanvasCourses, setDemoClassTimes, setUpDemoCanvas } from "@/utils/demo/canvas";
+import { addClasses } from "@/apps/syllabus-tracker/backend/courses/addClasses";
+import { addDemoClasses, readDemoCanvasCourses, setDemoClassTimes, setUpDemoCanvas } from "@/utils/demo/canvas";
 import { GetStarted } from "./GetStarted";
 import { useLocalPreference } from "./useLocalPreference";
 import { SampleBanner } from "../os/SampleBanner";
@@ -23,6 +24,9 @@ import { gradingKey, isGradingStore, type GradingStore } from "./finals";
 import { weeksAhead } from "./weeks";
 import { WeeksAhead } from "./WeeksAhead";
 import { isTourState, tourEvent, tourKey, tourReplayKey, type TourState } from "../os/tour";
+
+/** A run of the tour: when it was asked for, and which stop it opens on (1 skips the welcome). */
+type TourRun = { at: number; from: number };
 
 function greeting(hour: number) {
   return hour >= 5 && hour < 12 ? "Good morning" : hour >= 12 && hour < 17 ? "Good afternoon" : "Good evening";
@@ -46,8 +50,8 @@ const noGrading: GradingStore = {};
 const visitorWelcomeKey = "4pointo.welcomed";
 function readVisitorWelcomed() { try { return sessionStorage.getItem(visitorWelcomeKey) === "1"; } catch { return false; } }
 function markVisitorWelcomed() { try { sessionStorage.setItem(visitorWelcomeKey, "1"); } catch { /* Shows again next load. */ } }
-const liveSetup = { readCourses: readCanvasCourses, setUp: setUpFromCanvas, saveTimes: setClassTimes };
-const demoSetup = { readCourses: readDemoCanvasCourses, setUp: setUpDemoCanvas, saveTimes: setDemoClassTimes };
+const liveSetup = { readCourses: readCanvasCourses, setUp: setUpFromCanvas, saveTimes: setClassTimes, addClasses };
+const demoSetup = { readCourses: readDemoCanvasCourses, setUp: setUpDemoCanvas, saveTimes: setDemoClassTimes, addClasses: addDemoClasses };
 
 /** Colored widgets catch a soft light under the pointer, like glass on a desk. */
 function spotlight(event: PointerEvent<HTMLElement>) {
@@ -108,35 +112,42 @@ export function Dashboard({ data, preview, sample = false, mode, minute: loadedM
   const [inSetup, setInSetup] = useState(Boolean(data.firstRun));
   const [demoSetupClosed, setDemoSetupClosed] = useState(false);
   const showSetup = loaded && !studyMode && (preview ? empty && !demoSetupClosed : inSetup && !setupClosed);
-  function closeSetup() {
-    if (preview) { setDemoSetupClosed(true); setEmpty(false); return; }
+  // In the demo, finishing setup brings in the sample student; skipping it leaves the empty desktop.
+  function closeSetup(finished: boolean) {
+    if (preview) { setDemoSetupClosed(true); if (finished) setEmpty(false); return; }
     setInSetup(false);
     setSetupClosed(true);
   }
-  // The first-minute tour. A new account (the demo's empty desktop stands in for one) is offered it
-  // once, on Overview, after setup; everyone can replay it from the account menu. It's remembered
-  // per account on this device. A visitor who hasn't signed in is welcomed every time they open
-  // the app (once per visit): sign in, sign up, or look around as a guest with the tour.
+  function reopenSetup() {
+    if (preview) { setDemoSetupClosed(false); return; }
+    setSetupClosed(false);
+    setInSetup(true);
+  }
+  // The first-minute tour never opens on its own for an account: setup's last step and the empty
+  // desktop offer it, and anyone can replay it from the account menu. A visitor who hasn't signed
+  // in is welcomed every time they open the app (once per visit): sign in, sign up, or look around
+  // as a guest with the tour.
   const pathname = usePathname();
   const tourUser = preview ? "demo" : data.signedIn ? data.userId : sample ? "visitor" : undefined;
-  const [tourState, setTourState] = useLocalPreference<TourState | "none">(tourKey(tourUser ?? "visitor"), "none", isTourPreference);
-  const newAccount = preview ? empty : Boolean(data.firstRun);
+  const [, setTourState] = useLocalPreference<TourState | "none">(tourKey(tourUser ?? "visitor"), "none", isTourPreference);
   const visitorWelcomed = useSyncExternalStore(noSubscribe, readVisitorWelcomed, () => true);
   const [welcomedNow, setWelcomedNow] = useState(false);
-  useEffect(() => { if (loaded && tourUser && newAccount && tourState === "none") setTourState("eligible"); }, [loaded, tourUser, newAccount, tourState, setTourState]);
-  const [tourRun, setTourRun] = useState<number | null>(null);
+  const [tourRun, setTourRun] = useState<TourRun | null>(null);
+  const showAround = () => setTourRun({ at: Date.now(), from: 1 });
   useEffect(() => {
     if (!tourUser || pathname !== "/") return;
     const replay = () => {
       let asked = false;
       try { asked = sessionStorage.getItem(tourReplayKey) === "1"; sessionStorage.removeItem(tourReplayKey); } catch { /* Nothing to replay. */ }
-      if (asked) setTourRun(Date.now());
+      if (asked) setTourRun({ at: Date.now(), from: 0 });
     };
     replay();
     window.addEventListener(tourEvent, replay);
     return () => window.removeEventListener(tourEvent, replay);
   }, [tourUser, pathname]);
-  const inviting = Boolean(tourUser) && (sample ? !visitorWelcomed && !welcomedNow : tourState === "eligible") && loaded && !mode && !showSetup && !studyMode && !editing && view === "overview" && pathname === "/";
+  const inviting = sample && !visitorWelcomed && !welcomedNow && loaded && !mode && !studyMode && !editing && view === "overview" && pathname === "/";
+  // A new account that skipped setup, or hasn't finished it, gets a way back in on Overview.
+  const firstClass = loaded && !showSetup && !studyMode && !editing && view === "overview" && (preview ? empty && demoSetupClosed : Boolean(data.firstRun));
   // The day in a sentence or two, and the weeks ahead, on Overview only.
   const [grading] = useLocalPreference(gradingKey, noGrading, isGradingStore);
   const briefing = !studyMode && view === "overview" && (Boolean(shown.name) || shown.courses.length > 0 || assignments.length > 0);
@@ -147,12 +158,16 @@ export function Dashboard({ data, preview, sample = false, mode, minute: loadedM
     {sample && <SampleBanner />}
     <div className="greeting-row"><div className="greeting-copy"><h1 key={String(studyMode)}><RevealText text={shown.name ? `${greeting(hour)}, ${shown.name}` : greeting(hour)} /></h1>{brief && <p className="daily-brief"><RevealText text={brief} delay={3} /></p>}</div>{weeks.length > 0 && <WeeksAhead weeks={weeks} />}{!editing && <div className="greeting-actions"><button className="button" onClick={() => { setStudyMode(false); setEditing(true); }}><Icon name="sliders" />Customize</button></div>}</div>
     {data.notice && <p className="data-notice" role="status">{data.notice}</p>}
-    {showSetup && <GetStarted actions={preview ? demoSetup : liveSetup} demo={preview} onImported={() => { if (!preview) router.refresh(); }} onClose={closeSetup} />}
+    {showSetup && <GetStarted actions={preview ? demoSetup : liveSetup} demo={preview} onImported={() => { if (!preview) router.refresh(); }} onClose={closeSetup} onTour={() => { closeSetup(true); showAround(); }} />}
+    {firstClass && <section className="first-class" aria-labelledby="first-class-title">
+      <div><h2 id="first-class-title">Add your first class</h2><p>Bring your classes in from Canvas or type them in. Your week, assignments and next class fill in from there.</p></div>
+      <div className="first-class-actions"><button type="button" className="text-button" onClick={showAround}>Show me around</button><button type="button" className="button dark" onClick={reopenSetup}>Add classes</button></div>
+    </section>}
     {studyMode && <p className="study-mode-status" role="status">Study mode is on <button className="text-button" onClick={() => setStudyMode(false)}>Turn off</button></p>}
     <WidgetGrid namespace={namespace} view={view} editing={editing} onDone={() => setEditing(false)} studyMode={studyMode} content={content} />
     <SyllabusDrop preview={preview} visitor={sample} namespace={namespace} today={data.date} />
-    {tourUser && (tourRun !== null || inviting) && <FirstMinuteTour key={`${tourUser}-${tourRun ?? 0}`} namespace={namespace} view={view} editing={editing} customize={customize} guest={sample}
-      onStart={() => setTourRun((run) => run ?? 0)} onClose={() => { setTourRun(null); if (sample) { markVisitorWelcomed(); setWelcomedNow(true); } else setTourState("done"); }} />}
+    {tourUser && (tourRun !== null || inviting) && <FirstMinuteTour key={`${tourUser}-${tourRun?.at ?? 0}`} namespace={namespace} view={view} editing={editing} customize={customize} guest={sample} from={tourRun?.from ?? 0}
+      onStart={() => setTourRun((run) => run ?? { at: 0, from: 0 })} onClose={() => { setTourRun(null); if (sample) { markVisitorWelcomed(); setWelcomedNow(true); } else setTourState("done"); }} />}
     {preview && <div className="preview-footer"><span>Sample data · Changes stay on this device</span><button className="text-button" onClick={() => { setDemoSetupClosed(false); setEmpty(!empty); }}>{empty ? "Show sample data" : "Explore empty states"}</button></div>}
   </main>;
 }

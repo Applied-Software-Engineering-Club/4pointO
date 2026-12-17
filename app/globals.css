@@ -546,6 +546,17 @@ html[data-daypart="night"] .install-card .button:not(.dark):hover { background: 
 .setup-clock input { border: 1px solid var(--border); border-radius: 9px; background: var(--canvas); color: var(--foreground); padding: 6px 8px; font-size: 12px; }
 .setup-clock input:focus, .setup-days button:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .setup-problem { grid-column: 1 / -1; margin: 0; color: #b42318; font-size: 11.5px; }
+.setup-typed fieldset { position: relative; }
+.setup-remove { position: absolute; top: 10px; right: 12px; color: var(--muted); font-size: 11.5px; }
+.setup-names { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); gap: 10px; }
+.setup-names label { display: grid; gap: 4px; color: var(--muted); font-size: 11.5px; }
+.setup-names input { min-width: 0; border: 1px solid var(--border); border-radius: 9px; background: var(--canvas); color: var(--foreground); padding: 7px 9px; font-size: 12.5px; }
+.setup-names input:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
+.setup-more { margin-top: 10px; font-size: 12px; }
+.first-class { display: flex; align-items: center; justify-content: space-between; gap: 14px 24px; max-width: 620px; margin: 0 auto 28px; padding: 18px 22px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); color: var(--foreground); box-shadow: 0 12px 34px #2223221a; }
+.first-class h2 { margin: 0; font-family: var(--font-lora), Georgia, serif; font-size: 19px; font-weight: 500; }
+.first-class p { margin: 5px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+.first-class-actions { display: flex; flex: none; align-items: center; gap: 16px; }
 html[data-daypart="night"] .setup-problem { color: #f59a8f; }
 html[data-daypart="night"] .setup-days button[aria-pressed="true"] { background: #2577c4; border-color: #2577c4; }
 html[data-daypart="night"] .setup-clock input { color-scheme: dark; }
@@ -576,6 +587,10 @@ html[data-daypart="night"] .setup-error { color: #f59a8f; }
   .setup-card { padding: 18px 16px; border-radius: 18px; }
   .setup-card h2 { font-size: 20px; }
   .setup-field { flex-direction: column; }
+  .setup-names { grid-template-columns: minmax(0, 1fr); }
+  .setup-names input { font-size: 16px; }
+  .first-class { flex-direction: column; align-items: stretch; padding: 16px; border-radius: 18px; }
+  .first-class-actions { justify-content: flex-end; }
   .setup-field input { font-size: 16px; }
 }
 html[data-daypart="night"] .install-card .button.dark:hover { background: #d4d3cc; }

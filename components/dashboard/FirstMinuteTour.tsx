@@ -86,8 +86,10 @@ function focusAfter(element: HTMLElement | null) {
  * For a `guest` (a visitor who hasn't signed in) the welcome asks first: sign in, sign up, or look
  * around as a guest. Finishing the walk-through then offers the sign-up sheet.
  */
-export function FirstMinuteTour({ namespace, view, editing, customize, guest = false, onStart, onClose }: {
+export function FirstMinuteTour({ namespace, view, editing, customize, guest = false, from = 0, onStart, onClose }: {
   namespace: string; view: Workspace; editing: boolean; guest?: boolean;
+  /** 1 skips the welcome, for someone who already asked to be shown around. */
+  from?: number;
   customize: (on: boolean) => void; onStart: () => void; onClose: (end: TourEnd) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -101,7 +103,7 @@ export function FirstMinuteTour({ namespace, view, editing, customize, guest = f
       professorShown: widgetShown(read(`${namespace}.layout.overview.v3`), "overview", "professor"),
     };
   });
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(from);
   const [box, setBox] = useState<Box | null>(null);
   const [fallback, setFallback] = useState(false);
   // On a phone the callout docks at the bottom, or at the top when it points at the dock.
