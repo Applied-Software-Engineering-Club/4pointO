@@ -341,7 +341,7 @@ button, a, input, textarea, select { transition: background-color 180ms, color 1
 .card-focus { color: white; }
 .card-focus .card-heading { margin-bottom: 12px; }
 .timer-line { margin-top: 12px; }
-.timer-value { font-size: var(--text-xl); }
+.timer-value { font-size: 25px; }
 .focus-actions { margin-top: 12px; }
 .timer-start { padding: 6px 10px; min-height: 30px; }
 .preview-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 9px; margin-top: 28px; }
@@ -940,8 +940,9 @@ html[data-scrolled] .workspace-header { background: var(--glass); border-bottom-
 .sample-banner { color: var(--on-wall); }
 .sample-banner p > span:last-child { color: var(--on-wall-muted); }
 .workspace-tabs a { color: var(--on-wall-muted); }
-.workspace-tabs a[aria-current] { color: var(--foreground); }
-/* Away from the desktop (a page like Privacy) no workspace is the current one. */
+/* The header's tabs sit on the wallpaper: they take its ink, underline included, on every scene. */
+.workspace-tabs a:hover { color: var(--on-wall); }
+.workspace-tabs a[aria-current] { color: var(--on-wall); border-bottom-color: var(--on-wall); }
 .brand-lockup, .greeting-row h1, .workspace-header .icon-button, .header-auth .auth-link { color: var(--on-wall); }
 .os-clock, .preview-footer, .preview-footer .text-button, .data-notice, .study-mode-status { color: var(--on-wall-muted); }
 /* Behind the dock the page blurs away instead of fading into a painted band, so it matches any wallpaper. */
@@ -1272,7 +1273,7 @@ dialog, .customize-dialog, .search-results, .notice-list, .syllabus-dates { over
 .widget-editable .private-cover { pointer-events: none; }
 .private-switch { grid-template-columns: 52px minmax(0, 1fr) auto; cursor: pointer; }
 .private-switch small { font-size: var(--text-xs); color: var(--muted); }
-.toggle { appearance: none; position: relative; flex-shrink: 0; width: 36px; height: 21px; margin: 0; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--foreground) 18%, transparent); cursor: pointer; transition: background 180ms; }
+.toggle { appearance: none; position: relative; flex-shrink: 0; width: 36px; height: 21px; margin: 0; border-radius: var(--radius-full); background: color-mix(in srgb, var(--foreground) 18%, transparent); cursor: pointer; transition: background 180ms; }
 .toggle::after { content: ""; position: absolute; top: 2px; left: 2px; width: 17px; height: 17px; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 3px #00000033; transition: translate 180ms var(--ease-out); }
 .toggle:checked { background: var(--foreground); }
 .toggle:checked::after { translate: 15px 0; }
@@ -1485,6 +1486,9 @@ html[data-daypart="night"] .comparison-numbers small { background: #ffffff1a; }
 .tool-header .tabs { margin-bottom: -1px; }
 .grades-app > .tool-header, .profs-app > .tool-header { margin-top: 24px; }
 @media (max-width: 700px) { .tool-header-row { flex-wrap: wrap; align-items: center; } }
+/* Pages outside the tools (Privacy, Numbers) keep their own full-size title. */
+.app-pane > .pane-heading { margin: 6px 0 22px; }
+.pane-heading h1 { font-family: var(--font-lora), Georgia, serif; font-size: var(--text-xl); font-weight: 600; letter-spacing: -.5px; color: var(--foreground); }
 .pane-heading h2, .pane-title { font-family: var(--font-lora), Georgia, serif; font-size: var(--text-lg); font-weight: 600; letter-spacing: -.5px; color: var(--foreground); }
 .pane-title { font-size: var(--text-lg); }
 .pane-heading p { margin-top: 6px; font-size: var(--text-sm); color: var(--muted); }
