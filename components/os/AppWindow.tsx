@@ -16,16 +16,16 @@ export function FloatingSlot({ children }: { children: ReactNode }) {
   return <FloatingContext value={true}>{children}</FloatingContext>;
 }
 
-export function AppWindow({ app, children, chrome = true }: { app: AppId; children: ReactNode; chrome?: boolean }) {
+export function AppWindow({ app, children }: { app: AppId; children: ReactNode }) {
   const floating = useContext(FloatingContext);
   if (floating) return <FloatingWindow app={app}>{children}</FloatingWindow>;
   const meta = appById(app);
   return <ViewTransition enter={windowMotion.enter} exit={windowMotion.exit} default="none">
-    <div className={`app-window ${chrome ? "" : "app-window-bare"}`} data-app={app}>
-      {chrome && <div className="app-window-bar">
+    <div className="app-window" data-app={app}>
+      <div className="app-window-bar">
         <Link href="/" className="window-close" transitionTypes={["app-close"]} aria-label="Close and return to your desktop"><span aria-hidden="true">←</span> Desktop</Link>
         <span className="window-title"><AppTile id={app} className="window-tile" /><strong>{meta.label}</strong></span>
-      </div>}
+      </div>
       <div className="app-window-body">{children}</div>
     </div>
   </ViewTransition>;

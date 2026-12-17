@@ -222,3 +222,10 @@ test("the desktop is calm: columns are panels, colour only marks meaning", async
   await page.getByRole("button", { name: "Customize" }).click();
   await expect(next).toHaveCSS("border-top-width", "1px");
 });
+
+test("widgets explain themselves in a line, not an i", async ({ page }) => {
+  await expect(card(page, "priorities")).toContainText("Late work first, then by due date.");
+  await page.goto("/?view=academic");
+  await expect(card(page, "finals")).toContainText("Assumes your grade so far covers everything but the final.");
+  await expect(page.locator(".info-tip")).toHaveCount(0);
+});
