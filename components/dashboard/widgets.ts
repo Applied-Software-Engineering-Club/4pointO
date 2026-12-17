@@ -33,11 +33,11 @@ export type WorkspaceView = "overview" | "academic" | "personal";
 export type Placement = { id: WidgetId; column: number; size: WidgetSize; visible: boolean };
 
 const starter: Record<WorkspaceView, WidgetId[][]> = {
-  // Overview answers what's next, what's due and what to start; grades and professors sit lower,
-  // and the rest is a tab away (or a switch away in Customize).
-  overview: [["next", "priorities", "gpa"], ["assignments", "calendar"], ["finals", "notes", "professor"]],
-  academic: [["next", "priorities", "degree"], ["assignments", "calendar", "finals"], ["gpa", "courses", "professor"]],
-  personal: [["notes"], ["calendar"], ["focus"]],
+  // Each view has its own job and no widget starts on two: Overview is today, Academic is
+  // grades, classes and degree, Personal is notes and study time. Customize can add any of them anywhere.
+  overview: [["next", "priorities"], ["assignments"], ["calendar"]],
+  academic: [["gpa", "finals"], ["courses", "degree"], ["professor"]],
+  personal: [["notes"], ["focus"]],
 };
 
 export function starterLayout(view: WorkspaceView): Placement[] {

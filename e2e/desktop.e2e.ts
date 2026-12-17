@@ -16,17 +16,18 @@ const card = (page: Page, id: string) => page.locator(`.dashboard-grid .card-${i
 test("the tabs switch between workspaces", async ({ page }) => {
   await tab(page, "Academic").click();
   await expect(page).toHaveURL(/\?view=academic$/);
-  await expect(card(page, "finals")).toBeVisible();
+  // Academic: grades, finals, classes, degree and professors.
+  for (const id of ["gpa", "finals", "courses", "degree", "professor"]) await expect(card(page, id)).toBeVisible();
 
   await tab(page, "Personal").click();
   await expect(page).toHaveURL(/\?view=personal$/);
-  await expect(page.locator(".dashboard-grid .dashboard-card")).toHaveCount(3);
+  await expect(page.locator(".dashboard-grid .dashboard-card")).toHaveCount(2);
 
   await tab(page, "Overview").click();
   await expect(page).toHaveURL(/\/$/);
-  // Overview: what's next, what's due, what to start, and the finals; grades and professors lower down.
-  for (const id of ["next", "priorities", "assignments", "calendar", "finals", "gpa", "professor"]) await expect(card(page, id)).toBeVisible();
-  for (const id of ["degree", "courses", "focus"]) await expect(card(page, id)).toHaveCount(0);
+  // Overview is today: the next class, what to start, what's due, and the day's schedule.
+  for (const id of ["next", "priorities", "assignments", "calendar"]) await expect(card(page, id)).toBeVisible();
+  for (const id of ["finals", "gpa", "professor", "degree", "courses", "focus", "notes"]) await expect(card(page, id)).toHaveCount(0);
 });
 
 test("a quick second tap lands on the tab tapped last", async ({ page }) => {
@@ -45,11 +46,11 @@ test("customize switches a widget off and back on", async ({ page }) => {
   const toolbox = page.getByRole("region", { name: "Customize" });
   await expect(toolbox).toBeVisible();
 
-  const notes = toolbox.getByRole("switch", { name: "Show Quick notes" });
-  await notes.uncheck();
-  await expect(card(page, "notes")).toHaveCount(0);
-  await notes.check();
-  await expect(card(page, "notes")).toBeVisible();
+  const calendar = toolbox.getByRole("switch", { name: "Show Calendar" });
+  await calendar.uncheck();
+  await expect(card(page, "calendar")).toHaveCount(0);
+  await calendar.check();
+  await expect(card(page, "calendar")).toBeVisible();
 
   await toolbox.getByRole("button", { name: "Done" }).click();
   await expect(toolbox).toHaveCount(0);

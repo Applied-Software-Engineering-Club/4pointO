@@ -53,7 +53,7 @@ test("a new account isn't interrupted: the tour waits until they ask for it", as
   await noTour(page);
 });
 
-test("the walkthrough moves through the real views, Back restores each one, and it ends at the professor search", async ({ page }) => {
+test("the walkthrough moves through the real views, Back restores each one, and it ends back on Overview", async ({ page }) => {
   await newAccount(page);
   await expect(heading(page)).toHaveText("Bring in your classes");
   await expect(tour(page)).toContainText("Step 1 of 6");
@@ -65,8 +65,9 @@ test("the walkthrough moves through the real views, Back restores each one, and 
   await button(page, "Next").click();
   await expect(heading(page)).toHaveText("Find a professor");
   await expect(tour(page)).toContainText("Step 3 of 6");
-  await expect(professorSearch(page)).toBeVisible();
-  await expect(professorSearch(page)).toHaveValue("");
+  // Overview is today, so Profs is pointed out in the dock.
+  await expect(tour(page)).toContainText("Open Profs and type their name.");
+  await expect(page.locator('[data-tour="dock-professors"]')).toBeVisible();
   await expect(tour(page).locator(".tour-ring")).toBeVisible();
 
   await button(page, "Next").click();
@@ -96,7 +97,6 @@ test("the walkthrough moves through the real views, Back restores each one, and 
   await expect(tour(page)).toBeHidden();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator(".widget-toolbox")).toBeHidden();
-  await expect(professorSearch(page)).toBeFocused();
   await page.reload();
   await noTour(page);
 });
