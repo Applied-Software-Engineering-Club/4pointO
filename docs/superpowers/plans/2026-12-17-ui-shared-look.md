@@ -12,8 +12,7 @@
 
 ## Global Constraints
 
-- Faces: IBM Plex Sans (UI, weights 400/500/600/700) and Newsreader (display, weights 400/500/600), via `next/font/google`, CSS variables `--font-ui` and `--font-display`.
-- The display face is used only for page titles (`h1`), the greeting, the daily sentence, and dialog/setup headings. Never for widget content or numbers.
+- Faces: keep Plus Jakarta Sans and Lora and the current serif placements (the user's call, 2026-12-17). Task 1 only adds the tokens and the size scale.
 - Type scale tokens: `--text-xs: 11.5px`, `--text-sm: 12.5px`, `--text-md: 14px`, `--text-lg: 19px`, `--text-xl: 28px` (amends the spec's draft values to keep current density; the small-print floor block at the end of `globals.css` stays and wins).
 - Radius tokens: `--radius-sm: 8px` (controls), `--radius-md: 14px` (panels, dialogs, windows), `--radius-full: 999px` (avatars, dots, count badges and tags only).
 - Accent: `--accent: #0b5cad`, `--accent-soft: #e3eefa`; night equivalents set where night overrides live.

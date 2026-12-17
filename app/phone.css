@@ -15,18 +15,18 @@ html[data-scrolled] .os-body::before { opacity: 1; }
   .floating-window, .floating-window.is-maximized {
     left: 0; top: max(10px, env(safe-area-inset-top)); width: 100vw;
     height: calc(100dvh - max(10px, env(safe-area-inset-top)) - var(--dock-height) + 2px);
-    border-radius: 20px 20px 0 0;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
     translate: 0 var(--sheet-y, 0px);
     transition: none;
     animation: sheet-up 380ms var(--ease-out);
   }
   .floating-window.is-settling { transition: translate 280ms var(--ease-out); }
   .floating-window.is-closing { animation: sheet-down 240ms ease-in forwards; }
-  .floating-bar { position: relative; gap: 10px; padding: 20px 14px 10px; border-radius: 20px 20px 0 0; touch-action: none; }
+  .floating-bar { position: relative; gap: 10px; padding: 20px 14px 10px; border-radius: var(--radius-md) var(--radius-md) 0 0; touch-action: none; }
   .floating-bar::before { content: ""; position: absolute; top: 7px; left: 50%; width: 38px; height: 5px; margin-left: -19px; border-radius: 3px; background: color-mix(in srgb, var(--foreground) 18%, transparent); }
   .window-controls { display: none; }
   .floating-title { min-width: 0; }
-  .sheet-done { display: inline-flex; align-items: center; margin-left: auto; padding: 7px 14px; border: 0; border-radius: 16px; background: color-mix(in srgb, var(--foreground) 8%, transparent); color: var(--foreground); font-size: var(--text-sm); font-weight: 600; }
+  .sheet-done { display: inline-flex; align-items: center; margin-left: auto; padding: 7px 14px; border: 0; border-radius: var(--radius-md); background: color-mix(in srgb, var(--foreground) 8%, transparent); color: var(--foreground); font-size: var(--text-sm); font-weight: 600; }
   .sheet-done:active { scale: .95; }
 }
 @keyframes sheet-up { from { translate: 0 100%; } }
@@ -42,7 +42,7 @@ html[data-scrolled] .os-body::before { opacity: 1; }
   .os-dock {
     width: 100%; max-width: none; overflow: visible; justify-content: space-between; gap: 0;
     padding: 7px 2px calc(7px + env(safe-area-inset-bottom));
-    border-width: 1px 0 0; border-radius: 22px 22px 0 0;
+    border-width: 1px 0 0; border-radius: var(--radius-md) var(--radius-md) 0 0;
   }
   .dock-slot { flex: 1 1 0; justify-content: center; gap: 0; }
   .dock-item { width: 100%; gap: 3px; }
