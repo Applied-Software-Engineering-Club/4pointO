@@ -9,6 +9,7 @@ import { emptyDashboard, type DashboardData } from "./model";
 import { accountFirstName } from "@/utils/auth/accountName";
 import { getCanvasStatus } from "@/apps/syllabus-tracker/backend/canvas/actions";
 import { nextClassFrom } from "./nextClass";
+import { campusDay } from "@/utils/funnel/steps";
 import { courseDays } from "@/apps/syllabus-tracker/backend/courses/meetingTimes";
 
 function minutes(value: string) {
@@ -27,6 +28,7 @@ export async function loadDashboard(): Promise<DashboardData> {
   data.signedIn = true;
   data.userId = user.id;
   data.name = accountFirstName(user.user_metadata, user.email);
+  if (user.created_at) data.joined = campusDay(new Date(user.created_at));
   const [gpa, courses, tasks, schedule] = await Promise.allSettled([
     listGpaCourses(), listUserCourses(), listTodoItems(), listScheduleEvents(),
   ]);

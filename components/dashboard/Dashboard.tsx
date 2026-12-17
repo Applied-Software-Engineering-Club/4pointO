@@ -20,6 +20,8 @@ import { useLocalPreference } from "./useLocalPreference";
 import { SampleBanner } from "../os/SampleBanner";
 import { FirstMinuteTour } from "./FirstMinuteTour";
 import { usePendingClass } from "./usePendingClass";
+import { countOnce } from "@/utils/funnel/client";
+import { isReturnVisit } from "@/utils/funnel/steps";
 import { dailyBrief } from "./brief";
 import { gradingKey, isGradingStore, type GradingStore } from "./finals";
 import { weeksAhead } from "./weeks";
@@ -89,6 +91,12 @@ export function Dashboard({ data, preview, sample = false, mode, minute: loadedM
     if (preview || !data.signedIn) return;
     syncCanvasIfStale().then((changed) => { if (changed) router.refresh(); }).catch(() => {});
   }, [preview, data.signedIn, router]);
+  // The funnel: a visitor opening the app, and a new student coming back within their first week.
+  useEffect(() => {
+    if (preview) return;
+    if (sample) countOnce("visit");
+    if (data.signedIn && data.userId && data.joined && isReturnVisit(data.joined, data.date)) countOnce("return", { mark: `once:${data.userId}` });
+  }, [preview, sample, data.signedIn, data.userId, data.joined, data.date]);
   const invited = usePendingClass(Boolean(data.signedIn) && !preview && !sample, () => router.refresh());
   const [editing, setEditing] = useState(mode === "customize");
   const [empty, setEmpty] = useState(false);

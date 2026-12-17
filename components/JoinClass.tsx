@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { countOnce } from "@/utils/funnel/client";
 import { inviteWhen, pendingClassKey, professorName } from "@/apps/syllabus-tracker/backend/courses/invite";
 import type { NewClass } from "@/apps/syllabus-tracker/backend/courses/meetingTimes";
 import { openAuth, type AuthMode } from "@/components/os/auth";
@@ -11,6 +13,11 @@ import { openAuth, type AuthMode } from "@/components/os/auth";
  */
 export function JoinClass({ invite, signedIn }: { invite: NewClass | null; signedIn: boolean }) {
   const router = useRouter();
+  const code = invite?.code;
+  useEffect(() => {
+    if (!signedIn) countOnce("visit");
+    if (code) countOnce("invite_view", { source: code });
+  }, [signedIn, code]);
   if (!invite) return <section className="join-card" aria-labelledby="join-title">
     <h1 id="join-title">This link is missing its class</h1>
     <p>Ask your classmate to share it again from Courses, or open 4pointO and add your classes yourself.</p>

@@ -6,6 +6,7 @@ import type { TimesResult } from "@/apps/syllabus-tracker/backend/courses/setCla
 import type { AddClassesResult } from "@/apps/syllabus-tracker/backend/courses/addClasses";
 import { classCode, isBlank, meetingProblem, newClassProblem, weekdayNames, type MeetingTime, type NewClass } from "@/apps/syllabus-tracker/backend/courses/meetingTimes";
 import { ReminderOffer } from "../os/ReminderOffer";
+import { countOnce } from "@/utils/funnel/client";
 
 export type SetupActions = {
   readCourses: (link: string) => Promise<CoursesResult>;
@@ -56,7 +57,8 @@ export function GetStarted({ actions, demo = false, onImported, onClose, onTour 
   useEffect(() => {
     if (started.current) card.current?.querySelector<HTMLElement>("h2")?.focus();
     started.current = true;
-  }, [step.at]);
+    if (step.at === "done" && !demo) countOnce("setup");
+  }, [step.at, demo]);
 
   async function run<T>(work: () => Promise<T>, then: (result: T) => void) {
     if (busy) return;

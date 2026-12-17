@@ -1526,6 +1526,34 @@ button.list-main:hover span { color: var(--foreground); }
 }
 
 /* Privacy page: reading width, plain lists, and a red delete action that asks once. */
+.numbers { max-width: 860px; }
+.numbers section { margin-bottom: 34px; }
+.numbers h2 { margin: 0 0 14px; font-family: var(--font-lora), Georgia, serif; font-size: 18px; font-weight: 600; color: var(--foreground); }
+.numbers-sample { margin: 0 0 24px; padding: 10px 14px; border-radius: 12px; background: var(--soft-blue); color: #065bbf; font-size: 12.5px; font-weight: 600; }
+.numbers-funnel { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.numbers-funnel li { display: grid; grid-template-columns: minmax(150px, 220px) minmax(0, 1fr) 64px 170px; align-items: center; gap: 14px; font-size: 13px; }
+.numbers-label { color: var(--foreground); }
+.numbers-bar { height: 12px; border-radius: 4px; background: color-mix(in srgb, var(--foreground) 6%, transparent); overflow: hidden; }
+.numbers-bar span { display: block; width: calc(var(--fill) * 100%); min-width: 2px; height: 100%; border-radius: 4px; background: #1d72d8; }
+.numbers-funnel strong { text-align: right; font-size: 15px; font-variant-numeric: tabular-nums; }
+.numbers-rate { color: var(--muted); font-size: 12px; }
+.numbers-note { margin: 12px 0 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.numbers-stats { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+.numbers-stats p { display: grid; gap: 2px; min-width: 180px; margin: 0; padding: 12px 16px; border: 1px solid var(--border); border-radius: 14px; color: var(--muted); font-size: 12px; }
+.numbers-stats strong { color: var(--foreground); font-size: 24px; font-variant-numeric: tabular-nums; }
+.numbers-scroll { overflow-x: auto; }
+.numbers-table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.numbers-table th, .numbers-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+.numbers-table th:first-child { text-align: left; }
+.numbers-table thead th { color: var(--muted); font-size: 11.5px; font-weight: 600; }
+.numbers-table tbody th { font-weight: 500; }
+html[data-daypart="night"] .numbers-bar span { background: #4a9af0; }
+html[data-daypart="night"] .numbers-sample { background: #1f3550; color: #9cc8f2; }
+@media (max-width: 640px) {
+  .numbers-funnel li { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; }
+  .numbers-bar { grid-column: 1 / -1; grid-row: 2; }
+  .numbers-rate { grid-column: 1 / -1; }
+}
 .privacy { max-width: 760px; }
 .privacy-lead { margin: 0 0 26px; padding: 14px 16px; border-radius: 16px; background: color-mix(in srgb, var(--foreground) 4%, transparent); font-size: 13.5px; line-height: 1.65; }
 .privacy .pane-section { margin-bottom: 30px; }
