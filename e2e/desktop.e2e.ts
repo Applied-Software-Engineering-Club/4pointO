@@ -153,6 +153,7 @@ test("opening a second app from the dock replaces the first, so closing it retur
 });
 
 test("every tab bar uses the one tab style", async ({ page }) => {
+  test.slow(); // Opens four pages.
   const bars: [string, string][] = [
     ["/", 'nav[aria-label="Workspace"]'],
     ["/syllabus-tracker", '[aria-label="Courses views"]'],
@@ -182,6 +183,7 @@ test("every tab bar uses the one tab style", async ({ page }) => {
 });
 
 test("every tool has the window frame and the same header", async ({ page }) => {
+  test.slow(); // Opens three pages.
   for (const [url, title] of [["/syllabus-tracker", "Courses"], ["/gpa-calc", "Grades"], ["/course-planner", "Degree"]]) {
     await page.goto(url);
     await expect(page.getByRole("link", { name: "Close and return to your desktop" }), url).toBeVisible();
