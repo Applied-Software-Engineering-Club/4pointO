@@ -19,6 +19,7 @@ import { GetStarted } from "./GetStarted";
 import { useLocalPreference } from "./useLocalPreference";
 import { SampleBanner } from "../os/SampleBanner";
 import { FirstMinuteTour } from "./FirstMinuteTour";
+import { usePendingClass } from "./usePendingClass";
 import { dailyBrief } from "./brief";
 import { gradingKey, isGradingStore, type GradingStore } from "./finals";
 import { weeksAhead } from "./weeks";
@@ -88,6 +89,7 @@ export function Dashboard({ data, preview, sample = false, mode, minute: loadedM
     if (preview || !data.signedIn) return;
     syncCanvasIfStale().then((changed) => { if (changed) router.refresh(); }).catch(() => {});
   }, [preview, data.signedIn, router]);
+  const invited = usePendingClass(Boolean(data.signedIn) && !preview && !sample, () => router.refresh());
   const [editing, setEditing] = useState(mode === "customize");
   const [empty, setEmpty] = useState(false);
   const [studyMode, setStudyMode] = useState(mode === "study");
@@ -158,6 +160,7 @@ export function Dashboard({ data, preview, sample = false, mode, minute: loadedM
     {sample && <SampleBanner />}
     <div className="greeting-row"><div className="greeting-copy"><h1 key={String(studyMode)}><RevealText text={shown.name ? `${greeting(hour)}, ${shown.name}` : greeting(hour)} /></h1>{brief && <p className="daily-brief"><RevealText text={brief} delay={3} /></p>}</div>{weeks.length > 0 && <WeeksAhead weeks={weeks} />}{!editing && <div className="greeting-actions"><button className="button" onClick={() => { setStudyMode(false); setEditing(true); }}><Icon name="sliders" />Customize</button></div>}</div>
     {data.notice && <p className="data-notice" role="status">{data.notice}</p>}
+    {invited && <p className="data-notice" role="status">{invited}</p>}
     {showSetup && <GetStarted actions={preview ? demoSetup : liveSetup} demo={preview} onImported={() => { if (!preview) router.refresh(); }} onClose={closeSetup} onTour={() => { closeSetup(true); showAround(); }} />}
     {firstClass && <section className="first-class" aria-labelledby="first-class-title">
       <div><h2 id="first-class-title">Add your first class</h2><p>Bring your classes in from Canvas or type them in. Your week, assignments and next class fill in from there.</p></div>

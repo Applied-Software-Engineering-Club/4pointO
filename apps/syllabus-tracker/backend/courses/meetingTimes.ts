@@ -9,6 +9,19 @@ const stored = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const clock = /^([01]\d|2[0-3]):[0-5]\d$/;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+const weekdayNumbers: Record<string, number> = {
+  mon: 0, monday: 0, tue: 1, tues: 1, tuesday: 1, wed: 2, wednesday: 2,
+  thu: 3, thurs: 3, thursday: 3, fri: 4, friday: 4, sat: 5, saturday: 5, sun: 6, sunday: 6,
+};
+/** "Mon Wed", "MW" or "TTh" → weekdays (Monday = 0, Sunday = 6). Anything ambiguous → none. */
+export function courseDays(value: string) {
+  const compact: Record<string, number[]> = { mwf: [0, 2, 4], mw: [0, 2], tth: [1, 3], tr: [1, 3] };
+  if (compact[value.toLowerCase()]) return compact[value.toLowerCase()];
+  const tokens = value.toLowerCase().split(/[\s,/;&]+/).filter(Boolean);
+  // Free-form strings are accepted by the original form. Ignore ambiguous schedules.
+  return tokens.length && tokens.every((token) => token in weekdayNumbers) ? tokens.map((token) => weekdayNumbers[token]) : [];
+}
+
 /** [0, 2] → "Mon Wed", which the desktop's schedule reads back as Monday and Wednesday. */
 export function meetingDays(days: number[]) {
   return [...new Set(days)].sort((a, b) => a - b).map((day) => stored[day]).join(" ");
@@ -40,8 +53,11 @@ export function cleanMeetingTimes(input: unknown): MeetingTime[] {
   });
 }
 
-/** A class typed in during setup: its code, a name if they want one, and when it meets if they know. */
-export type NewClass = { code: string; title: string; days: number[]; start: string; end: string };
+/**
+ * A class typed in during setup, or brought in from a classmate's invite link: its code, a name if
+ * there is one, when it meets if that's known, and (from an invite) the professor.
+ */
+export type NewClass = { code: string; title: string; days: number[]; start: string; end: string; professor?: string };
 
 /** " cs146 " → "CS 146", the way SJSU writes it. */
 export function classCode(value: string) {
@@ -59,9 +75,10 @@ export function cleanNewClasses(input: unknown): NewClass[] {
   if (!Array.isArray(input)) return [];
   return input.slice(0, 12).flatMap((item): NewClass[] => {
     if (typeof item !== "object" || item === null) return [];
-    const { code, title, days, start, end } = item as Record<string, unknown>;
+    const { code, title, days, start, end, professor } = item as Record<string, unknown>;
     if (typeof code !== "string" || typeof title !== "string" || typeof start !== "string" || typeof end !== "string" || !isDays(days)) return [];
-    const added = { code: classCode(code), title: title.trim(), days: sortedDays(days), start, end };
+    const taught = typeof professor === "string" ? professor.trim().slice(0, 80) : "";
+    const added: NewClass = { code: classCode(code), title: title.trim(), days: sortedDays(days), start, end, ...(taught ? { professor: taught } : {}) };
     return newClassProblem(added) ? [] : [added];
   });
 }
