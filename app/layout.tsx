@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Lora, Plus_Jakarta_Sans } from "next/font/google";
+import { IBM_Plex_Sans, Newsreader } from "next/font/google";
 import Script from "next/script";
 import { Suspense } from "react";
 import { NavBar } from "@/components/NavBar";
@@ -15,14 +15,17 @@ import { Wallpaper } from "@/components/os/Wallpaper";
 import "./globals.css";
 import "./phone.css";
 
-const jakarta = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
+// One face for everything you read and tap; a book face only for page titles and the daily sentence.
+const ui = IBM_Plex_Sans({
+  variable: "--font-ui",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
-const lora = Lora({
-  variable: "--font-lora",
+const display = Newsreader({
+  variable: "--font-display",
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
@@ -45,7 +48,7 @@ export default function RootLayout({ children, floating }: LayoutProps<"/">) {
       lang="en"
       // Lets Next jump instantly on navigation while in-page links still glide.
       data-scroll-behavior="smooth"
-      className={`${jakarta.variable} ${lora.variable} h-full antialiased`}
+      className={`${ui.variable} ${display.variable} h-full antialiased`}
       // The boot script marks a returning visit on <html> before React hydrates.
       suppressHydrationWarning
     >
