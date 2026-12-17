@@ -80,17 +80,52 @@ test("class times can be skipped, and an end before the start is caught", async 
   await expect(setup(page).getByRole("heading", { name: "You're set" })).toBeFocused();
 });
 
-test("Back returns to the link, and setup can be skipped", async ({ page }) => {
+const firstClass = (page: Page) => page.locator(".first-class");
+
+test("Back returns to the link; a skipped setup leaves a way back in on the empty desktop", async ({ page }) => {
   await setup(page).getByRole("textbox", { name: "Canvas calendar feed link" }).fill(feed);
   await setup(page).getByRole("button", { name: "Continue" }).click();
   await setup(page).getByRole("button", { name: "Back" }).click();
   await expect(setup(page).getByRole("textbox", { name: "Canvas calendar feed link" })).toHaveValue(feed);
   await setup(page).getByRole("button", { name: "Skip for now" }).click();
   await expect(setup(page)).toHaveCount(0);
+  await expect(page.locator(".daily-brief")).toHaveCount(0);
+  await expect(firstClass(page).getByRole("heading", { name: "Add your first class" })).toBeVisible();
+  await firstClass(page).getByRole("button", { name: "Add classes" }).click();
+  await expect(setup(page).getByRole("heading", { name: "Import your Canvas calendar" })).toBeVisible();
+  await expect(firstClass(page)).toHaveCount(0);
 });
 
-test("students without Canvas can add classes themselves", async ({ page }) => {
-  await expect(setup(page).getByRole("link", { name: "Add classes yourself" })).toHaveAttribute("href", "/syllabus-tracker");
+const typedClass = (page: Page, n: number) => setup(page).getByRole("group", { name: `Class ${n}`, exact: true });
+
+test("students without Canvas type their classes in, and land on their desktop", async ({ page }) => {
+  await setup(page).getByRole("button", { name: "No Canvas? Type in your classes" }).click();
+  await expect(setup(page).getByRole("heading", { name: "Add your classes" })).toBeFocused();
+  await expect(setup(page).locator(".setup-steps")).toContainText("Your classes");
+  await setup(page).getByRole("button", { name: "Add classes" }).click();
+  await expect(setup(page).getByRole("alert")).toHaveText("Add at least one class.");
+
+  await typedClass(page, 1).getByLabel("Code").fill("cs146");
+  await typedClass(page, 1).getByRole("button", { name: "Monday" }).click();
+  await setup(page).getByRole("button", { name: "Add classes" }).click();
+  await expect(setup(page).getByRole("alert")).toHaveText("Check CS 146.");
+  await expect(typedClass(page, 1)).toContainText("Add when it starts and ends.");
+  await typedClass(page, 1).getByLabel("Starts").fill("10:00");
+  await typedClass(page, 1).getByLabel("Ends").fill("11:15");
+
+  await setup(page).getByRole("button", { name: "Add another class" }).click();
+  await expect(typedClass(page, 2).getByLabel("Code")).toBeFocused();
+  await typedClass(page, 2).getByLabel("Code").fill("STAT 95");
+  await setup(page).getByRole("button", { name: "Add another class" }).click();
+  await setup(page).getByRole("button", { name: "Remove class 3" }).click();
+  await expect(typedClass(page, 3)).toHaveCount(0);
+
+  await setup(page).getByRole("button", { name: "Add classes" }).click();
+  await expect(setup(page).getByRole("heading", { name: "You're set" })).toBeFocused();
+  await expect(setup(page).getByRole("status").first()).toHaveText("2 classes added. For assignments, drop a syllabus PDF on the desktop or connect Canvas in Courses.");
+  await setup(page).getByRole("button", { name: "Show me around" }).click();
+  await expect(setup(page)).toHaveCount(0);
+  await expect(page.locator("dialog.tour").getByRole("heading", { level: 2 })).toHaveText("Bring in your classes");
 });
 
 test.describe("morning reminders", () => {

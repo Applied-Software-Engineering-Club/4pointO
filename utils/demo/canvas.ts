@@ -1,6 +1,8 @@
 import { canvasFeedUrl, type CanvasCourse } from "@/apps/syllabus-tracker/backend/canvas/feed";
 import type { CoursesResult, SetupResult } from "@/apps/syllabus-tracker/backend/canvas/setup";
 import type { TimesResult } from "@/apps/syllabus-tracker/backend/courses/setClassTimes";
+import type { AddClassesResult } from "@/apps/syllabus-tracker/backend/courses/addClasses";
+import { cleanNewClasses, type NewClass } from "@/apps/syllabus-tracker/backend/courses/meetingTimes";
 
 /** Canvas for the local demo: any link shaped like a real feed shows the sample student's classes. Nothing is fetched. */
 const demoCourses: CanvasCourse[] = [
@@ -25,6 +27,13 @@ export async function setUpDemoCanvas(_input: string, codes: string[]): Promise<
   // Shaped like real ids, so the class-times step treats them the same way.
   const classes = picked.map((course, index) => ({ id: `00000000-0000-4000-8000-${String(index).padStart(12, "0")}`, code: course.code, title: course.title }));
   return { ok: true, classes, assignments: picked.reduce((sum, course) => sum + course.assignments, 0) };
+}
+
+/** Typed-in classes for the demo: checked the same way, kept nowhere. */
+export async function addDemoClasses(input: NewClass[]): Promise<AddClassesResult> {
+  await pause(500);
+  const added = cleanNewClasses(input).length;
+  return added ? { ok: true, added } : { ok: false, error: "Add at least one class." };
 }
 
 export async function setDemoClassTimes(): Promise<TimesResult> {

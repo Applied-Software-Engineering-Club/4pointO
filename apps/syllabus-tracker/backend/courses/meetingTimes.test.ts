@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanMeetingTimes, isBlank, meetingDays, meetingProblem } from "./meetingTimes";
+import { classCode, cleanMeetingTimes, cleanNewClasses, isBlank, meetingDays, meetingProblem, newClassProblem } from "./meetingTimes";
 
 const id = "8b0f6a52-3c55-4d7e-9a36-5b8f3f2d1c4e";
 
@@ -40,5 +40,32 @@ describe("cleanMeetingTimes", () => {
       null,
     ])).toEqual([{ id, days: [0, 2], start: "10:30", end: "11:45" }]);
     expect(cleanMeetingTimes("nope")).toEqual([]);
+  });
+});
+
+describe("classes typed in during setup", () => {
+  const blank = { title: "", days: [], start: "", end: "" };
+  it("writes the code the way SJSU does", () => {
+    expect(classCode(" cs146 ")).toBe("CS 146");
+    expect(classCode("math   129a")).toBe("MATH 129A");
+    expect(classCode("PHIL 134")).toBe("PHIL 134");
+  });
+
+  it("needs only a code; times are checked once any are filled in", () => {
+    expect(newClassProblem({ code: "CS 146", ...blank })).toBeNull();
+    expect(newClassProblem({ code: "  ", ...blank })).toBe("Add the class code, like CS 146.");
+    expect(newClassProblem({ code: "CS 146", ...blank, days: [0] })).toBe("Add when it starts and ends.");
+    expect(newClassProblem({ code: "CS 146", title: "", days: [0, 2], start: "10:00", end: "11:15" })).toBeNull();
+  });
+
+  it("lets through only whole classes, at most twelve", () => {
+    expect(cleanNewClasses([
+      { code: "cs146", title: " Algorithms ", days: [2, 0, 2], start: "10:00", end: "11:15" },
+      { code: "", ...blank },
+      { code: "CS 147", ...blank, days: [9] },
+      { code: "STAT 95", ...blank, start: "12:00" },
+    ])).toEqual([{ code: "CS 146", title: "Algorithms", days: [0, 2], start: "10:00", end: "11:15" }]);
+    expect(cleanNewClasses(Array.from({ length: 20 }, () => ({ code: "CS 1", ...blank })))).toHaveLength(12);
+    expect(cleanNewClasses("nope")).toEqual([]);
   });
 });
