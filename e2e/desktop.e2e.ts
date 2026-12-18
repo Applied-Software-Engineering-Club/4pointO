@@ -165,8 +165,9 @@ test("every tab bar uses the one tab style", async ({ page }) => {
     await page.goto(url);
     const bar = page.locator(selector);
     await expect(bar).toHaveClass(/\btabs\b/);
-    // The current tab is underlined in the accent; the others aren't underlined at all.
-    const colors = await bar.evaluate((el) => {
+    // The current tab is underlined in the accent; the others aren't underlined at all. Away from
+    // the day wallpaper the header's ink fades in after load, so this waits for it to settle.
+    const underlines = () => bar.evaluate((el) => {
       const probe = document.createElement("span");
       document.body.append(probe);
       // In the header the tabs sit on the wallpaper, so they use the wallpaper's ink instead.
@@ -176,10 +177,11 @@ test("every tab bar uses the one tab style", async ({ page }) => {
       const items = [...el.querySelectorAll<HTMLElement>(":scope > a, :scope > button")];
       const isCurrent = (item: HTMLElement) => item.matches('[aria-current], [aria-selected="true"], [aria-pressed="true"]');
       const line = (item: HTMLElement) => getComputedStyle(item).borderBottomColor;
-      return { accent, current: items.filter(isCurrent).map(line), others: items.filter((item) => !isCurrent(item)).map(line) };
+      const current = items.filter(isCurrent).map(line);
+      const others = items.filter((item) => !isCurrent(item)).map(line);
+      return { current: current.length === 1 && current[0] === accent ? "accent" : `${current} vs ${accent}`, others: [...new Set(others)] };
     });
-    expect(colors.current, url).toEqual([colors.accent]);
-    for (const other of colors.others) expect(other, url).toBe("rgba(0, 0, 0, 0)");
+    await expect.poll(underlines, { message: url }).toEqual({ current: "accent", others: ["rgba(0, 0, 0, 0)"] });
   }
 });
 
