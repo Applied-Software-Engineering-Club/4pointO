@@ -78,3 +78,19 @@ test("Degree groups fold to a line you open, with one catalog note per group", a
   await electives.locator("summary").click();
   await expect(electives.getByText("Check this requirement in the SJSU catalog.")).toBeVisible();
 });
+
+test("Calendar events are a soft tint with a coloured edge, in the page's ink", async ({ page }) => {
+  await page.goto("/syllabus-tracker?tab=calendar");
+  const event = page.locator(".rbc-event").filter({ hasText: "Algorithms" }).first();
+  await expect(event).toBeVisible();
+  const look = await event.evaluate((el) => {
+    const probe = document.createElement("span");
+    el.parentElement!.append(probe);
+    probe.style.color = "var(--foreground)";
+    const ink = getComputedStyle(probe).color;
+    probe.remove();
+    const style = getComputedStyle(el);
+    return { edge: style.borderLeftWidth, inkMatches: style.color === ink };
+  });
+  expect(look).toEqual({ edge: "3px", inkMatches: true });
+});

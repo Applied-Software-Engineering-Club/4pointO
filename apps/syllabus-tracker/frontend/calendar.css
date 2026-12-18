@@ -55,11 +55,21 @@
 .weekly-schedule .rbc-event {
   padding: 2px 6px;
   font-size: 12px;
+  border: 0;
+  border-left: 3px solid var(--event);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--event) 16%, var(--surface));
+  color: var(--foreground);
+}
+
+.weekly-schedule .rbc-event.rbc-selected {
+  background: color-mix(in srgb, var(--event) 28%, var(--surface));
 }
 
 .weekly-schedule .rbc-event-label {
   font-size: 10px;
   font-weight: 400;
+  color: var(--muted);
 }
 
 .weekly-schedule .rbc-event:focus {

@@ -94,6 +94,16 @@ test("a transcript fills in past semesters", async ({ page }) => {
   await expect(row(page, "KIN 1")).toContainText("Not counted in GPA");
   await sheet(page).getByRole("button", { name: "Save 1 class" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Added 1 class." })).toBeVisible();
+  // With a past semester in, the overall GPA shows beside this semester's.
+  await expect(page.getByRole("region", { name: "Course grades" }).locator(".gpa-stat").nth(1)).toContainText("Overall GPA");
+});
+
+test("one semester's GPA is one plain number, not two coloured blocks", async ({ page }) => {
+  await page.goto("/gpa-calc");
+  const stats = page.getByRole("region", { name: "Course grades" }).locator(".gpa-stat");
+  await expect(stats).toHaveCount(1);
+  await expect(stats).toContainText("Fall 2026 GPA");
+  expect(await stats.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
 });
 
 test("the desktop's empty GPA card offers to bring grades in", async ({ page }) => {

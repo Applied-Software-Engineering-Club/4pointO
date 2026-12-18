@@ -8,6 +8,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type FormEvent,
   type MouseEvent as ReactMouseEvent,
   type SyntheticEvent,
@@ -449,12 +450,8 @@ export function Calendar() {
           components={{ header: WeekdayHeader }}
           formats={{ timeGutterFormat: "h a" }}
           eventPropGetter={(event) => ({
-            style: {
-              backgroundColor: event.color,
-              border: "none",
-              borderRadius: 6,
-              color: "#fff",
-            },
+            // A soft tint of the event's colour with a coloured edge (calendar.css), like the desktop's calendar.
+            style: { "--event": event.color } as CSSProperties,
           })}
           onNavigate={() => undefined}
           onView={() => undefined}

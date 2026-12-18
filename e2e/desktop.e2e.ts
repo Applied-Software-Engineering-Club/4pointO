@@ -64,7 +64,9 @@ test("the day in a sentence, and the weeks ahead with the busiest one picked", a
 
   const weeks = page.locator(".weeks-ahead");
   await expect(weeks.getByRole("listitem")).toHaveCount(9);
-  await expect(weeks.getByRole("heading")).toHaveText("Week of Dec 14Busiest");
+  await expect(weeks.getByRole("heading")).toHaveText("Week of Dec 14 · Busiest");
+  // Plain words, not an all-caps label with a chip.
+  expect(await weeks.getByRole("heading").evaluate((el) => [getComputedStyle(el).textTransform, getComputedStyle(el.querySelector(".weeks-flag")!).backgroundColor])).toEqual(["none", "rgba(0, 0, 0, 0)"]);
   await expect(weeks.locator("p")).toContainText("3 exams");
   await weeks.getByRole("button", { name: /^This week,/ }).click();
   await expect(weeks.getByRole("button", { name: /^This week,/ })).toHaveAttribute("aria-pressed", "true");
@@ -157,6 +159,7 @@ test("every tab bar uses the one tab style", async ({ page }) => {
   test.slow(); // Opens four pages.
   const bars: [string, string][] = [
     ["/", 'nav[aria-label="Workspace"]'],
+    ["/", '[aria-label="Assignment view"]'],
     ["/syllabus-tracker", '[aria-label="Courses views"]'],
     ["/gpa-calc", '[aria-label="Grades views"]'],
     ["/course-planner", '[aria-label="Degree views"]'],

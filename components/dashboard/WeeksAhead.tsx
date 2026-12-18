@@ -17,7 +17,7 @@ export function WeeksAhead({ weeks }: { weeks: Week[] }) {
   const more = week.items.length - names.length;
   return <section className="weeks-ahead" aria-labelledby="weeks-ahead-title">
     <div className="weeks-copy" aria-live="polite">
-      <h2 id="weeks-ahead-title">{weekName(week, index)}{index === busiest && week.load > 0 && <span className="weeks-flag">Busiest</span>}</h2>
+      <h2 id="weeks-ahead-title">{weekName(week, index)}{index === busiest && week.load > 0 && <span className="weeks-flag"> · Busiest</span>}</h2>
       <p>{weekSummary(week)}{names.length > 0 && <span className="weeks-items">{names.join(", ")}{more > 0 ? `, +${more} more` : ""}</span>}</p>
     </div>
     <ol className="weeks-bars" aria-label="Weeks ahead" onPointerLeave={() => setHovered(null)}>
