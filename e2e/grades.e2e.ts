@@ -97,7 +97,7 @@ test("a transcript fills in past semesters", async ({ page }) => {
 });
 
 test("the desktop's empty GPA card offers to bring grades in", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?view=academic");
   await page.getByRole("button", { name: "Explore empty states" }).click();
   await page.getByRole("link", { name: "Bring in grades" }).click();
   await expect(sheet(page).getByRole("heading", { name: "Bring in grades" })).toBeVisible();

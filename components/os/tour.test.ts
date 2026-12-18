@@ -16,9 +16,10 @@ describe("the first-minute tour", () => {
   });
 
   it("reads whether a widget shows from the saved layout, or the starter one", () => {
-    expect(widgetShown(null, "overview", "professor")).toBe(true);
+    expect(widgetShown(null, "overview", "next")).toBe(true);
+    expect(widgetShown(null, "overview", "professor")).toBe(false);
     expect(widgetShown(null, "personal", "focus")).toBe(true);
     expect(widgetShown(JSON.stringify([{ id: "focus", column: 2, size: "medium", visible: false }]), "personal", "focus")).toBe(false);
-    expect(widgetShown("not json", "overview", "professor")).toBe(true);
+    expect(widgetShown("not json", "academic", "professor")).toBe(true);
   });
 });
