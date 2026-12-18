@@ -16,17 +16,18 @@ const card = (page: Page, id: string) => page.locator(`.dashboard-grid .card-${i
 test("the tabs switch between workspaces", async ({ page }) => {
   await tab(page, "Academic").click();
   await expect(page).toHaveURL(/\?view=academic$/);
-  await expect(card(page, "finals")).toBeVisible();
+  // Academic: grades, finals, classes, degree and professors.
+  for (const id of ["gpa", "finals", "courses", "degree", "professor"]) await expect(card(page, id)).toBeVisible();
 
   await tab(page, "Personal").click();
   await expect(page).toHaveURL(/\?view=personal$/);
-  await expect(page.locator(".dashboard-grid .dashboard-card")).toHaveCount(3);
+  await expect(page.locator(".dashboard-grid .dashboard-card")).toHaveCount(2);
 
   await tab(page, "Overview").click();
   await expect(page).toHaveURL(/\/$/);
-  // Overview: what's next, what's due, what to start, and the finals; grades and professors lower down.
-  for (const id of ["next", "priorities", "assignments", "calendar", "finals", "gpa", "professor"]) await expect(card(page, id)).toBeVisible();
-  for (const id of ["degree", "courses", "focus"]) await expect(card(page, id)).toHaveCount(0);
+  // Overview is today: the next class, what to start, what's due, and the day's schedule.
+  for (const id of ["next", "priorities", "assignments", "calendar"]) await expect(card(page, id)).toBeVisible();
+  for (const id of ["finals", "gpa", "professor", "degree", "courses", "focus", "notes"]) await expect(card(page, id)).toHaveCount(0);
 });
 
 test("a quick second tap lands on the tab tapped last", async ({ page }) => {
@@ -45,11 +46,11 @@ test("customize switches a widget off and back on", async ({ page }) => {
   const toolbox = page.getByRole("region", { name: "Customize" });
   await expect(toolbox).toBeVisible();
 
-  const notes = toolbox.getByRole("switch", { name: "Show Quick notes" });
-  await notes.uncheck();
-  await expect(card(page, "notes")).toHaveCount(0);
-  await notes.check();
-  await expect(card(page, "notes")).toBeVisible();
+  const calendar = toolbox.getByRole("switch", { name: "Show Calendar" });
+  await calendar.uncheck();
+  await expect(card(page, "calendar")).toHaveCount(0);
+  await calendar.check();
+  await expect(card(page, "calendar")).toBeVisible();
 
   await toolbox.getByRole("button", { name: "Done" }).click();
   await expect(toolbox).toHaveCount(0);
@@ -206,4 +207,25 @@ test("the shared look keeps page titles, the focus timer and switches the right 
   await page.goto("/");
   await page.getByRole("button", { name: "Customize" }).click();
   await expect(page.locator(".toggle").first()).toHaveCSS("border-radius", "999px");
+});
+
+test("the desktop is calm: columns are panels, colour only marks meaning", async ({ page, isMobile }) => {
+  test.skip(isMobile, "Columns are panels only on wide screens.");
+  const column = page.locator(".dashboard-grid .widget-column").first();
+  await expect(column).toHaveCSS("border-top-width", "1px");
+  expect(await column.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
+  // The next class is plain, not a blue card, and widgets don't float on their own shadows.
+  const next = card(page, "next");
+  await expect(next).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(next).toHaveCSS("box-shadow", "none");
+  // In Customize each widget shows its own outline again, so it can be picked up and moved.
+  await page.getByRole("button", { name: "Customize" }).click();
+  await expect(next).toHaveCSS("border-top-width", "1px");
+});
+
+test("widgets explain themselves in a line, not an i", async ({ page }) => {
+  await expect(card(page, "priorities")).toContainText("Late work first, then by due date.");
+  await page.goto("/?view=academic");
+  await expect(card(page, "finals")).toContainText("Assumes your grade so far covers everything but the final.");
+  await expect(page.locator(".info-tip")).toHaveCount(0);
 });

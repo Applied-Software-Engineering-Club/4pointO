@@ -20,8 +20,8 @@ function stopFor(step: TourStep, professorShown: boolean, guest: boolean): Stop 
     case "professor": return professorShown
       ? { view: "overview", editing: false, targets: ['[data-tour="professor-search"]'], heading: "Find a professor", body: "Looking for a professor? Start by typing their name here.", next: "Next" }
       : { view: "overview", editing: false, targets: ['[data-tour="dock-professors"]'], heading: "Find a professor", body: "Looking for a professor? Open Profs and type their name.", next: "Next" };
-    case "personal": return { view: "overview", editing: false, targets: ['[data-tour="workspace-personal"]'], heading: "Move between areas", body: "Open Personal when you want your notes, calendar, or focus timer.", next: "Open Personal" };
-    case "focus": return { view: "personal", editing: false, targets: ["#widget-focus"], heading: "Start a study session", body: "Start a study timer here. Your notes and calendar are in Personal too.", next: "Open Customize" };
+    case "personal": return { view: "overview", editing: false, targets: ['[data-tour="workspace-personal"]'], heading: "Move between areas", body: "Open Personal when you want your notes or the focus timer. Academic has your grades, finals and degree.", next: "Open Personal" };
+    case "focus": return { view: "personal", editing: false, targets: ["#widget-focus"], heading: "Start a study session", body: "Start a study timer here. Your notes are in Personal too.", next: "Open Customize" };
     case "customize": return { view: "personal", editing: true, targets: ['[data-tour="layout-preview"]', ".widget-toolbox"], heading: "Make it yours", body: "This preview shows how your widgets fit when you change their size or the number of columns.", fallbackBody: "Turn widgets on or off here, and pick one to change its size or column.", next: guest ? "Finish" : "Back to Overview" };
   }
 }

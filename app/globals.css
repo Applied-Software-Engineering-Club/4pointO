@@ -279,7 +279,7 @@ button, a, input, textarea, select { transition: background-color 180ms, color 1
   .gpa-metric { gap: 22px; }
   .card-heading h2 { font-size: var(--text-sm); }
   .card-heading { margin-bottom: 18px; }
-  .card-notes textarea { font-size: var(--text-xl); }
+  .card-notes textarea { font-size: 25px; }
   .task-copy > p { font-size: var(--text-sm); }
   .week-days button { min-height: 42px; font-size: var(--text-xs); }
   .event-block { padding: 10px; }
@@ -400,7 +400,7 @@ button, a, input, textarea, select { transition: background-color 180ms, color 1
 @media (max-width: 1100px) and (min-width: 801px) { .greeting-row h1 { font-size: var(--text-xl); }.greeting-row { gap: 12px; }.dashboard-card { padding: 17px; }.card-heading h2 { font-size: var(--text-sm); }.card-link { font-size: 10px; }.semester-courses a { font-size: 10px; } }
 @media (min-width: 801px) { .widget-column { display: grid; }.dashboard-grid { grid-template-columns: minmax(0, .98fr) minmax(0, 1.39fr) minmax(0, 1.03fr); }.greeting-row { align-items: center; }.card-notes textarea { min-height: 74px; }.is-studying .dashboard-grid { grid-template-columns: 1fr 1fr; }.is-studying .widget-column:empty { display: none; } }
 @media (max-width: 800px) { .workspace-header { padding-inline: 20px; }.dashboard { padding: 22px 20px; }.greeting-row { align-items: start; }.greeting-row h1 { font-size: var(--text-xl); }.greeting-detail { display: block; font-size: .8em; margin-top: 7px; }.greeting-actions { flex-direction: row; }.dashboard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }.widget-column { display: contents; }.customize-controls { flex-wrap: wrap; }.customize-controls > div:first-child { width: 100%; }.customize-controls p { max-width: none; }.customize-actions { margin-left: auto; }.explore-note { display: none; } }
-@media (max-width: 560px) { .workspace-header { grid-template-columns: 1fr auto; gap: 12px; padding: 12px 18px; }.brand-lockup > span { font-size: var(--text-xl); }.workspace-tabs { grid-row: 2; grid-column: 1 / -1; width: 100%; max-width: 380px; }.header-account { gap: 1px; }.header-account .icon-button { width: 28px; }.dashboard { padding: 22px 18px; }.greeting-row { flex-direction: column; gap: 15px; margin-bottom: 20px; }.greeting-row h1 { font-size: var(--text-xl); line-height: 1.35; }.greeting-detail { font-size: .75em; line-height: 1.6; }.greeting-actions { width: auto; }.greeting-actions .button { min-height: 38px; }.dashboard-grid, .is-studying .dashboard-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }.dashboard-card { padding: 22px; }.card-next h2.next-title { font-size: 33px; }.card-notes textarea { font-size: var(--text-xl); }.card-heading h2 { font-size: var(--text-sm); }.card-link { font-size: var(--text-xs); }.semester-courses a { font-size: var(--text-xs); }.preview-footer { flex-wrap: wrap; }.customize-controls { padding: 15px; }.widget-picker { flex-basis: 100%; }.customize-actions { display: flex; width: 100%; justify-content: space-between; }.notification-panel { right: -36px; width: 250px; } }
+@media (max-width: 560px) { .workspace-header { grid-template-columns: 1fr auto; gap: 12px; padding: 12px 18px; }.brand-lockup > span { font-size: 25px; }.workspace-tabs { grid-row: 2; grid-column: 1 / -1; width: 100%; max-width: 380px; }.header-account { gap: 1px; }.header-account .icon-button { width: 28px; }.dashboard { padding: 22px 18px; }.greeting-row { flex-direction: column; gap: 15px; margin-bottom: 20px; }.greeting-row h1 { font-size: var(--text-xl); line-height: 1.35; }.greeting-detail { font-size: .75em; line-height: 1.6; }.greeting-actions { width: auto; }.greeting-actions .button { min-height: 38px; }.dashboard-grid, .is-studying .dashboard-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }.dashboard-card { padding: 22px; }.card-next h2.next-title { font-size: 33px; }.card-notes textarea { font-size: 24px; }.card-heading h2 { font-size: var(--text-sm); }.card-link { font-size: var(--text-xs); }.semester-courses a { font-size: var(--text-xs); }.preview-footer { flex-wrap: wrap; }.customize-controls { padding: 15px; }.widget-picker { flex-basis: 100%; }.customize-actions { display: flex; width: 100%; justify-content: space-between; }.notification-panel { right: -36px; width: 250px; } }
 
 /* ───────────────────────── 4pointO OS shell ───────────────────────── */
 /* Motion vocabulary: things arrive slowly and leave quickly. Springy overshoot is kept for
@@ -666,8 +666,6 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; padding: 2px 5
 .window-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .window-title strong { font-size: var(--text-sm); }
 .window-tile { width: 28px; height: 28px; }
-.app-window-bare { max-width: none; margin: 0; padding: 0; }
-.app-window-bare .app-window-body { min-height: 0; background: none; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
 
 /* View transitions. The header and dock are the fixed reference; content moves beneath them. */
 ::view-transition-group(os-header), ::view-transition-group(os-dock) { animation: none; z-index: 100; }
@@ -1079,7 +1077,6 @@ html[data-daypart="night"] .lock-error { color: #ff8a80; }
 .finals-targets small { font-size: var(--text-xs); color: var(--muted); font-variant-numeric: tabular-nums; }
 .finals-basis { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; font-size: var(--text-xs); color: var(--muted); }
 .finals-basis .text-button { text-decoration: underline; text-underline-offset: 3px; }
-.info-tip { display: inline-grid; place-items: center; width: 15px; height: 15px; margin-left: 5px; border-radius: 50%; border: 1px solid var(--border); color: var(--muted); font-size: 9.5px; font-weight: 700; vertical-align: 1px; cursor: help; }
 .finals-setup p { margin: 0 0 10px; font-size: var(--text-sm); line-height: 1.7; }
 .finals-weight { display: flex; align-items: center; gap: 7px; font-size: var(--text-sm); }
 .finals-weight input { width: 64px; padding: 7px 9px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
@@ -1146,7 +1143,7 @@ html[data-daypart="night"] .lock-error { color: #ff8a80; }
 
 /* ───────────────────────── Notifications: what's late, due soon, and the next exam ───────────────────────── */
 .notification-anchor .icon-button { position: relative; }
-.notification-badge { position: absolute; top: -3px; right: -3px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: var(--radius-sm); border: 2px solid var(--surface); background: var(--coral); color: white; font-size: 9.5px; font-weight: 700; line-height: 13px; text-align: center; font-variant-numeric: tabular-nums; animation: badge-pop 420ms var(--ease-out); }
+.notification-badge { position: absolute; top: -3px; right: -3px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: var(--radius-full); border: 2px solid var(--surface); background: var(--coral); color: white; font-size: 9.5px; font-weight: 700; line-height: 13px; text-align: center; font-variant-numeric: tabular-nums; animation: badge-pop 420ms var(--ease-out); }
 @keyframes badge-pop { from { scale: 0; } 60% { scale: 1.2; } }
 .notification-panel { width: 300px; }
 .notification-panel > strong { display: block; font-size: var(--text-sm); }
@@ -1484,7 +1481,9 @@ html[data-daypart="night"] .comparison-numbers small { background: #ffffff1a; }
 .tool-header h1 { margin: 0; font-family: var(--font-lora), Georgia, serif; font-size: var(--text-xl); font-weight: 600; letter-spacing: -.5px; color: var(--foreground); }
 .tool-header p { margin: 6px 0 0; font-size: var(--text-sm); color: var(--muted); }
 .tool-header .tabs { margin-bottom: -1px; }
-.grades-app > .tool-header, .profs-app > .tool-header { margin-top: 24px; }
+/* Holds the header tabs' place while they load, so the header doesn't jump. */
+.workspace-tabs:empty { min-height: 33px; }
+.grades-app > .tool-header { margin-top: 24px; }
 @media (max-width: 700px) { .tool-header-row { flex-wrap: wrap; align-items: center; } }
 /* Pages outside the tools (Privacy, Numbers) keep their own full-size title. */
 .app-pane > .pane-heading { margin: 6px 0 22px; }
@@ -1595,6 +1594,37 @@ html[data-daypart="night"] .privacy-danger:not(.is-solid), html[data-daypart="ni
   .weeks-bars { height: 50px; }
   .weeks-bars button { width: 14px; }
 }
+
+/* A calm desktop. On wide screens each column is one panel and its widgets are sections split by
+   a hairline; in Customize every widget gets its own outline back so it can be picked up. */
+@media (min-width: 801px) {
+  .dashboard-grid:not(.is-customizing) .widget-column:has(> .dashboard-card) { gap: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: 0 1px 2px #2223220d; }
+  :root .dashboard-grid:not(.is-customizing) .widget-column > .dashboard-card { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+  .dashboard-grid:not(.is-customizing) .widget-column > .dashboard-card + .dashboard-card { border-top: 1px solid var(--border); }
+  .dashboard-grid:not(.is-customizing) .widget-column > .dashboard-card::after { border-radius: 0; }
+  /* An empty column folds away (Customize still shows it as a drop target), so a two-widget view isn't lopsided. */
+  .dashboard-grid:not(.is-customizing) > .widget-column.empty-column { display: none; }
+  .dashboard-grid:not(.is-customizing):has(> .empty-column) { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 1100px; margin-inline: auto; }
+  .dashboard-grid:not(.is-customizing):has(> .empty-column ~ .empty-column) { grid-template-columns: minmax(0, 1fr); max-width: 650px; }
+}
+/* Colour marks meaning (today, late, exams), not whole cards: the next class and the focus timer are
+   plain widgets like the rest, with the class time in the accent. */
+:root .dashboard-grid .card-next, :root .dashboard-grid .card-focus { background: var(--surface); border-color: var(--border); color: var(--foreground); }
+:root .card-next h2.next-title, :root .card-next .empty-state p { color: var(--foreground); }
+:root .card-next .empty-state, :root .card-next .card-heading h2 { color: var(--muted); }
+:root .card-next .class-time { color: var(--accent); font-weight: 600; }
+:root .card-next .class-room, :root .card-next .next-course { color: var(--muted); }
+:root .card-next .card-link { color: var(--accent); opacity: 1; }
+:root .card-next .class-open { background: transparent; color: var(--foreground); border: 1px solid var(--border); }
+:root .card-next .class-open:hover { background: color-mix(in srgb, var(--foreground) 6%, transparent); }
+:root .card-focus .card-heading h2, :root .card-focus .timer-status, :root .card-focus .focus-mode { color: var(--muted); }
+:root .card-focus .timer-start { background: var(--foreground); color: var(--surface); }
+:root .card-next .private-cover span, :root .card-focus .private-cover span { background: color-mix(in srgb, var(--foreground) 8%, transparent); }
+/* A widget explains itself in one quiet line under its content, not behind an "i". */
+.card-note { margin: 12px 0 0; font-size: var(--text-xs); line-height: 1.5; color: var(--muted); }
+/* The grade scenario is a link, not a yellow block. */
+.what-if { display: inline-flex; justify-content: flex-start; padding: 0; background: none; color: var(--accent); font-size: var(--text-sm); }
+.what-if:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 /* A floor for small print: course and due details, times, helper text and dock labels stay
    readable at every width. Last in the file so the compact layouts above can't shrink past it. */

@@ -19,7 +19,7 @@ export function FinalsWidget({ courses, sampleWeights }: { courses: DashboardCou
   const graded = courses.filter((course) => course.percent !== null);
   const course = graded.find((item) => item.id === picked) ?? graded.find((item) => store[courseKey(item.code)]?.finalWeight ?? sampleWeights?.[courseKey(item.code)]) ?? graded[0];
 
-  const heading = <div className="card-heading"><h2>Finals <span className="info-tip" tabIndex={0} role="img" aria-label="Assumes your current grade covers everything but the final" title="Assumes your current grade covers everything but the final">i</span></h2><Link href="/gpa-calc" className="card-link">Grades<Icon name="arrow" /></Link></div>;
+  const heading = <div className="card-heading"><h2>Finals</h2><Link href="/gpa-calc" className="card-link">Grades<Icon name="arrow" /></Link></div>;
   if (!course) return <>{heading}<div className="empty-state"><p>Add your current course grades to see what you need on each final.</p><Link href="/gpa-calc" className="card-link">Open Grades<Icon name="arrow" /></Link></div></>;
 
   const key = courseKey(course.code);
@@ -64,6 +64,6 @@ export function FinalsWidget({ courses, sampleWeights }: { courses: DashboardCou
       {weightForm}
       {!weight && <button type="button" className="text-button finals-choose" onClick={() => window.dispatchEvent(new Event(chooseSyllabusEvent))}>Choose a syllabus PDF</button>}
     </div>}
-    {!fromSyllabus && <p className="metadata">Typical cutoffs · check your syllabus</p>}
+    <p className="card-note">Assumes your grade so far covers everything but the final.{!fromSyllabus && " Cutoffs are the usual ones; check your syllabus."}</p>
   </>;
 }

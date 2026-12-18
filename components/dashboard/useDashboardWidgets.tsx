@@ -129,11 +129,12 @@ export function useDashboardWidgets({ data, minute, view, preview, space, studyM
       <p className="task-message" role="status">{taskMessage}</p>
     </>,
     priorities: <>
-      <div className="card-heading"><h2>Do next <span className="info-tip" tabIndex={0} role="img" aria-label="Picked by due date. Late work comes first, and exams, projects and papers count as due a few days early." title="Picked by due date. Late work comes first, and exams, projects and papers count as due a few days early.">i</span></h2></div>
+      <div className="card-heading"><h2>Do next</h2></div>
       {picks.length ? <ol className="assignment-list priority-list">{picks.map(({ task, reason, tone }) => <li key={task.id}>
         <input type="checkbox" checked={false} aria-label={`Mark ${task.title} complete`} onChange={(event) => void toggleTask(task.id, event.currentTarget)} />
         <div className="task-copy"><p>{task.title}</p><span><b className={`priority-reason ${tone}`}>{reason}</b> · {task.course}</span></div>
       </li>)}</ol> : <Empty>Nothing due in the next two weeks.</Empty>}
+      {picks.length > 0 && <p className="card-note">Late work first, then by due date. Exams, projects and papers count a few days early.</p>}
     </>,
     calendar: <>
       <div className="card-heading"><h2>Calendar</h2><ArrowLink href="/syllabus-tracker?tab=calendar">{format(selectedDate, "MMMM yyyy")}</ArrowLink></div>
