@@ -8,7 +8,7 @@ const statusLabel: Record<AuditStatus, string> = {
   met: "Done",
   in_progress: "In progress",
   unmet: "Not done",
-  manual_check: "Check manually",
+  manual_check: "See catalog",
 };
 
 const statusClassName: Record<AuditStatus, string> = {
@@ -53,37 +53,31 @@ function CheckItem({ code, done, note }: { code: string; done: boolean; note?: s
   );
 }
 
-function RequirementSection({
-  requirement,
-  depth,
-}: {
-  requirement: RequirementResult;
-  depth: number;
-}) {
-  const Heading = depth === 0 ? "h3" : "h4";
+/** How many parts under a group can't be checked from a transcript. */
+function catalogChecks(requirement: RequirementResult): number {
+  return requirement.children.reduce(
+    (count, child) => count + (child.status === "manual_check" ? 1 : 0) + catalogChecks(child),
+    0,
+  );
+}
+
+/** Started but not finished: worth opening straight away. */
+function started(requirement: RequirementResult): boolean {
+  if (requirement.status === "met" || requirement.status === "manual_check") return false;
+  return (
+    requirement.status === "in_progress" ||
+    requirement.unitsCompleted > 0 ||
+    requirement.appliedCourses.length > 0 ||
+    requirement.children.some((child) => child.status === "met" || started(child))
+  );
+}
+
+function RequirementBody({ requirement, depth }: { requirement: RequirementResult; depth: number }) {
   const hasCourses =
     requirement.appliedCourses.length > 0 || requirement.missingCourses.length > 0;
 
   return (
-    <div className={depth === 0 ? "rounded-xl border border-neutral-200 bg-neutral-50 p-4" : ""}>
-      <div className="flex items-start justify-between gap-3">
-        <Heading className="text-sm font-semibold text-neutral-900">{requirement.title}</Heading>
-        <span
-          className={`shrink-0 text-xs font-medium ${statusClassName[requirement.status]}`}
-        >
-          {statusLabel[requirement.status]}
-        </span>
-      </div>
-
-      {requirement.unitsRequired ? (
-        <>
-          <p className="mt-1 text-xs text-neutral-500">
-            {requirement.unitsCompleted} / {requirement.unitsRequired} units
-          </p>
-          <UnitsBar completed={requirement.unitsCompleted} required={requirement.unitsRequired} />
-        </>
-      ) : null}
-
+    <>
       {hasCourses ? (
         <ul className="mt-3 flex flex-col gap-1.5">
           {requirement.appliedCourses.map((course) => (
@@ -100,22 +94,79 @@ function RequirementSection({
         </ul>
       ) : null}
 
-      {!hasCourses && requirement.children.length === 0 ? (
+      {depth === 0 && !hasCourses && requirement.children.length === 0 ? (
         <p className="mt-2 text-xs text-neutral-500">Check this requirement in the SJSU catalog.</p>
       ) : null}
 
       {requirement.children.length > 0 ? (
         <div className="mt-3 flex flex-col gap-4 border-l border-neutral-200 pl-4">
           {requirement.children.map((child, index) => (
-            <RequirementSection
-              key={`${index}-${child.title}`}
-              requirement={child}
-              depth={depth + 1}
-            />
+            <ChildRequirement key={`${index}-${child.title}`} requirement={child} depth={depth + 1} />
           ))}
         </div>
       ) : null}
+    </>
+  );
+}
+
+function ChildRequirement({ requirement, depth }: { requirement: RequirementResult; depth: number }) {
+  const manual = requirement.status === "manual_check"; // Counted once in the group's note instead.
+  return (
+    <div>
+      <div className="flex items-start justify-between gap-3">
+        <h4 className="text-sm font-semibold text-neutral-900">{requirement.title}</h4>
+        {manual ? null : (
+          <span className={`shrink-0 text-xs font-medium ${statusClassName[requirement.status]}`}>
+            {statusLabel[requirement.status]}
+          </span>
+        )}
+      </div>
+      {requirement.unitsRequired && !manual ? (
+        <>
+          <p className="mt-1 text-xs text-neutral-500">
+            {requirement.unitsCompleted} / {requirement.unitsRequired} units
+          </p>
+          <UnitsBar completed={requirement.unitsCompleted} required={requirement.unitsRequired} />
+        </>
+      ) : null}
+      <RequirementBody requirement={requirement} depth={depth} />
     </div>
+  );
+}
+
+/** A top-level group: one line with its status and progress, opened for the detail. */
+function RequirementGroup({ requirement }: { requirement: RequirementResult }) {
+  const checks = catalogChecks(requirement);
+  return (
+    <details open={started(requirement)} className="degree-group group py-3">
+      <summary className="flex cursor-pointer list-none items-start gap-3 [&::-webkit-details-marker]:hidden">
+        <span aria-hidden="true" className="mt-0.5 w-3 shrink-0 text-neutral-400 transition-transform group-open:rotate-90">›</span>
+        <span className="min-w-0 flex-1">
+          <span className="flex items-start justify-between gap-3">
+            <span className="text-sm font-semibold text-neutral-900">{requirement.title}</span>
+            <span className={`shrink-0 text-xs font-medium ${statusClassName[requirement.status]}`}>
+              {statusLabel[requirement.status]}
+            </span>
+          </span>
+          {requirement.unitsRequired ? (
+            <span className="block">
+              <span className="mt-1 block text-xs text-neutral-500">
+                {requirement.unitsCompleted} / {requirement.unitsRequired} units
+              </span>
+              <UnitsBar completed={requirement.unitsCompleted} required={requirement.unitsRequired} />
+            </span>
+          ) : null}
+        </span>
+      </summary>
+      <div className="pl-6">
+        {checks > 0 ? (
+          <p className="mt-2 text-xs text-neutral-500">
+            {checks === 1 ? "1 of these needs" : `${checks} of these need`} checking in the SJSU catalog.
+          </p>
+        ) : null}
+        <RequirementBody requirement={requirement} depth={0} />
+      </div>
+    </details>
   );
 }
 
@@ -146,13 +197,9 @@ export function DegreeChecklist({ audit }: { audit: AuditResult }) {
         </div>
       ) : null}
 
-      <div className="mt-6 flex flex-col gap-4">
+      <div className="mt-6 divide-y divide-neutral-200 border-y border-neutral-200">
         {audit.requirements.map((requirement, index) => (
-          <RequirementSection
-            key={`${index}-${requirement.title}`}
-            requirement={requirement}
-            depth={0}
-          />
+          <RequirementGroup key={`${index}-${requirement.title}`} requirement={requirement} />
         ))}
       </div>
     </section>

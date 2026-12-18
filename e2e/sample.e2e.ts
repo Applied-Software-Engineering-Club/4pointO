@@ -59,3 +59,22 @@ test("Courses lists assignments by week as plain rows, with finished work folded
   await done.locator("summary").click();
   await expect(page.getByRole("checkbox", { name: "Ethics response" })).toBeChecked();
 });
+
+test("Degree groups fold to a line you open, with one catalog note per group", async ({ page }) => {
+  await page.goto("/course-planner");
+  const degree = page.getByRole("region", { name: "Degree progress" });
+  const group = (name: string) => degree.locator("details").filter({ hasText: name });
+  await expect(degree.getByText("Check manually")).toHaveCount(0);
+
+  // Started groups open with what's left; one line says how many parts need the catalog.
+  await expect(group("Major Preparation")).toHaveAttribute("open", "");
+  await expect(group("Major Preparation")).toContainText("1 of these needs checking in the SJSU catalog.");
+  await expect(group("Major Requirements")).toContainText("5 of these need checking in the SJSU catalog.");
+
+  // The rest is one line until opened.
+  const electives = group("University Electives");
+  await expect(electives).not.toHaveAttribute("open");
+  await expect(electives.getByText("Check this requirement in the SJSU catalog.")).toBeHidden();
+  await electives.locator("summary").click();
+  await expect(electives.getByText("Check this requirement in the SJSU catalog.")).toBeVisible();
+});
