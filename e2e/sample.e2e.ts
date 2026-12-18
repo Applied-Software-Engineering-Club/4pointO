@@ -34,9 +34,28 @@ test("Courses, the Calendar, Grades and Degree show the desktop's student", asyn
 
 test("ticking an assignment in Courses ticks it on the desktop", async ({ page }) => {
   await page.goto("/syllabus-tracker");
-  await page.getByRole("checkbox", { name: "Graph problem set" }).click(); // It saves, then ticks.
+  await page.getByRole("checkbox", { name: "Graph problem set" }).click(); // It saves, then moves to Completed.
+  await page.getByText("Completed · 2").click();
   await expect(page.getByRole("checkbox", { name: "Graph problem set" })).toBeChecked();
   await page.goto("/");
   await expect(page.locator(".dashboard-grid .card-priorities")).not.toContainText("Graph problem set");
   await expect(page.locator(".daily-brief .sr-only")).toHaveText("2 things are due today, starting with Probability practice at 5 PM. CS 147 Midterm 2 is on Friday.");
+});
+
+test("Courses lists assignments by week as plain rows, with finished work folded away", async ({ page }) => {
+  await page.goto("/syllabus-tracker");
+  const list = page.getByRole("region", { name: "Assignments" });
+  for (const [week, title] of [["This week", "Midterm 2"], ["Next week", "Problem set 6"], ["Week of Nov 2", "Term paper draft"]]) {
+    await expect(list.getByRole("heading", { name: new RegExp(`^${week}`) })).toBeVisible();
+    await expect(list.getByRole("list", { name: week })).toContainText(title);
+  }
+  await expect(list.getByRole("heading", { name: /^Upcoming/ })).toHaveCount(0);
+  const row = list.getByRole("listitem").filter({ hasText: "Midterm 2" });
+  expect(await row.evaluate((el) => getComputedStyle(el).borderLeftWidth)).toBe("0px"); // A row, not a boxed card.
+
+  const done = list.locator("details", { hasText: "Completed" });
+  await expect(done.locator("summary")).toHaveText("Completed · 1");
+  await expect(page.getByRole("checkbox", { name: "Ethics response" })).toBeHidden();
+  await done.locator("summary").click();
+  await expect(page.getByRole("checkbox", { name: "Ethics response" })).toBeChecked();
 });
