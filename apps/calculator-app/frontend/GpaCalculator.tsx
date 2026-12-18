@@ -248,9 +248,10 @@ export function GpaCalculator({ courses: loadedCourses, preview = false, onCours
 
   return (
     <section className="grades-page" aria-label="Course grades">
+      {/* One plain number; overall joins it only once there's more than this semester. */}
       <div className="gpa-pair">
-        <div className="gpa-stat summary-yellow"><span>{semesterId} GPA</span><strong>{gpaText(semesterResult.gpa)}</strong><small>{unitsText(semesterResult.units)}</small></div>
-        <div className="gpa-stat summary-green"><span>Overall GPA</span><strong>{gpaText(cgpaResult.gpa)}</strong><small>{unitsText(cgpaResult.units)}</small></div>
+        <div className="gpa-stat"><span>{semesterId} GPA</span><strong>{gpaText(semesterResult.gpa)}</strong><small>{unitsText(semesterResult.units)}</small></div>
+        {cgpaResult.units !== semesterResult.units && <div className="gpa-stat"><span>Overall GPA</span><strong>{gpaText(cgpaResult.gpa)}</strong><small>{unitsText(cgpaResult.units)}</small></div>}
       </div>
       <div className="grades-heading">
         <h2>Your classes</h2>
