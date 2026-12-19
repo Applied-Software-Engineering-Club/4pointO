@@ -18,12 +18,13 @@ const statusClassName: Record<AuditStatus, string> = {
   manual_check: "text-neutral-500",
 };
 
-function UnitsBar({ completed, required }: { completed: number; required: number }) {
+function UnitsBar({ label, completed, required }: { label: string; completed: number; required: number }) {
   const percent = required > 0 ? Math.min(completed / required, 1) * 100 : 0;
 
   return (
     <div
       role="progressbar"
+      aria-label={label}
       aria-valuemin={0}
       aria-valuemax={required}
       aria-valuenow={Math.min(completed, required)}
@@ -111,10 +112,11 @@ function RequirementBody({ requirement, depth }: { requirement: RequirementResul
 
 function ChildRequirement({ requirement, depth }: { requirement: RequirementResult; depth: number }) {
   const manual = requirement.status === "manual_check"; // Counted once in the group's note instead.
+  const Heading = depth === 1 ? "h3" : "h4";
   return (
     <div>
       <div className="flex items-start justify-between gap-3">
-        <h4 className="text-sm font-semibold text-neutral-900">{requirement.title}</h4>
+        <Heading className="text-sm font-semibold text-neutral-900">{requirement.title}</Heading>
         {manual ? null : (
           <span className={`shrink-0 text-xs font-medium ${statusClassName[requirement.status]}`}>
             {statusLabel[requirement.status]}
@@ -126,7 +128,7 @@ function ChildRequirement({ requirement, depth }: { requirement: RequirementResu
           <p className="mt-1 text-xs text-neutral-500">
             {requirement.unitsCompleted} / {requirement.unitsRequired} units
           </p>
-          <UnitsBar completed={requirement.unitsCompleted} required={requirement.unitsRequired} />
+          <UnitsBar label={requirement.title} completed={requirement.unitsCompleted} required={requirement.unitsRequired} />
         </>
       ) : null}
       <RequirementBody requirement={requirement} depth={depth} />
@@ -153,7 +155,7 @@ function RequirementGroup({ requirement }: { requirement: RequirementResult }) {
               <span className="mt-1 block text-xs text-neutral-500">
                 {requirement.unitsCompleted} / {requirement.unitsRequired} units
               </span>
-              <UnitsBar completed={requirement.unitsCompleted} required={requirement.unitsRequired} />
+              <UnitsBar label={requirement.title} completed={requirement.unitsCompleted} required={requirement.unitsRequired} />
             </span>
           ) : null}
         </span>
@@ -193,7 +195,7 @@ export function DegreeChecklist({ audit }: { audit: AuditResult }) {
             {completed} / {required} units
             {inProgress > 0 ? ` (+${inProgress} in progress)` : ""}
           </p>
-          <UnitsBar completed={completed} required={required} />
+          <UnitsBar label="Units toward the degree" completed={completed} required={required} />
         </div>
       ) : null}
 

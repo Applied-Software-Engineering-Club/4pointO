@@ -22,10 +22,10 @@ export function AppWindow({ app, children }: { app: AppId; children: ReactNode }
   const meta = appById(app);
   return <ViewTransition enter={windowMotion.enter} exit={windowMotion.exit} default="none">
     <div className="app-window" data-app={app}>
-      <div className="app-window-bar">
+      <nav className="app-window-bar" aria-label="Window">
         <Link href="/" className="window-close" transitionTypes={["app-close"]} aria-label="Close and return to your desktop"><span aria-hidden="true">←</span> Desktop</Link>
         <span className="window-title"><AppTile id={app} className="window-tile" /><strong>{meta.label}</strong></span>
-      </div>
+      </nav>
       <div className="app-window-body">{children}</div>
     </div>
   </ViewTransition>;

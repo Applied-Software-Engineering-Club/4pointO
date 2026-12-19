@@ -35,7 +35,7 @@
 }
 
 .weekly-schedule .rbc-time-gutter .rbc-timeslot-group {
-  color: var(--color-neutral-400);
+  color: var(--muted);
   font-size: 11px;
 }
 

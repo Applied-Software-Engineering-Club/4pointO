@@ -632,6 +632,8 @@ html[data-daypart="night"] .install-card .button.dark:hover { background: #d4d3c
 .launcher-button { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 5px 0 10px; margin-right: 3px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); color: var(--muted); font-size: var(--text-xs); }
 .launcher-button:hover { color: var(--foreground); box-shadow: 0 3px 10px #2426230d; }
 .launcher-button .icon { width: 15px; height: 15px; }
+/* The shortcut is drawn, not written, so the button's spoken name ("Search apps and pages") still contains everything it shows. */
+.launcher-button kbd::after { content: attr(data-keys); }
 kbd { display: inline-grid; place-items: center; min-width: 20px; padding: 2px 5px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: var(--radius-sm); background: #f2f0e9; font: 600 9px/1.3 var(--font-jakarta), Arial, sans-serif; color: var(--muted); }
 .command-palette { max-width: 580px; margin-top: 12vh; padding: 8px; border-radius: var(--radius-md); }
 .command-palette[open] { animation: palette-in 240ms var(--ease-out); }

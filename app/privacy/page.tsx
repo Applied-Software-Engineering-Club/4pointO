@@ -14,10 +14,10 @@ export default async function PrivacyPage() {
   const user = isLocalPreview() ? null : await getAuthUser();
   return (
     <div className="app-window">
-      <div className="app-window-bar">
+      <nav className="app-window-bar" aria-label="Window">
         <Link href="/" className="window-close" aria-label="Close and return to your desktop"><span aria-hidden="true">←</span> Desktop</Link>
         <span className="window-title"><strong>Privacy</strong></span>
-      </div>
+      </nav>
       <div className="app-window-body">
         <main className="app-pane privacy">
           <header className="pane-heading">
