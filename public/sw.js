@@ -73,7 +73,8 @@ self.addEventListener("push", (event) => {
     body: typeof message.body === "string" ? message.body : "See what's due today.",
     icon: "/icons/icon-192.png",
     badge: "/icons/badge-96.png",
-    tag: "morning",
+    // Morning and evening each replace their own earlier notification, not each other.
+    tag: message.tag === "evening" ? "evening" : "morning",
     data: { url: typeof message.url === "string" && message.url.startsWith("/") ? message.url : "/" },
   }));
 });
