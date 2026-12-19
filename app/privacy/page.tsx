@@ -37,7 +37,7 @@ export default async function PrivacyPage() {
               <li><strong>Assignments and calendar events.</strong> The ones you add, and the ones imported from a syllabus or from Canvas.</li>
               <li><strong>Grades.</strong> The courses and grades you add in Grades, or bring in from a screenshot or transcript.</li>
               <li><strong>Your Canvas calendar link.</strong> We use it only to copy your due dates. It’s a private link, so you can disconnect Canvas in Courses at any time, and we delete it.</li>
-              <li><strong>Reminders.</strong> The browsers and phones where you turned on morning reminders.</li>
+              <li><strong>Reminders.</strong> The browsers and phones where you turned on reminders.</li>
               <li><strong>Professor reviews.</strong> Reviews you write and your votes. Other students see reviews without your name.</li>
             </ul>
           </section>
@@ -68,7 +68,7 @@ export default async function PrivacyPage() {
               <li><strong>Vercel</strong> hosts 4pointO and runs the server that reads syllabi and transcripts.</li>
               <li><strong>Google</strong>, if you choose to sign in with Google.</li>
               <li><strong>Canvas</strong>, which we ask for your calendar when you connect it.</li>
-              <li><strong>Your browser’s notification service</strong> (Apple, Google or Mozilla) delivers morning reminders. The message is encrypted on the way, so the service can’t read what’s due.</li>
+              <li><strong>Your browser’s notification service</strong> (Apple, Google or Mozilla) delivers reminders. The message is encrypted on the way, so the service can’t read what’s due.</li>
             </ul>
           </section>
 

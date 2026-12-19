@@ -5,7 +5,7 @@ import { vapidPublicKey } from "@/utils/reminders/keys";
 import { isAppleTouch } from "./install";
 
 /**
- * Morning reminders on this device. `way` says whether they can be turned on here:
+ * Reminders (the evening before and the morning of) on this device. `way` says whether they can be turned on here:
  * `install-first` is an iPhone or iPad, which only lets Home Screen apps send notifications;
  * `blocked` means notifications were turned off for 4pointO in the browser's settings.
  */
