@@ -38,6 +38,9 @@ export function DeleteAccount({ userId, email }: { userId: string; email: string
     }
     clearThisDevice(userId);
     await stopReminders();
+    // A full load on purpose: nothing of the deleted account (its session, or anything a component
+    // still holds in memory) may survive, which a client-side navigation can't promise.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign("/");
   }
 
