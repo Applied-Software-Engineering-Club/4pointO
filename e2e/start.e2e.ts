@@ -128,7 +128,7 @@ test("students without Canvas type their classes in, and land on their desktop",
   await expect(page.locator("dialog.tour").getByRole("heading", { level: 2 })).toHaveText("Bring in your classes");
 });
 
-test.describe("morning reminders", () => {
+test.describe("reminders", () => {
   async function finishSetup(page: Page) {
     await pickClasses(page);
     await setup(page).getByRole("button", { name: "Skip" }).click();
@@ -148,7 +148,8 @@ test.describe("morning reminders", () => {
     await page.reload();
     await page.getByRole("button", { name: "Explore empty states" }).click();
     await finishSetup(page);
-    await expect(setup(page)).toContainText("Get a reminder each morning");
+    await expect(setup(page)).toContainText("Get a reminder before things are due");
+    await expect(setup(page)).toContainText("The evening before and the morning of");
     await setup(page).getByRole("button", { name: "Remind me" }).click();
     await expect(setup(page).getByRole("status").filter({ hasText: "Reminders are on." })).toBeVisible();
     const shown = await page.evaluate(() => (window as Window & { shown?: { title: string; body?: string } }).shown);

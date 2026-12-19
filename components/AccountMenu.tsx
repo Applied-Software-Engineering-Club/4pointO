@@ -7,13 +7,13 @@ import { useReminders } from "@/components/os/reminders";
 import { replayTour } from "@/components/os/tour";
 import { usePathname, useRouter } from "next/navigation";
 
-/** The switch for morning reminders on this device, or what's needed before there can be one. */
+/** The switch for reminders on this device, or what's needed before there can be one. */
 function ReminderSwitch() {
   const { way, on, busy, error, turnOn, turnOff } = useReminders();
   if (way === "checking" || way === "unsupported") return null;
   const hint = way === "install-first" ? "Add 4pointO to your Home Screen to get these."
     : way === "blocked" ? "Notifications are off for 4pointO in your browser settings."
-    : on ? "What's due, each morning there's something." : null;
+    : on ? "The evening before and the morning of, when something's due." : null;
   return (
     <div className="border-b border-neutral-100 pb-1">
       <button
@@ -24,7 +24,7 @@ function ReminderSwitch() {
         onClick={() => void (on ? turnOff() : turnOn())}
         className="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium text-neutral-900 hover:bg-neutral-100 disabled:opacity-60 disabled:hover:bg-transparent"
       >
-        Morning reminders
+        Reminders
         <span aria-hidden="true" className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${on ? "bg-neutral-900" : "bg-neutral-300"}`}>
           <span className={`absolute top-0.5 size-4 rounded-full bg-white shadow transition-transform ${on ? "translate-x-4.5" : "translate-x-0.5"}`} />
         </span>
