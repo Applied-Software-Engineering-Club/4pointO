@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bootKey, replaySplashScript } from "./boot";
+import { bootKey, replaySplashScript, splashShownScript } from "./boot";
 
 type Visit = { referrer?: string; type?: string; seen?: boolean };
 
@@ -43,5 +43,27 @@ describe("the boot splash", () => {
   it("still plays on a first visit, and never breaks on an odd referrer", () => {
     expect(splashPlays({ seen: false })).toBe(true);
     expect(splashPlays({ referrer: "not a url" })).toBe(false);
+  });
+});
+
+/** Runs the pre-paint check on a first visit to a page and says whether the splash shows there. */
+function splashShows(pathname: string, seen = false) {
+  const root = { dataset: {} as Record<string, string> };
+  const sessionStorage = { getItem: (k: string) => (seen && k === bootKey ? "1" : null) };
+  new Function("document", "location", "sessionStorage", splashShownScript)({ documentElement: root }, { pathname }, sessionStorage);
+  return root.dataset.booted !== "1";
+}
+
+describe("where the boot splash shows", () => {
+  it("plays when someone opens the desktop", () => {
+    expect(splashShows("/")).toBe(true);
+  });
+
+  it("stays out of the way when a link opens a tool or an invite straight away", () => {
+    for (const path of ["/gpa-calc", "/syllabus-tracker", "/course-planner", "/join/abc123", "/privacy"]) expect(splashShows(path)).toBe(false);
+  });
+
+  it("never plays twice in a tab", () => {
+    expect(splashShows("/", true)).toBe(false);
   });
 });
