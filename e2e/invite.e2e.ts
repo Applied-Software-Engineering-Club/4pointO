@@ -46,3 +46,10 @@ test("times that don't make sense are left off, and a link without a class says 
   await expect(page.getByRole("heading", { name: "This link is missing its class" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Open 4pointO" })).toHaveAttribute("href", "/");
 });
+
+test("a first visit through an invite opens the class at once, without the loading animation", async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.removeItem("4pointo.booted")); // A new tab, never shown the splash.
+  await page.goto(link);
+  expect(await page.locator(".boot-splash").isVisible()).toBe(false); // Checked once, not waited out.
+  await expect(page.locator(".join-card").getByRole("heading", { level: 1 })).toBeInViewport();
+});

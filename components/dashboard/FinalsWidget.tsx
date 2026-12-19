@@ -49,7 +49,7 @@ export function FinalsWidget({ courses, sampleWeights }: { courses: DashboardCou
 
   return <>
     {heading}
-    {graded.length > 1 && <div className="finals-courses" role="group" aria-label="Course">{graded.slice(0, 6).map((item) => <button type="button" key={item.id} aria-pressed={item.id === course.id} onClick={() => { setPicked(item.id); setTarget(null); setEditing(false); }}>{item.code}</button>)}</div>}
+    {graded.length > 1 && <div className="finals-courses tabs" role="group" aria-label="Course">{graded.slice(0, 6).map((item) => <button type="button" key={item.id} aria-pressed={item.id === course.id} onClick={() => { setPicked(item.id); setTarget(null); setEditing(false); }}>{item.code}</button>)}</div>}
     {weight && !editing ? <>
       <div className="finals-answer" aria-live="polite">
         <strong className={selected.needed > 100 ? "is-out" : selected.needed <= 0 ? "is-safe" : ""}>{selected.needed > 100 ? "100%+" : `${Math.max(0, Math.ceil(selected.needed))}%`}</strong>

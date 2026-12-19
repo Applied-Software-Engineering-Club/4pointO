@@ -1062,9 +1062,9 @@ html[data-daypart="night"] .lock-error { color: #ff8a80; }
 
 /* ───────────────────────── Finals: what you need on each final ───────────────────────── */
 .finals-courses, .finals-targets { display: flex; flex-wrap: wrap; gap: 5px; }
-.finals-courses { margin: 0 0 12px; }
-.finals-courses button { font-size: var(--text-xs); font-weight: 600; border: 0; border-radius: var(--radius-sm); background: #f1f0e9; padding: 6px 8px; transition: background 160ms, color 160ms; }
-.finals-courses button[aria-pressed="true"] { background: var(--foreground); color: var(--surface); }
+/* The course picker uses the shared tabs, wrapping onto a second line when a student has many classes. */
+.finals-courses { margin: -4px 0 12px; gap: 2px 14px; border-bottom: 1px solid var(--border); }
+.finals-courses > button { padding: 4px 1px 6px; margin-bottom: -1px; font-size: var(--text-xs); font-weight: 600; }
 .finals-answer { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 2px 0 12px; }
 .finals-answer strong { font-family: var(--font-lora), Georgia, serif; font-size: 46px; font-weight: 500; line-height: 1; letter-spacing: -1px; font-variant-numeric: tabular-nums; animation: fade-up 300ms var(--ease-out); }
 .finals-answer strong.is-out { color: #b2392f; }
@@ -1193,10 +1193,10 @@ html[data-daypart="night"] :is(.app-window, .floating-window) {
 }
 html[data-daypart="night"] :is(.dashboard, .os-dock-layer, .notification-panel, .customize-dialog, .syllabus-sheet, .widget-toolbox, .app-window, .floating-window) {
   /* Neutral fills that were hard-coded for daylight. */
-  & :is(.week-days button, .finals-courses button, .syllabus-cutoffs li, .status-chip.later, .degree-progress, .size-chips, kbd) { background: #ffffff0f; }
+  & :is(.week-days button, .syllabus-cutoffs li, .status-chip.later, .degree-progress, .size-chips, kbd) { background: #ffffff0f; }
   & :is(.week-days button:hover, .syllabus-dates label:hover, .notice-list a:hover) { background: #ffffff17; }
   & .week-days button { color: var(--muted); }
-  & :is(.week-days, .finals-courses) button[aria-pressed="true"] { background: var(--foreground); color: var(--surface); }
+  & .week-days button[aria-pressed="true"] { background: var(--foreground); color: var(--surface); }
   & .button:hover { background: #ffffff12; }
   & .button.dark:hover { background: #d4d3cc; }
   & .icon-button:hover { background: #ffffff14; }
@@ -1400,8 +1400,6 @@ html[data-scene="paper"] { --wall-base: #e4e0d8; --wall-a: #dcd7cd; --wall-b: #e
 .gpa-pair, .gpa-comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .gpa-pair { margin-top: 28px; }
 .gpa-stat, .gpa-summary { border-radius: var(--radius-md); padding: 22px 24px; }
-.summary-yellow { background: var(--soft-yellow); }
-.summary-green { background: var(--soft-green); }
 .gpa-stat { display: flex; flex-direction: column; gap: 4px; }
 .gpa-stat span, .gpa-summary h2 { font-size: var(--text-sm); font-weight: 500; }
 .gpa-stat strong, .comparison-numbers strong { font-family: var(--font-lora), Georgia, serif; font-size: 48px; font-weight: 600; line-height: 1.05; letter-spacing: -1.5px; font-variant-numeric: tabular-nums; }
@@ -1411,6 +1409,11 @@ html[data-scene="paper"] { --wall-base: #e4e0d8; --wall-a: #dcd7cd; --wall-b: #e
 .gpa-pair .gpa-stat { padding: 0; border-radius: 0; background: none; }
 .gpa-pair .gpa-stat + .gpa-stat { padding-left: 40px; border-left: 1px solid var(--border); }
 .gpa-pair .gpa-stat span { color: var(--muted); }
+/* What if reads the same way: plain numbers, overall after a hairline. */
+.gpa-comparison { display: flex; flex-wrap: wrap; gap: 20px 40px; }
+.gpa-comparison .gpa-summary { flex: 1 1 260px; max-width: 420px; padding: 0; border-radius: 0; background: none; }
+.gpa-comparison .gpa-summary + .gpa-summary { padding-left: 40px; border-left: 1px solid var(--border); }
+.gpa-comparison .gpa-summary h2 { color: var(--muted); }
 .grade-term { margin-top: 18px; }
 .grade-term h2 { margin: 0 0 8px 4px; font-size: var(--text-sm); font-weight: 600; color: var(--muted); }
 .grade-rows { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); overflow: hidden; }

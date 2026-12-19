@@ -160,6 +160,7 @@ test("every tab bar uses the one tab style", async ({ page }) => {
   const bars: [string, string][] = [
     ["/", 'nav[aria-label="Workspace"]'],
     ["/", '[aria-label="Assignment view"]'],
+    ["/?view=academic", ".finals-courses"],
     ["/syllabus-tracker", '[aria-label="Courses views"]'],
     ["/gpa-calc", '[aria-label="Grades views"]'],
     ["/course-planner", '[aria-label="Degree views"]'],
