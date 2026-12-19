@@ -64,9 +64,10 @@ export function GradesWorkspace({ courses: initial, sample, signedIn = false }: 
     setTab("grades");
   }
   async function apply() { if (saving) return; setSaving(true); try { const saved = preview ? projected : await updateUserCourses(projected); setCourses(saved); setChanges({}); setStatus(preview ? "Applied for this visit." : "Your grades are updated."); } catch { setStatus("Couldn’t apply these grades. Your scenario is still here; try again."); } finally { setSaving(false); } }
+  // Overall only joins once there's more than this semester; until then it's the same number twice.
   const cards = [
-    { title: `${term} GPA`, saved: savedSemester, next: scenarioSemester, color: "yellow" },
-    { title: "Overall GPA", saved: savedOverall, next: scenarioOverall, color: "green" },
+    { title: `${term} GPA`, saved: savedSemester, next: scenarioSemester },
+    ...(savedOverall.units !== savedSemester.units ? [{ title: "Overall GPA", saved: savedOverall, next: scenarioOverall }] : []),
   ];
   return <main className="grades-app">
     {sample && !sample.preview && <SampleBanner />}
@@ -86,7 +87,7 @@ export function GradesWorkspace({ courses: initial, sample, signedIn = false }: 
         <div><h2>What if</h2><p>Try other grades for {term}. Nothing changes until you apply them.</p></div>
         <div className="grades-actions">{terms.length > 1 && <label className="term-select"><span className="sr-only">Semester</span><select value={term} onChange={(e) => setTerm(e.target.value)}>{terms.map((t) => <option key={t}>{t}</option>)}</select></label>}{changed && <button className="text-button" onClick={reset}>Reset</button>}<button className="button dark" onClick={save} disabled={!changed}>Save scenario</button></div>
       </div>
-      <div className="gpa-comparison">{cards.map((item) => <section key={item.title} className={`gpa-summary summary-${item.color}`}>
+      <div className="gpa-comparison">{cards.map((item) => <section key={item.title} className="gpa-summary">
         <h2>{item.title}</h2>
         <div className="comparison-numbers"><span aria-label={`Now ${metric(item.saved.gpa)}`}>{metric(item.saved.gpa)}</span><b aria-hidden="true">→</b><strong aria-label={`What if ${metric(item.next.gpa)}`}>{metric(item.next.gpa)}</strong>{changed && item.saved.gpa !== null && item.next.gpa !== null && <small>{item.next.gpa - item.saved.gpa >= 0 ? "+" : ""}{(item.next.gpa - item.saved.gpa).toFixed(2)}</small>}</div>
         <div className="gpa-scale-track" aria-hidden="true"><i style={{ width: `${(item.next.gpa ?? 0) / 4 * 100}%` }} /></div>

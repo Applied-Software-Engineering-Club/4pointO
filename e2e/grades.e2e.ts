@@ -106,6 +106,15 @@ test("one semester's GPA is one plain number, not two coloured blocks", async ({
   expect(await stats.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
 });
 
+test("What if compares plain numbers too, not coloured blocks", async ({ page }) => {
+  await page.goto("/gpa-calc");
+  await page.getByRole("navigation", { name: "Grades views" }).getByRole("button", { name: "What if" }).click();
+  const summaries = page.locator(".gpa-comparison .gpa-summary");
+  await expect(summaries).toHaveCount(1);
+  await expect(summaries).toContainText("Fall 2026 GPA");
+  expect(await summaries.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
+});
+
 test("the desktop's empty GPA card offers to bring grades in", async ({ page }) => {
   await page.goto("/?view=academic");
   await page.getByRole("button", { name: "Explore empty states" }).click();

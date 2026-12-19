@@ -1400,8 +1400,6 @@ html[data-scene="paper"] { --wall-base: #e4e0d8; --wall-a: #dcd7cd; --wall-b: #e
 .gpa-pair, .gpa-comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .gpa-pair { margin-top: 28px; }
 .gpa-stat, .gpa-summary { border-radius: var(--radius-md); padding: 22px 24px; }
-.summary-yellow { background: var(--soft-yellow); }
-.summary-green { background: var(--soft-green); }
 .gpa-stat { display: flex; flex-direction: column; gap: 4px; }
 .gpa-stat span, .gpa-summary h2 { font-size: var(--text-sm); font-weight: 500; }
 .gpa-stat strong, .comparison-numbers strong { font-family: var(--font-lora), Georgia, serif; font-size: 48px; font-weight: 600; line-height: 1.05; letter-spacing: -1.5px; font-variant-numeric: tabular-nums; }
@@ -1411,6 +1409,11 @@ html[data-scene="paper"] { --wall-base: #e4e0d8; --wall-a: #dcd7cd; --wall-b: #e
 .gpa-pair .gpa-stat { padding: 0; border-radius: 0; background: none; }
 .gpa-pair .gpa-stat + .gpa-stat { padding-left: 40px; border-left: 1px solid var(--border); }
 .gpa-pair .gpa-stat span { color: var(--muted); }
+/* What if reads the same way: plain numbers, overall after a hairline. */
+.gpa-comparison { display: flex; flex-wrap: wrap; gap: 20px 40px; }
+.gpa-comparison .gpa-summary { flex: 1 1 260px; max-width: 420px; padding: 0; border-radius: 0; background: none; }
+.gpa-comparison .gpa-summary + .gpa-summary { padding-left: 40px; border-left: 1px solid var(--border); }
+.gpa-comparison .gpa-summary h2 { color: var(--muted); }
 .grade-term { margin-top: 18px; }
 .grade-term h2 { margin: 0 0 8px 4px; font-size: var(--text-sm); font-weight: 600; color: var(--muted); }
 .grade-rows { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); overflow: hidden; }
