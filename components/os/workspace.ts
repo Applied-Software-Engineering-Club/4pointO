@@ -30,11 +30,17 @@ export function switchWorkspace(target: Workspace) {
   slideWorkspace(workspaces.indexOf(target) > workspaces.indexOf(current) ? "forward" : "back", show);
 }
 
+/** The new workspace's cards come in one after another, in reading order, from the side the tab sits on. */
 export function slideWorkspace(direction: "forward" | "back", show: () => void) {
   show();
   const grid = document.querySelector<HTMLElement>(".dashboard-grid");
   if (!grid || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  grid.getAnimations().filter((animation) => animation.id === "workspace-slide").forEach((animation) => animation.cancel());
-  const from = direction === "forward" ? "40px" : "-40px";
-  grid.animate([{ opacity: 0, translate: from, filter: "blur(3px)" }, { opacity: 1, translate: "0", filter: "blur(0)" }], { id: "workspace-slide", duration: 300, easing: "cubic-bezier(.2, .8, .2, 1)" });
+  const order = (card: HTMLElement) => Number(card.style.getPropertyValue("--i")) || 0;
+  const cards = [...grid.querySelectorAll<HTMLElement>(".dashboard-card")].sort((a, b) => order(a) - order(b));
+  const from = direction === "forward" ? "28px" : "-28px";
+  cards.forEach((card, index) => {
+    card.getAnimations().filter((animation) => animation.id === "workspace-slide").forEach((animation) => animation.cancel());
+    card.animate([{ opacity: 0, translate: `${from} 12px`, scale: .98 }, { opacity: 1, translate: "0 0", scale: 1 }],
+      { id: "workspace-slide", duration: 340, delay: index * 45, easing: "cubic-bezier(.2, .8, .2, 1)", fill: "backwards" });
+  });
 }

@@ -1,11 +1,12 @@
 "use client";
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react";
-import { DndContext, KeyboardSensor, PointerSensor, type PointerSensorProps, closestCenter, pointerWithin, useDroppable, useSensor, useSensors, type CollisionDetection, type DragEndEvent, type DragOverEvent, type DragStartEvent } from "@dnd-kit/core";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react";
+import { DndContext, DragOverlay, KeyboardSensor, defaultDropAnimationSideEffects, type DropAnimation, PointerSensor, type PointerSensorProps, closestCenter, pointerWithin, useDroppable, useSensor, useSensors, type CollisionDetection, type DragEndEvent, type DragOverEvent, type DragStartEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useLocalPreference } from "./useLocalPreference";
 import { WidgetToolbox } from "./WidgetToolbox";
 import { Icon } from "./Icon";
+import { prefersReducedMotion } from "../os/motion";
 import { concealEvent } from "../os/privacy";
 import { usePrivacy } from "../os/usePrivacy";
 import { isStoredLayout, normalizeLayout, placeWidget, sizeLabels, sizes, starterLayouts, widgetCatalog, type Placement, type WidgetId, type WidgetSize, type WorkspaceView } from "./widgets";
@@ -40,6 +41,36 @@ const collision: CollisionDetection = (args) => {
   const widgets = within.filter((hit) => !isColumn(hit.id));
   return widgets.length ? widgets : within.length ? within : closestCenter(args);
 };
+
+/** Landing settles the lifted copy back to flat as it glides into the gap. */
+const landing: DropAnimation = {
+  duration: 280,
+  easing: "cubic-bezier(.2, .9, .3, 1.05)",
+  sideEffects: defaultDropAnimationSideEffects({ className: { dragOverlay: "widget-landing" }, styles: { active: { opacity: "0" } } }),
+};
+
+/**
+ * What follows the pointer while a widget moves: a picture of the card, not a second copy of the
+ * widget, so a running timer or a note being typed never exists twice. The card itself stays in
+ * the list as the outlined gap where it will land.
+ */
+function Lifted({ id }: { id: WidgetId }) {
+  const host = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const source = document.getElementById(`widget-${id}`);
+    if (!source || !host.current) return;
+    const copy = source.cloneNode(true) as HTMLElement;
+    // Typed text lives on the element, not in the markup.
+    const fields = source.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea");
+    copy.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea").forEach((field, index) => { field.value = fields[index]?.value ?? ""; });
+    for (const node of [copy, ...copy.querySelectorAll("[id]")]) node.removeAttribute("id");
+    copy.classList.remove("widget-placeholder", "widget-holding", "widget-selected");
+    copy.classList.add("widget-lifted");
+    copy.removeAttribute("style");
+    host.current.replaceChildren(copy);
+  }, [id]);
+  return <div ref={host} className="widget-overlay" aria-hidden="true" inert />;
+}
 
 function Grip() {
   return <svg className="grip" viewBox="0 0 10 16" aria-hidden="true">{[3, 8, 13].flatMap((y) => [2.5, 7.5].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.4" />))}</svg>;
@@ -116,7 +147,7 @@ function WidgetShell({ item, order, editing, selected, concealable, onSelect, on
     onPointerDown={editing ? holdDown : undefined} onPointerMove={editing ? holdMove : undefined}
     onPointerLeave={(event) => { if (peek && event.pointerType === "mouse") setPeek(false); }}
     style={{ transform: CSS.Translate.toString(transform), transition, "--i": order } as CSSProperties}
-    className={`dashboard-card card-${item.id} size-${item.size} ${editing ? "widget-editable" : ""} ${selected && editing ? "widget-selected" : ""} ${isDragging ? "widget-dragging" : ""} ${holding && !isDragging ? "widget-holding" : ""} ${concealable && peek ? "is-peeked" : ""}`}>
+    className={`dashboard-card card-${item.id} size-${item.size} ${editing ? "widget-editable" : ""} ${selected && editing ? "widget-selected" : ""} ${isDragging ? "widget-placeholder" : ""} ${holding && !isDragging ? "widget-holding" : ""} ${concealable && peek ? "is-peeked" : ""}`}>
     {editing
       ? <div className="widget-edit-bar">
         <button type="button" className="drag-handle" aria-label={`Move ${label}`} {...handle}><Grip /><span>{label}</span></button>
@@ -198,6 +229,7 @@ export function WidgetGrid({ namespace, view, editing, onDone, studyMode, conten
           </WidgetColumn>;
         })}
       </div>
+      <DragOverlay dropAnimation={prefersReducedMotion() ? null : landing}>{activeId && <Lifted id={activeId} />}</DragOverlay>
     </DndContext>
     <p className="sr-only" role="status">{announcement}</p>
     {!visible.length && <div className="all-hidden"><h2>All widgets are hidden</h2><button className="button" onClick={() => save(starterLayouts[view])}>Restore widgets</button></div>}
