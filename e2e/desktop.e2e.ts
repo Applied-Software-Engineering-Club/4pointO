@@ -56,26 +56,14 @@ test("customize switches a widget off and back on", async ({ page }) => {
   await expect(toolbox).toHaveCount(0);
 });
 
-test("the day in a sentence, and the weeks ahead with the busiest one picked", async ({ page }) => {
+test("the day in a sentence, on Overview only", async ({ page }) => {
   const brief = page.locator(".daily-brief .sr-only");
   await expect(brief).toHaveText("3 things are due today, starting with Probability practice at 5 PM. CS 147 Midterm 2 is on Friday.");
   await card(page, "priorities").getByRole("checkbox", { name: "Mark Probability practice complete" }).click();
   await expect(brief).toHaveText("2 things are due today, starting with Cache simulator at 6 PM. CS 147 Midterm 2 is on Friday.");
-
-  const weeks = page.locator(".weeks-ahead");
-  await expect(weeks.getByRole("listitem")).toHaveCount(9);
-  await expect(weeks.getByRole("heading")).toHaveText("Week of Dec 14 · Busiest");
-  // Plain words, not an all-caps label with a chip.
-  expect(await weeks.getByRole("heading").evaluate((el) => [getComputedStyle(el).textTransform, getComputedStyle(el.querySelector(".weeks-flag")!).backgroundColor])).toEqual(["none", "rgba(0, 0, 0, 0)"]);
-  await expect(weeks.locator("p")).toContainText("3 exams");
-  await weeks.getByRole("button", { name: /^This week,/ }).click();
-  await expect(weeks.getByRole("button", { name: /^This week,/ })).toHaveAttribute("aria-pressed", "true");
-  await expect(weeks.getByRole("heading")).toHaveText("This week");
-  await expect(weeks.locator("p")).toContainText("1 exam and 3 other assignments");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
   await tab(page, "Academic").click();
-  await expect(weeks).toHaveCount(0);
   await expect(page.locator(".daily-brief")).toHaveCount(0);
 });
 

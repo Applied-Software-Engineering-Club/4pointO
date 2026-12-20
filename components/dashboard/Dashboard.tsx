@@ -24,8 +24,6 @@ import { countOnce } from "@/utils/funnel/client";
 import { isReturnVisit } from "@/utils/funnel/steps";
 import { dailyBrief } from "./brief";
 import { gradingKey, isGradingStore, type GradingStore } from "./finals";
-import { weeksAhead } from "./weeks";
-import { WeeksAhead } from "./WeeksAhead";
 import { isTourState, tourEvent, tourKey, tourReplayKey, type TourState } from "../os/tour";
 
 /** A run of the tour: when it was asked for, and which stop it opens on (1 skips the welcome). */
@@ -158,15 +156,14 @@ export function Dashboard({ data, preview, sample = false, mode, minute: loadedM
   const inviting = sample && !visitorWelcomed && !welcomedNow && loaded && !mode && !studyMode && !editing && view === "overview" && pathname === "/";
   // A new account that skipped setup, or hasn't finished it, gets a way back in on Overview.
   const firstClass = loaded && !showSetup && !studyMode && !editing && view === "overview" && (preview ? empty && demoSetupClosed : Boolean(data.firstRun));
-  // The day in a sentence or two, and the weeks ahead, on Overview only.
+  // The day in a sentence or two, on Overview only.
   const [grading] = useLocalPreference(gradingKey, noGrading, isGradingStore);
   const briefing = !studyMode && view === "overview" && (Boolean(shown.name) || shown.courses.length > 0 || assignments.length > 0);
   const brief = briefing ? dailyBrief({ assignments, courses: shown.courses, grading, today: data.date, minute, classesToday: todayClasses }) : "";
-  const weeks = briefing ? weeksAhead(assignments, data.date) : [];
   const customize = useCallback((on: boolean) => { if (on) { setStudyMode(false); setEditing(true); } else setEditing(false); }, []);
   return <main id="main-content" className={`dashboard ${studyMode ? "is-studying" : ""} ${switched ? "is-settled" : ""}`} onPointerMove={spotlight}>
     {sample && <SampleBanner />}
-    <div className="greeting-row"><div className="greeting-copy"><h1 key={String(studyMode)}><RevealText text={shown.name ? `${greeting(hour)}, ${shown.name}` : greeting(hour)} /></h1>{brief && <p className="daily-brief"><RevealText text={brief} delay={3} /></p>}</div>{weeks.length > 0 && <WeeksAhead weeks={weeks} />}{!editing && <div className="greeting-actions"><button className="button" onClick={() => { setStudyMode(false); setEditing(true); }}><Icon name="sliders" />Customize</button></div>}</div>
+    <div className="greeting-row"><div className="greeting-copy"><h1 key={String(studyMode)}><RevealText text={shown.name ? `${greeting(hour)}, ${shown.name}` : greeting(hour)} /></h1>{brief && <p className="daily-brief"><RevealText text={brief} delay={3} /></p>}</div>{!editing && <div className="greeting-actions"><button className="button" onClick={() => { setStudyMode(false); setEditing(true); }}><Icon name="sliders" />Customize</button></div>}</div>
     {data.notice && <p className="data-notice" role="status">{data.notice}</p>}
     {invited && <p className="data-notice" role="status">{invited}</p>}
     {showSetup && <GetStarted actions={preview ? demoSetup : liveSetup} demo={preview} onImported={() => { if (!preview) router.refresh(); }} onClose={closeSetup} onTour={() => { closeSetup(true); showAround(); }} />}
