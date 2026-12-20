@@ -215,18 +215,64 @@ test("the shared look keeps page titles, the focus timer and switches the right 
   await expect(page.locator(".toggle").first()).toHaveCSS("border-radius", "999px");
 });
 
-test("the desktop is calm: columns are panels, colour only marks meaning", async ({ page, isMobile }) => {
-  test.skip(isMobile, "Columns are panels only on wide screens.");
+test("every widget is its own card, and colour only marks meaning", async ({ page }) => {
+  // Columns are only a way to line cards up: no panel drawn around them.
   const column = page.locator(".dashboard-grid .widget-column").first();
-  await expect(column).toHaveCSS("border-top-width", "1px");
-  expect(await column.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
-  // The next class is plain, not a blue card, and widgets don't float on their own shadows.
-  const next = card(page, "next");
-  await expect(next).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  await expect(next).toHaveCSS("box-shadow", "none");
-  // In Customize each widget shows its own outline again, so it can be picked up and moved.
-  await page.getByRole("button", { name: "Customize" }).click();
+  expect(await column.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
+  // The next class is a plain card like the rest, not a blue one, with its own edge and shadow.
+  const next = card(page, "next"), below = card(page, "priorities");
   await expect(next).toHaveCSS("border-top-width", "1px");
+  expect(await next.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
+  expect(await next.evaluate((el) => getComputedStyle(el).boxShadow)).not.toBe("none");
+  // Room between cards in a column, not a hairline.
+  const [a, b] = [await next.boundingBox(), await below.boundingBox()];
+  expect(b!.y - (a!.y + a!.height)).toBeGreaterThanOrEqual(14);
+});
+
+test("a picked-up widget lifts out solid and leaves an outlined gap where it will land", async ({ page, isMobile }) => {
+  test.skip(isMobile, "Dragging by the grabber is a pointer feature.");
+  const next = card(page, "next");
+  await next.hover();
+  const box = (await next.getByRole("button", { name: "Move Upcoming class" }).boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 40, box.y + 90, { steps: 8 });
+  const lifted = page.locator(".widget-overlay .widget-lifted");
+  await expect(lifted).toBeVisible();
+  expect(await lifted.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
+  await expect(lifted).toContainText("Data structures & algorithms");
+  // The copy is only a picture: no duplicate ids, nothing to tab into.
+  await expect(page.locator(".widget-overlay [id]")).toHaveCount(0);
+  await expect(next).toHaveClass(/widget-placeholder/);
+  await expect(next.locator(".widget-body")).toHaveCSS("visibility", "hidden");
+  await page.mouse.up();
+  await expect(page.locator(".widget-overlay")).toHaveCount(0);
+  await expect(next).not.toHaveClass(/widget-placeholder/);
+  await expect(next.locator(".widget-body")).toHaveCSS("visibility", "visible");
+});
+
+test("switching views slides the underline over and brings cards in one after another", async ({ page }) => {
+  await page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name: "Academic" }).click();
+  const motion = await page.evaluate(() => ({
+    slider: Boolean(document.querySelector(".workspace-tabs .tab-slider")),
+    delays: [...document.querySelectorAll(".dashboard-grid .dashboard-card")].flatMap((el) => el.getAnimations().filter((a) => a.id === "workspace-slide").map((a) => Number(a.effect?.getTiming().delay))),
+  }));
+  expect(motion.slider).toBe(true);
+  expect(motion.delays.length).toBeGreaterThan(2);
+  expect(new Set(motion.delays).size).toBe(motion.delays.length);
+  // Once it settles, the tab's own underline is back and the slider is gone.
+  await expect(page.locator(".workspace-tabs .tab-slider")).toHaveCount(0);
+  await expect(page.locator(".workspace-tabs")).not.toHaveClass(/is-sliding/);
+});
+
+test("a tool opens out of the dock icon that was tapped", async ({ page }) => {
+  const icon = page.getByRole("navigation", { name: "Apps" }).getByRole("link", { name: /^Grades/ });
+  const box = (await icon.boundingBox())!;
+  await icon.click();
+  await expect(page).toHaveURL(/gpa-calc/);
+  const origin = await page.evaluate(() => parseFloat(document.documentElement.style.getPropertyValue("--open-x")));
+  const width = page.viewportSize()!.width;
+  expect(Math.abs(origin - ((box.x + box.width / 2) / width) * 100)).toBeLessThan(1);
 });
 
 test("widgets explain themselves in a line, not an i", async ({ page }) => {
