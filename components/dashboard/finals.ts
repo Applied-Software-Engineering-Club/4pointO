@@ -27,6 +27,22 @@ export function neededOnFinal(current: number, finalWeight: number, target: numb
   return (target - current * (1 - share)) / share;
 }
 
+/** A whole percent from 1 to 100, "safe" when even a 0 keeps the letter, or "out" when 100 isn't enough. */
+export type Need = number | "safe" | "out";
+export function asNeed(needed: number): Need {
+  const percent = Math.ceil(needed - 1e-9); // 27 / 0.3 comes out as 90.00000000000003, which isn't 91.
+  return percent > 100 ? "out" : percent <= 0 ? "safe" : percent;
+}
+/** "an A", "a B+". */
+export const letterWithArticle = (letter: string) => `${/^[AF]/.test(letter) ? "an" : "a"} ${letter}`;
+export const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+/** The big number, and the words beside it. */
+export const needLabel = (need: Need) => (need === "out" ? "100%+" : need === "safe" ? "0%" : `${need}%`);
+export function needLine(need: Need, letter: string) {
+  const grade = letterWithArticle(letter);
+  return need === "out" ? `${capitalized(grade)} isn’t reachable on the final alone` : need === "safe" ? `You keep ${grade} even with a 0` : `needed on the final for ${grade}`;
+}
+
 const isNumber = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
 export function isGradingStore(value: unknown): value is GradingStore {
   return typeof value === "object" && value !== null && !Array.isArray(value) && Object.values(value).every((entry) =>

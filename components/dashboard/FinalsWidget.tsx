@@ -2,16 +2,19 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import type { DashboardCourse } from "./model";
-import { courseKey, gradingKey, isGradingStore, neededOnFinal, typicalCutoffs, type GradingStore } from "./finals";
+import { asNeed, courseKey, gradingKey, isGradingStore, needLabel, needLine, neededOnFinal, typicalCutoffs, type GradingStore } from "./finals";
 import { Icon } from "./Icon";
+import { ShareFinal } from "./ShareFinal";
 import { useLocalPreference } from "./useLocalPreference";
 import { chooseSyllabusEvent } from "../os/SyllabusDrop";
 
 const emptyStore: GradingStore = {};
-const article = (letter: string) => (/^[AF]/.test(letter) ? "an" : "a");
 
-/** `sampleWeights`: the sample student's final weights by course key, used until the visitor enters their own. */
-export function FinalsWidget({ courses, sampleWeights }: { courses: DashboardCourse[]; sampleWeights?: Record<string, number> }) {
+/**
+ * `sampleWeights`: the sample student's final weights by course key, used until the visitor enters their own.
+ * `sharing`: off for visitors, since the sample student's result is made up.
+ */
+export function FinalsWidget({ courses, sampleWeights, sharing = false }: { courses: DashboardCourse[]; sampleWeights?: Record<string, number>; sharing?: boolean }) {
   const [store, setStore] = useLocalPreference(gradingKey, emptyStore, isGradingStore);
   const [picked, setPicked] = useState<string | null>(null);
   const [target, setTarget] = useState<string | null>(null);
@@ -28,8 +31,8 @@ export function FinalsWidget({ courses, sampleWeights }: { courses: DashboardCou
   const fromSyllabus = Boolean(entry?.cutoffs.length);
   const cutoffs = fromSyllabus ? entry!.cutoffs : typicalCutoffs;
   const current = course.percent!;
-  const options = cutoffs.map((cutoff) => ({ ...cutoff, needed: weight ? neededOnFinal(current, weight, cutoff.min) : Infinity }));
-  const best = Math.max(0, options.findIndex((option) => option.needed <= 100));
+  const options = cutoffs.map((cutoff) => ({ ...cutoff, need: asNeed(weight ? neededOnFinal(current, weight, cutoff.min) : Infinity) }));
+  const best = Math.max(0, options.findIndex((option) => option.need !== "out"));
   // The best reachable letter, one stretch goal above it, and a couple of safety nets below.
   const shown = options.slice(Math.max(0, best - 1), Math.max(0, best - 1) + 4);
   const selected = shown.find((option) => option.letter === target) ?? options[best];
@@ -52,13 +55,13 @@ export function FinalsWidget({ courses, sampleWeights }: { courses: DashboardCou
     {graded.length > 1 && <div className="finals-courses tabs" role="group" aria-label="Course">{graded.slice(0, 6).map((item) => <button type="button" key={item.id} aria-pressed={item.id === course.id} onClick={() => { setPicked(item.id); setTarget(null); setEditing(false); }}>{item.code}</button>)}</div>}
     {weight && !editing ? <>
       <div className="finals-answer" aria-live="polite">
-        <strong className={selected.needed > 100 ? "is-out" : selected.needed <= 0 ? "is-safe" : ""}>{selected.needed > 100 ? "100%+" : `${Math.max(0, Math.ceil(selected.needed))}%`}</strong>
-        <span>{selected.needed > 100 ? `${article(selected.letter)} ${selected.letter} isn’t reachable on the final alone` : selected.needed <= 0 ? `You keep ${article(selected.letter)} ${selected.letter} even with a 0` : `needed on the final for ${article(selected.letter)} ${selected.letter}`}</span>
+        <strong className={typeof selected.need === "string" ? `is-${selected.need}` : ""}>{needLabel(selected.need)}</strong>
+        <span>{needLine(selected.need, selected.letter)}</span>
       </div>
       <div className="finals-targets" role="group" aria-label="Target grade">{shown.map((option) => <button type="button" key={option.letter} aria-pressed={option.letter === selected.letter} onClick={() => setTarget(option.letter)}>
-        <b>{option.letter}</b><small>{option.needed > 100 ? "—" : option.needed <= 0 ? "safe" : `${Math.ceil(option.needed)}%`}</small>
+        <b>{option.letter}</b><small>{option.need === "out" ? "—" : option.need === "safe" ? "safe" : `${option.need}%`}</small>
       </button>)}</div>
-      <p className="finals-basis">Now {current}% · final is {weight}% of the grade <button type="button" className="text-button" onClick={() => setEditing(true)}>Edit</button></p>
+      <div className="finals-foot"><p className="finals-basis">Now {current}% · final is {weight}% of the grade <button type="button" className="text-button" onClick={() => setEditing(true)}>Edit</button></p>{sharing && <ShareFinal need={selected.need} letter={selected.letter} code={course.code} />}</div>
     </> : <div className="finals-setup">
       <p>Now {current}% in {course.code}. Drop the syllabus on the desktop, or enter the final’s weight.</p>
       {weightForm}
