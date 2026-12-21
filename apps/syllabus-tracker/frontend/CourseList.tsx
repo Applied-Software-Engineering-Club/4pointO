@@ -10,6 +10,7 @@ import {
 } from "@/apps/syllabus-tracker/backend/courses/userCourse";
 import { useCoursesSource } from "./source";
 import { inviteHref } from "@/apps/syllabus-tracker/backend/courses/invite";
+import { shareLink } from "@/utils/shareLink";
 
 /**
  * Sends classmates a link that adds this class for them (see app/join). On a phone it opens the
@@ -21,16 +22,8 @@ function InviteClassmates({ course }: { course: UserCourse }) {
   async function share() {
     const url = new URL(inviteHref(course), window.location.origin).toString();
     setLink(url);
-    try {
-      if (navigator.share && window.matchMedia("(pointer: coarse)").matches) {
-        await navigator.share({ title: `${course.courseNumber} on 4pointO`, text: `I'm keeping track of ${course.courseNumber} on 4pointO. Add it here:`, url });
-        return;
-      }
-      await navigator.clipboard.writeText(url);
-      setState("copied");
-    } catch (caught) {
-      if (!(caught instanceof Error && caught.name === "AbortError")) setState("manual");
-    }
+    const result = await shareLink({ title: `${course.courseNumber} on 4pointO`, text: `I'm keeping track of ${course.courseNumber} on 4pointO. Add it here:`, url });
+    if (result === "copied" || result === "manual") setState(result);
   }
   return (
     <div className="mt-5 rounded-xl border border-neutral-200 p-3">

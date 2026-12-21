@@ -6,11 +6,11 @@ import { expect, test } from "@playwright/test";
  * and night wallpapers, so contrast is checked in both.
  */
 const axe = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
-const screens = ["/", "/?view=academic", "/?view=personal", "/syllabus-tracker", "/syllabus-tracker?tab=calendar", "/gpa-calc", "/course-planner", "/rate-my-professor", "/privacy"];
+const screens = ["/", "/?view=academic", "/?view=personal", "/syllabus-tracker", "/syllabus-tracker?tab=calendar", "/gpa-calc", "/course-planner", "/rate-my-professor", "/privacy", "/final?need=72&for=A&class=CS+146"];
 
 for (const wall of ["day", "night"]) {
   test(`every screen passes an accessibility scan on the ${wall} wallpaper`, async ({ page }) => {
-    test.slow(); // Scans nine screens.
+    test.slow(); // Scans ten screens.
     await page.addInitScript((choice) => {
       sessionStorage.setItem("4pointo.booted", "1");
       sessionStorage.setItem("4pointo.locked", "1");

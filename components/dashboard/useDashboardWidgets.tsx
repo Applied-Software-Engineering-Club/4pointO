@@ -154,7 +154,7 @@ export function useDashboardWidgets({ data, minute, view, preview, space, studyM
       <div className="course-tool-links"><ArrowLink href="/gpa-calc?tab=calculator">Grade calculator</ArrowLink></div>
     </>,
     professor: <ProfessorWidget search={preview ? searchDemoProfessors : (name) => searchProfessors(name)} suggestions={shown.professors} signedIn={shown.signedIn} preview={preview} />,
-    finals: <FinalsWidget courses={shown.courses} sampleWeights={preview && !empty ? demoFinalWeights : undefined} />,
+    finals: <FinalsWidget courses={shown.courses} sampleWeights={preview && !empty ? demoFinalWeights : undefined} sharing={space !== "sample"} />,
     focus: <FocusTimer studyMode={studyMode} onStudyMode={() => setStudyMode(!studyMode)} />,
   };
   return { content, shown, assignments, todayClasses, namespace };
