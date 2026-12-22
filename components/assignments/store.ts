@@ -191,6 +191,8 @@ export function createAssignmentStore() {
       show("Deleted", item.title, { undo: () => unhide(item.id), commit: () => erase(item) });
     },
     say(label: string, title: string) { show(label, title); },
+    /** The bar, for changes kept elsewhere: the calendar's events. `commit` runs when it closes without Undo. */
+    offer: show,
 
     undo() {
       const { undo } = pending;

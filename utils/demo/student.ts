@@ -72,10 +72,12 @@ export function sampleTodos(today: string): TodoItem[] {
 }
 
 const colors: Record<string, string> = { class: "#1d4ed8", study: "#047857", personal: "#6d28d9" };
-/** The desktop's week (classes, study time and the rest), as the Calendar keeps it: Sunday = 0. */
+/** The desktop also lists classes as events; in the tools they come from the class list. */
+export const isSampleClass = (id: string) => demoDashboard.events.some((event) => event.id === id && event.kind === "class");
+/** The desktop's study time and the rest of the week, as the Calendar keeps it: Sunday = 0. */
 export function sampleEvents(today: string): ScheduleEvent[] {
   const { turn } = sampleShift(today);
-  return demoDashboard.events.map((event) => ({
+  return demoDashboard.events.filter((event) => event.kind !== "class").map((event) => ({
     id: event.id, title: event.title, start: event.start, end: event.end, color: colors[event.kind],
     day: ((event.day + turn) % 7 + 1) % 7,
   }));
