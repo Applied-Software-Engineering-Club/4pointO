@@ -161,6 +161,34 @@ describe("the assignment store", () => {
     expect(seen()[0].dueDate).toBe("2026-10-20");
   });
 
+  it("keeps changes made before the page has finished connecting, and saves them once it has", async () => {
+    const calls: unknown[][] = [];
+    const store = createAssignmentStore();
+    store.complete(lab, true, { hold: false });
+    const adding = store.add({ title: "Quiz 3", dueDate: null, courseId: null, course: "Assignment" });
+    await settle();
+    expect(applyChanges([lab], store.get().changes)[0].completed).toBe(true);
+    expect(store.get().bar).toMatchObject({ label: "Done", failed: false });
+    store.connect({
+      addTodoItem: async (input) => { calls.push(["add", input.title]); return { id: "new", title: input.title, dueDate: null, courseId: null, completed: false }; },
+      updateTodoItem: async (id) => { calls.push(["update", id]); },
+      deleteTodoItem: async () => undefined,
+    }, "maya");
+    await adding;
+    await settle();
+    expect(calls).toContainEqual(["update", "1"]);
+    expect(calls).toContainEqual(["add", "Quiz 3"]);
+    expect(store.get().bar).toMatchObject({ label: "Added", failed: false });
+  });
+  it("puts an early change back when it can't be saved", async () => {
+    const store = createAssignmentStore();
+    store.complete(lab, true, { hold: false });
+    store.connect({ addTodoItem: async () => { throw new Error(); }, updateTodoItem: async () => { throw new Error("offline"); }, deleteTodoItem: async () => undefined }, "maya");
+    await settle();
+    expect(applyChanges([lab], store.get().changes)[0].completed).toBe(false);
+    expect(store.get().bar).toMatchObject({ label: "Couldn’t save", failed: true });
+  });
+
   it("lets the window show why adding failed", async () => {
     const { store, seen } = setup({ addTodoItem: async () => { throw new Error("Couldn't save this assignment."); } });
     await expect(store.add({ title: "Lab 6", dueDate: null, courseId: null, course: "" })).rejects.toThrow("Couldn't save");
