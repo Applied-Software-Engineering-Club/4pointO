@@ -1,14 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { updateTodoItem } from "@/apps/syllabus-tracker/backend/todo/updateTodoItem";
+import { useEffect, useState, type ReactNode } from "react";
 import { addDays, format, parseISO, startOfWeek } from "date-fns";
 import { emptyDashboard, type DashboardData } from "./model";
 import { Icon } from "./Icon";
 import { FocusTimer } from "./FocusTimer";
 import { useLocalPreference } from "./useLocalPreference";
-import { celebrate, useCountUp } from "../os/motion";
+import { useCountUp } from "../os/motion";
 import { searchProfessors } from "@/apps/course-reviews/backend/searchProfessors";
 import { searchDemoProfessors } from "@/utils/demo/professors";
 import { ProfessorWidget, professorHref } from "./ProfessorWidget";
@@ -19,6 +18,11 @@ import { importedKey, isAssignments } from "../os/SyllabusDrop";
 import { publishNotices } from "../os/notices";
 import { buildNotices, dueStatus, isExam } from "./deadlines";
 import { pickNext } from "./priorities";
+import { applySampleEdits, isSampleEdits, noSampleEdits, sampleEditsKey } from "../assignments/sampleEdits";
+import { applyChanges, assignmentStore, placed, type Assignment } from "../assignments/store";
+import { TaskRow } from "../assignments/TaskRow";
+import { moveToTomorrow, tick, useAssignmentState } from "../assignments/useAssignments";
+import { useMotionRows } from "../assignments/useMotionRows";
 import { isStoredLayout, normalizeLayout, starterLayouts, type Placement, type WorkspaceView } from "./widgets";
 
 const isString = (value: unknown): value is string => typeof value === "string";
@@ -51,33 +55,29 @@ function Empty({ children, href, action }: { children: ReactNode; href?: string;
 export function useDashboardWidgets({ data, minute, view, preview, space, studyMode, setStudyMode, empty, setEmpty }: { data: DashboardData; minute: number; view: WorkspaceView; preview: boolean; space: "demo" | "sample" | "personal"; studyMode: boolean; setStudyMode: (value: boolean) => void; empty: boolean; setEmpty: (value: boolean) => void }) {
   const namespace = `4pointo.${space}.v1`;
   const [note, setNote] = useLocalPreference(`${namespace}.note`, preview ? defaultNote : "", isString);
-  const [completedIds, setCompletedIds] = useLocalPreference(`${namespace}.completed`, defaultIds, isIds);
+  const [completedIds] = useLocalPreference(`${namespace}.completed`, defaultIds, isIds);
   // The demo has no database, so dates imported from a syllabus live on this device.
   const [imported] = useLocalPreference(importedKey(namespace), noAssignments, isAssignments);
   const [completedView, setCompletedView] = useState(false);
   const [selectedDay, setSelectedDay] = useState((parseISO(data.date).getDay() + 6) % 7);
   const [noteSaved, setNoteSaved] = useState(false);
   const [storageStatus, setStorageStatus] = useState("");
-  const [liveCompleted, setLiveCompleted] = useState<Record<string, boolean>>({});
-  const pendingTasks = useRef(new Set<string>());
-  const [taskMessage, setTaskMessage] = useState("");
   const shown = empty ? emptyDashboard(data.date) : data;
-  const assignments = [...shown.assignments, ...(preview && !empty ? imported : [])].sort((a, b) => (a.dueDate ?? "9").localeCompare(b.dueDate ?? "9")).map((task) => ({ ...task, completed: preview ? completedIds.includes(task.id) ? !task.completed : task.completed : liveCompleted[task.id] ?? task.completed }));
-  async function toggleTask(id: string, origin: Element) {
-    const task = assignments.find((item) => item.id === id);
-    if (!task || pendingTasks.current.has(id)) return;
-    // Finishing the last thing on the list deserves a bigger moment than finishing one.
-    if (!task.completed) celebrate(origin, assignments.filter((item) => !item.completed).length === 1 ? { pieces: 42, spread: 1.7 } : {});
-    if (preview) { setCompletedIds(completedIds.includes(id) ? completedIds.filter((item) => item !== id) : [...completedIds, id]); return; }
-    pendingTasks.current.add(id);
-    setLiveCompleted((current) => ({ ...current, [id]: !task.completed }));
-    try { await updateTodoItem(id, { title: task.title, dueDate: task.dueDate, courseId: task.courseId, completed: !task.completed }); setTaskMessage("Assignment updated."); }
-    catch { setLiveCompleted((current) => ({ ...current, [id]: task.completed })); setTaskMessage("Couldn’t save this assignment. Try again."); }
-    finally { pendingTasks.current.delete(id); }
-  }
+  const { changes } = useAssignmentState();
+  const [edits] = useLocalPreference(sampleEditsKey(namespace), noSampleEdits, isSampleEdits);
+  // The sample keeps its edits and ticks on this device; its classes are matched by code.
+  const loaded = (preview ? [...applySampleEdits(shown.assignments, edits), ...(empty ? [] : imported)] : shown.assignments).map((task): Assignment => ({
+    ...task,
+    courseId: task.courseId ?? (preview ? shown.courses.find((course) => course.code === task.course)?.id : null) ?? null,
+    completed: preview && completedIds.includes(task.id) ? !task.completed : task.completed,
+  }));
+  const assignments = (empty ? loaded : applyChanges(loaded, changes)).sort((a, b) => (a.dueDate ?? "9").localeCompare(b.dueDate ?? "9"));
+  // A row that was just ticked stays where it is for a moment, shown as done.
+  const seated = placed(assignments, changes);
   const semesterGpa = useCountUp(shown.semesterGpa);
-  const upcoming = assignments.filter((task) => !task.completed);
-  const completed = assignments.filter((task) => task.completed);
+  const upcoming = seated.filter((task) => !task.completed);
+  const completed = seated.filter((task) => task.completed);
+  const left = assignments.filter((task) => !task.completed).length;
   const todayClasses = shown.events.filter((event) => event.day === (parseISO(data.date).getDay() + 6) % 7 && event.kind === "class").length;
   const weekStart = startOfWeek(parseISO(data.date), { weekStartsOn: 1 });
   const selectedDate = addDays(weekStart, selectedDay);
@@ -91,11 +91,24 @@ export function useDashboardWidgets({ data, minute, view, preview, space, studyM
     ...shown.events.filter((event) => event.day === selectedDay).map((event) => ({ id: event.id, at: event.start, time: clock(event.start), title: event.title, side: clock(event.end), kind: event.kind })),
   ].sort((a, b) => a.at - b.at);
   const dueOn = (index: number) => upcoming.filter((task) => task.dueDate?.slice(0, 10) === format(addDays(weekStart, index), "yyyy-MM-dd")).length;
-  const picks = pickNext(assignments, data.date, 3, minute);
+  const picks = pickNext(seated, data.date, 3, minute);
   // With Do next on screen too, Assignments leaves out its picks rather than listing them twice.
   const [layout] = useLocalPreference<Placement[]>(`${namespace}.layout.${view}.v3`, starterLayouts[view], isStoredLayout);
   const pickedIds = new Set(studyMode || normalizeLayout(layout, view).some((item) => item.id === "priorities" && item.visible) ? picks.map(({ task }) => task.id) : []);
   const listed = upcoming.filter((task) => !pickedIds.has(task.id));
+  const animate = { on: changes.version > 0 };
+  const { rows: pickRows, setList: setPickList } = useMotionRows(picks.map((pick) => ({ id: pick.task.id, ...pick })), { ...animate, scope: `${view}|${empty}` });
+  const { rows: taskRows, setList: setTaskList } = useMotionRows((completedView ? completed : [...listed, ...completed]).slice(0, 4), { ...animate, scope: `${view}|${empty}|${completedView}|${pickedIds.size > 0}` });
+  const taskRow = (listed: Assignment, leaving: boolean, copy: ReactNode, chip?: (done: boolean) => ReactNode) => {
+    // A row holding its place, or folding away, is drawn as it is now: ticked.
+    const task = assignments.find((item) => item.id === listed.id) ?? listed;
+    const done = task.completed;
+    const finish = (origin: Element) => tick(task, !done, origin, left === 1);
+    return <TaskRow key={task.id} id={task.id} leaving={leaving} fresh={changes.fresh === task.id} className={done ? "task-complete" : ""} doneLabel={done ? "Not done" : "Done"} onDone={finish} onLater={done ? undefined : () => moveToTomorrow(task, data.date)}>
+      <input type="checkbox" checked={done} aria-label={`Mark ${task.title} ${done ? "upcoming" : "complete"}`} onChange={(event) => finish(event.currentTarget)} />
+      <div className="task-copy"><p><button type="button" className="task-open" aria-haspopup="dialog" aria-label={`Edit ${task.title}`} onClick={() => assignmentStore.open(task)}><span className="task-title">{task.title}</span></button></p>{copy}</div>{chip?.(done)}
+    </TaskRow>;
+  };
   const notices = buildNotices(assignments, data.date);
   const noticeKey = JSON.stringify(notices);
   // The header lives outside the desktop, so it hears about deadlines through a small shared store.
@@ -120,20 +133,13 @@ export function useDashboardWidgets({ data, minute, view, preview, space, studyM
     </>,
     assignments: <>
       <div className="card-heading"><h2>Assignments</h2></div>
-      <div className="assignment-tabs tabs" aria-label="Assignment view"><button aria-pressed={!completedView} onClick={() => setCompletedView(false)}>Upcoming <span>{upcoming.length}</span></button><button aria-pressed={completedView} onClick={() => setCompletedView(true)}>Completed <span>{completed.length}</span></button></div>
-      {(completedView ? completed : [...listed, ...completed]).length ? <ul className="assignment-list">{(completedView ? completed : [...listed, ...completed]).slice(0, 4).map((task) => <li key={task.id} className={task.completed ? "task-complete" : ""}>
-        <input type="checkbox" checked={task.completed} aria-label={`Mark ${task.title} ${task.completed ? "upcoming" : "complete"}`} onChange={(event) => void toggleTask(task.id, event.currentTarget)} />
-        <div className="task-copy"><p>{task.title}</p><span>{task.course} · {task.dueDate ? dueText(task.dueDate) : "No due date"}</span></div><DueChip dueDate={task.dueDate} completed={task.completed} today={data.date} minute={minute} />
-      </li>)}</ul> : <Empty>{completedView ? "Nothing completed yet." : pickedIds.size ? "The rest is in Do next." : "Nothing due."}</Empty>}
+      <div className="assignment-tabs tabs" aria-label="Assignment view"><button aria-pressed={!completedView} onClick={() => setCompletedView(false)}>Upcoming <span>{left}</span></button><button aria-pressed={completedView} onClick={() => setCompletedView(true)}>Completed <span>{assignments.length - left}</span></button></div>
+      {taskRows.length ? <ul className="assignment-list" ref={setTaskList}>{taskRows.map(({ item: task, leaving }) => taskRow(task, leaving, <span>{task.course} · {task.dueDate ? dueText(task.dueDate) : "No due date"}</span>, (done) => <DueChip dueDate={task.dueDate} completed={done} today={data.date} minute={minute} />))}</ul> : <Empty>{completedView ? "Nothing completed yet." : pickedIds.size ? "The rest is in Do next." : "Nothing due."}</Empty>}
       {!completedView && pickedIds.size > 0 && <p className="assignment-note">{pickedIds.size} more {pickedIds.size === 1 ? "is" : "are"} in Do next</p>}
-      <p className="task-message" role="status">{taskMessage}</p>
     </>,
     priorities: <>
       <div className="card-heading"><h2>Do next</h2></div>
-      {picks.length ? <ol className="assignment-list priority-list">{picks.map(({ task, reason, tone }) => <li key={task.id}>
-        <input type="checkbox" checked={false} aria-label={`Mark ${task.title} complete`} onChange={(event) => void toggleTask(task.id, event.currentTarget)} />
-        <div className="task-copy"><p>{task.title}</p><span><b className={`priority-reason ${tone}`}>{reason}</b> · {task.course}</span></div>
-      </li>)}</ol> : <Empty>Nothing due in the next two weeks.</Empty>}
+      {pickRows.length ? <ol className="assignment-list priority-list" ref={setPickList}>{pickRows.map(({ item: { task, reason, tone }, leaving }) => taskRow(task as Assignment, leaving, <span><b className={`priority-reason ${tone}`}>{reason}</b> · {task.course}</span>))}</ol> : <Empty>Nothing due in the next two weeks.</Empty>}
       {picks.length > 0 && <p className="card-note">Late work first, then by due date. Exams, projects and papers count a few days early.</p>}
     </>,
     calendar: <>

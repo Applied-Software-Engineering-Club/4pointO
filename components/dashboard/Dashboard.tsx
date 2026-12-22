@@ -7,6 +7,7 @@ import { WidgetGrid } from "./WidgetGrid";
 import { useDashboardWidgets } from "./useDashboardWidgets";
 import { RevealText } from "../os/motion";
 import { SyllabusDrop } from "../os/SyllabusDrop";
+import { assignmentStore } from "../assignments/store";
 import { asView, workspaceEvent } from "../os/workspace";
 import { useOsActionListener } from "../os/useOsAction";
 import type { OsAction } from "../os/apps";
@@ -163,7 +164,7 @@ export function Dashboard({ data, preview, sample = false, mode, minute: loadedM
   const customize = useCallback((on: boolean) => { if (on) { setStudyMode(false); setEditing(true); } else setEditing(false); }, []);
   return <main id="main-content" className={`dashboard ${studyMode ? "is-studying" : ""} ${switched ? "is-settled" : ""}`} onPointerMove={spotlight}>
     {sample && <SampleBanner />}
-    <div className="greeting-row"><div className="greeting-copy"><h1 key={String(studyMode)}><RevealText text={shown.name ? `${greeting(hour)}, ${shown.name}` : greeting(hour)} /></h1>{brief && <p className="daily-brief"><RevealText text={brief} delay={3} /></p>}</div>{!editing && <div className="greeting-actions"><button className="button" onClick={() => { setStudyMode(false); setEditing(true); }}><Icon name="sliders" />Customize</button></div>}</div>
+    <div className="greeting-row"><div className="greeting-copy"><h1 key={String(studyMode)}><RevealText text={shown.name ? `${greeting(hour)}, ${shown.name}` : greeting(hour)} /></h1>{brief && <p className="daily-brief"><RevealText text={brief} delay={3} /></p>}</div>{!editing && <div className="greeting-actions"><button type="button" className="button" aria-haspopup="dialog" aria-keyshortcuts="N" title="Add an assignment (N)" onClick={() => assignmentStore.open(null)}><Icon name="plus" />Add<span className="sr-only"> an assignment</span></button><button className="button" onClick={() => { setStudyMode(false); setEditing(true); }}><Icon name="sliders" />Customize</button></div>}</div>
     {data.notice && <p className="data-notice" role="status">{data.notice}</p>}
     {invited && <p className="data-notice" role="status">{invited}</p>}
     {showSetup && <GetStarted actions={preview ? demoSetup : liveSetup} demo={preview} onImported={() => { if (!preview) router.refresh(); }} onClose={closeSetup} onTour={() => { closeSetup(true); showAround(); }} />}

@@ -18,9 +18,7 @@ for (const wall of ["day", "night"]) {
       localStorage.setItem("4pointo.wallpaper", JSON.stringify(choice));
     }, wall);
     const problems: string[] = [];
-    for (const screen of screens) {
-      await page.goto(screen);
-      await page.locator("main").first().waitFor();
+    async function scan(screen: string) {
       // Contrast is read from the settled colours: fades (the wallpaper's ink, the day sentence) are skipped.
       await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important; }" });
       await page.waitForTimeout(300);
@@ -34,6 +32,21 @@ for (const wall of ["day", "night"]) {
       });
       problems.push(...found.map((problem) => `${screen} ${problem}`));
     }
+    for (const screen of screens) {
+      await page.goto(screen);
+      await page.locator("main").first().waitFor();
+      await scan(screen);
+    }
+    // The add and edit window, and the bar that undoes a change.
+    await page.goto("/syllabus-tracker");
+    await page.getByRole("button", { name: "Add assignment" }).click();
+    await page.getByLabel("What’s due?").fill("Lab 5 CS 147 fri 5pm");
+    await scan("add an assignment");
+    await page.getByLabel("What’s due?").press("Enter");
+    await page.getByRole("button", { name: "Undo" }).waitFor();
+    await scan("undo bar");
+    await page.getByRole("button", { name: "Edit Lab 5 (5 PM)" }).click();
+    await scan("edit an assignment");
     expect(problems).toEqual([]);
   });
 }

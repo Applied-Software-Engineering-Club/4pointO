@@ -9,9 +9,11 @@ import { useRunOsAction } from "./os/useOsAction";
 import { markNoticesSeen, useNotices } from "./os/notices";
 import { usePrivacy } from "./os/usePrivacy";
 import { requestInstall, useInstall } from "./os/install";
+import { assignmentStore } from "./assignments/store";
 
 type Command = { id: string; label: string; hint: string; app: AppId; keywords: string; href?: string; action?: OsAction };
 const commands: Command[] = [
+  { id: "add", label: "Add an assignment", hint: "Assignments", app: "courses", keywords: "add new assignment task todo homework deadline due" },
   { id: "overview", label: "Overview workspace", hint: "Desktop", app: "widgets", href: "/", keywords: "home desktop dashboard overview" },
   { id: "academic", label: "Academic workspace", hint: "Desktop", app: "courses", href: "/?view=academic", keywords: "academic school classes" },
   ...osApps.map((app) => ({ id: app.id, label: app.description, hint: app.label, app: app.id, href: app.href, action: app.action, keywords: `${app.label} ${app.keywords}` })),
@@ -51,6 +53,7 @@ export function HeaderTools() {
   function choose(command: Command) {
     search.current?.close();
     if (command.id === "install") void requestInstall();
+    else if (command.id === "add") assignmentStore.open(null);
     else if (command.action) runAction(command.action);
     else if (command.href) router.push(command.href, { transitionTypes: [command.href === "/" || command.href.startsWith("/?") ? "app-close" : "app-open"] });
   }

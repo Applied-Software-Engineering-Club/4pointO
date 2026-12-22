@@ -38,7 +38,7 @@ export type CoursesSource = {
   deleteScheduleEvent(id: string): Promise<void>;
 };
 
-const live: CoursesSource = {
+export const liveSource: CoursesSource = {
   sample: false,
   listUserCourses, addUserCourse, deleteUserCourse, updateCourseProgress,
   listTodoItems, addTodoItem, updateTodoItem, deleteTodoItem,
@@ -57,6 +57,8 @@ function write(key: string, value: unknown) {
   window.dispatchEvent(new Event("workspace-preference"));
 }
 const newId = () => `sample-${crypto.randomUUID()}`;
+/** In the local demo, dates from a dropped syllabus are kept here only, beside the ones added by hand. */
+const fromSyllabus = (id: string) => id.startsWith("imported-");
 
 /** The sample student in this browser. `namespace` is the desktop's (4pointo.sample.v1 or 4pointo.demo.v1). */
 export function sampleSource(namespace: string, today: string): CoursesSource {
@@ -77,15 +79,23 @@ export function sampleSource(namespace: string, today: string): CoursesSource {
   }
   function syncDesktop(store: Store) {
     const courses = store.courses;
-    write(importedKey(namespace), store.added.map((item): DashboardAssignment => ({
+    write(importedKey(namespace), [...syllabusItems(), ...store.added.map((item): DashboardAssignment => ({
       id: item.id, title: item.title, dueDate: item.dueDate, courseId: item.courseId, completed: false,
       course: courses.find((course) => course.id === item.courseId)?.courseNumber ?? "Assignment",
-    })));
+    }))]);
+  }
+  const syllabusItems = () => read<DashboardAssignment[]>(importedKey(namespace), []).filter((item) => fromSyllabus(item.id));
+  function changeSyllabusItems(change: (items: DashboardAssignment[]) => DashboardAssignment[]) {
+    const kept = read<DashboardAssignment[]>(importedKey(namespace), []);
+    write(importedKey(namespace), [...change(kept.filter((item) => fromSyllabus(item.id))), ...kept.filter((item) => !fromSyllabus(item.id))]);
   }
   function todos(): TodoItem[] {
     const store = load();
     const ticks = new Set(flipped());
-    return [...base().filter((item) => !store.removed.includes(item.id)).map((item) => ({ ...item, ...store.edits[item.id] })), ...store.added]
+    return [...base().filter((item) => !store.removed.includes(item.id)).map((item) => ({ ...item, ...store.edits[item.id] })), ...store.added, ...syllabusItems().map((item): TodoItem => ({
+      id: item.id, title: item.title, dueDate: item.dueDate?.slice(0, 10) ?? null, completed: false, createdAt: store.day,
+      courseId: item.courseId ?? store.courses.find((course) => course.courseNumber === item.course)?.id ?? null,
+    }))]
       .map((item) => ({ ...item, completed: ticks.has(item.id) ? !item.completed : item.completed }));
   }
   const after = <T,>(value: T) => new Promise<T>((resolve) => setTimeout(() => resolve(value), 120));
@@ -123,12 +133,25 @@ export function sampleSource(namespace: string, today: string): CoursesSource {
     },
     async updateTodoItem(id, input) {
       const store = load();
+      if (fromSyllabus(id)) {
+        const item = todos().find((entry) => entry.id === id);
+        if (!item) throw new Error("Couldn't save this assignment.");
+        const edit: Edit = { title: input.title.trim(), dueDate: input.dueDate ?? null, courseId: input.courseId ?? null };
+        changeSyllabusItems((items) => items.map((entry) => (entry.id === id ? {
+          ...entry, ...edit, dueDate: edit.dueDate === item.dueDate ? entry.dueDate : edit.dueDate,
+          course: edit.courseId === item.courseId ? entry.course : store.courses.find((course) => course.id === edit.courseId)?.courseNumber ?? "Assignment",
+        } : entry)));
+        setDone(item, false, Boolean(input.completed));
+        return after({ ...item, ...edit, completed: Boolean(input.completed) });
+      }
       const original = base().find((item) => item.id === id) ?? store.added.find((item) => item.id === id);
       if (!original) throw new Error("Couldn't save this assignment.");
       const edit: Edit = { title: input.title.trim(), dueDate: input.dueDate ?? null, courseId: input.courseId ?? null };
       const next = store.added.some((item) => item.id === id)
         ? { ...store, added: store.added.map((item) => (item.id === id ? { ...item, ...edit } : item)) }
         : { ...store, edits: { ...store.edits, [id]: edit } };
+      // Ticking one, or putting it back as it was, isn't a change to keep: the sample's own dates move with the day.
+      if (edit.title === original.title && edit.dueDate === original.dueDate && edit.courseId === original.courseId) delete next.edits[id];
       save(next);
       syncDesktop(next);
       setDone(original, original.completed, Boolean(input.completed));
@@ -136,6 +159,7 @@ export function sampleSource(namespace: string, today: string): CoursesSource {
     },
     async deleteTodoItem(id) {
       const store = load();
+      if (fromSyllabus(id)) { changeSyllabusItems((items) => items.filter((item) => item.id !== id)); return void await after(null); }
       const next = store.added.some((item) => item.id === id)
         ? { ...store, added: store.added.filter((item) => item.id !== id) }
         : { ...store, removed: [...store.removed, id] };
@@ -163,7 +187,7 @@ export function sampleSource(namespace: string, today: string): CoursesSource {
   };
 }
 
-const SourceContext = createContext<CoursesSource>(live);
+const SourceContext = createContext<CoursesSource>(liveSource);
 export const useCoursesSource = () => useContext(SourceContext);
 
 /** Gives the tools inside the sample student. `today` is the desktop's day, so dates line up. */

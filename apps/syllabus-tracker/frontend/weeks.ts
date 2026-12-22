@@ -1,14 +1,13 @@
 import { differenceInCalendarWeeks, format, parseISO, startOfWeek } from "date-fns";
-import type { TodoItem } from "@/apps/syllabus-tracker/backend/todo";
 
-export type WeekGroup = { key: string; label: string; items: TodoItem[] };
+export type WeekGroup<T> = { key: string; label: string; items: T[] };
 
 const monday = (date: string) => startOfWeek(parseISO(date), { weekStartsOn: 1 });
 
 /** Groups work that's due by the week it's due in (Monday to Sunday), in the order given. */
-export function groupByWeek(items: TodoItem[], today: string): WeekGroup[] {
+export function groupByWeek<T extends { dueDate: string | null }>(items: T[], today: string): WeekGroup<T>[] {
   const thisWeek = monday(today);
-  const groups = new Map<string, WeekGroup>();
+  const groups = new Map<string, WeekGroup<T>>();
   for (const item of items) {
     if (!item.dueDate) continue;
     const start = monday(item.dueDate);

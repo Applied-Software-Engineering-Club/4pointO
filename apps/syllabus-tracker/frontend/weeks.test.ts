@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { TodoItem } from "@/apps/syllabus-tracker/backend/todo";
-import { groupByWeek } from "./weeks";
+import { groupByWeek, type WeekGroup } from "./weeks";
 
 const item = (id: string, dueDate: string) => ({ id, title: id, dueDate, completed: false, courseId: null }) as unknown as TodoItem;
-const shape = (groups: ReturnType<typeof groupByWeek>) => groups.map((group) => [group.label, group.items.map((entry) => entry.id)]);
+const shape = (groups: WeekGroup<TodoItem>[]) => groups.map((group) => [group.label, group.items.map((entry) => entry.id)]);
 
 describe("groupByWeek", () => {
   it("splits work into this week, next week, then the week it starts on, Monday first", () => {

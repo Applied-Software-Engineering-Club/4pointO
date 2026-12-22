@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { NavBar } from "@/components/NavBar";
 import { AppInstall } from "@/components/os/AppInstall";
 import { BootSplash } from "@/components/os/BootSplash";
+import { AssignmentTools } from "@/components/assignments/AssignmentTools";
 import { bootScript, installPromptScript } from "@/components/os/boot";
 import { statusBarStyleAt } from "@/components/os/daypart";
 import { ConnectionNotice } from "@/components/os/ConnectionNotice";
@@ -14,6 +15,7 @@ import { SmoothScroll } from "@/components/os/SmoothScroll";
 import { Wallpaper } from "@/components/os/Wallpaper";
 import "./globals.css";
 import "./phone.css";
+import "./assignments.css";
 
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -67,6 +69,7 @@ export default function RootLayout({ children, floating }: LayoutProps<"/">) {
         <div id="workspace-content" className="workspace-content">{children}</div>
         {floating}
         <Suspense fallback={null}><Dock /></Suspense>
+        <AssignmentTools />
         <AppInstall />
         <ConnectionNotice />
         <SmoothScroll />
