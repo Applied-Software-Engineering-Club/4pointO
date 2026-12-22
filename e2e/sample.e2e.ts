@@ -21,7 +21,9 @@ test("Courses, the Calendar, Grades and Degree show the desktop's student", asyn
   await expect(page.getByRole("button", { name: "Import Canvas calendar" })).toHaveCount(0);
 
   await page.goto("/syllabus-tracker?tab=calendar");
-  await expect(page.getByText("Algorithms · MacQuarrie 225")).toBeVisible();
+  const calendar = page.getByRole("region", { name: "Calendar" });
+  await expect(calendar.getByRole("button", { name: /CS 146.*Data structures & algorithms/ })).toHaveCount(1); // From the class list, once.
+  await expect(calendar.getByRole("button", { name: /Graph practice · King Library/ })).toBeVisible();
 
   await page.goto("/gpa-calc");
   await expect(page.getByRole("region", { name: "Course grades" })).toContainText("CS 146");
@@ -81,7 +83,7 @@ test("Degree groups fold to a line you open, with one catalog note per group", a
 
 test("Calendar events are a soft tint with a coloured edge, in the page's ink", async ({ page }) => {
   await page.goto("/syllabus-tracker?tab=calendar");
-  const event = page.locator(".rbc-event").filter({ hasText: "Algorithms" }).first();
+  const event = page.locator(".rbc-event, .cal-block").filter({ hasText: "CS 146" }).first();
   await expect(event).toBeVisible();
   const look = await event.evaluate((el) => {
     const probe = document.createElement("span");

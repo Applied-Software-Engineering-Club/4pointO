@@ -1,78 +1,108 @@
-.weekly-schedule.rbc-calendar {
-  min-width: 760px;
-  font-family: inherit;
-}
+/* The calendar: a bar to move through the weeks, then the week (wide) or one day (narrow). */
+.cal-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 16px; }
+.cal-nav { display: flex; gap: 6px; }
+.cal-nav .button, .cal-bar > .button { min-height: 36px; padding: 7px 14px; }
+.cal-nav .button[aria-label], .cal-bar > .button.is-short { padding: 7px 10px; }
+.cal-bar > .button { margin-left: auto; }
+.cal-note { margin: 14px 0 0; font-size: var(--text-sm); color: var(--muted); }
+.cal-link { padding: 0; border: 0; background: none; color: var(--foreground); font: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
-.weekly-schedule .rbc-time-view {
-  border: none;
-}
+/* ───────────────────────── Due work ───────────────────────── */
+.due-item { display: flex; align-items: flex-start; gap: 7px; min-width: 0; padding: 5px 7px; border-radius: var(--radius-sm); background: var(--soft-yellow); color: var(--foreground); font-size: var(--text-xs); line-height: 1.4; }
+.due-item input { flex-shrink: 0; width: 14px; height: 14px; margin: 1px 0 0; accent-color: var(--foreground); }
+.due-copy { position: relative; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.due-copy .task-open::after { inset: -4px 0; }
+.due-copy small { display: block; font-size: var(--text-xs); color: var(--muted); }
+.due-item.task-complete { background: transparent; box-shadow: inset 0 0 0 1px var(--border); color: var(--muted); }
+.due-item.can-drag { cursor: grab; }
+.due-item.can-drag .task-open { cursor: inherit; }
+.due-item.is-dragging { opacity: .35; }
+.due-item.is-ghost { cursor: grabbing; box-shadow: 0 10px 24px -8px #00000059; rotate: 1.5deg; }
+.due-box { flex-shrink: 0; width: 14px; height: 14px; margin-top: 1px; border: 1px solid var(--muted); border-radius: 3px; background: var(--surface); }
+.due-item.is-fresh { animation: cal-settle 420ms var(--ease-out); }
+@keyframes cal-settle { from { scale: 1.05; box-shadow: 0 10px 24px -8px #00000059; } }
 
-.weekly-schedule .rbc-header {
-  padding: 12px 0;
-  border-color: var(--color-neutral-200);
-  background: var(--color-neutral-50);
-  color: var(--color-neutral-500);
-  font-size: 12px;
-  font-weight: 500;
-}
+/* ───────────────────────── The week ───────────────────────── */
+.cal-week { overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
+.cal-days { display: grid; grid-template-columns: 56px repeat(7, minmax(0, 1fr)); border-bottom: 1px solid var(--border); }
+.cal-due-label { padding: 45px 8px 0; font-size: var(--text-xs); color: var(--muted); text-align: right; }
+.cal-day { display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 92px; padding: 10px 5px 8px; border-left: 1px solid var(--border); transition: background-color 160ms; }
+.cal-day h3 { margin: 0; padding: 0 3px; font-size: var(--text-sm); font-weight: 500; color: var(--muted); }
+.cal-day h3 b { display: inline-grid; place-items: center; min-width: 24px; height: 24px; margin-left: 2px; padding: 0 4px; border-radius: var(--radius-full); font-weight: 600; color: var(--foreground); }
+.cal-day.is-today h3 b { background: var(--accent); color: var(--surface); }
+.cal-day.is-over { background: var(--accent-soft); }
+.cal-day ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 
-.weekly-schedule .rbc-header + .rbc-header,
-.weekly-schedule .rbc-time-content,
-.weekly-schedule .rbc-time-content > * + * > *,
-.weekly-schedule .rbc-time-header-content,
-.weekly-schedule .rbc-timeslot-group,
-.weekly-schedule .rbc-day-bg + .rbc-day-bg,
-.weekly-schedule .rbc-time-header.rbc-overflowing {
-  border-color: var(--color-neutral-200);
-}
+.weekly-schedule.rbc-calendar { font-family: inherit; }
+.weekly-schedule .rbc-time-header { display: none; }
+.weekly-schedule .rbc-time-view { border: none; }
+.weekly-schedule .rbc-time-content { border-top: 0; overflow: hidden; }
+.weekly-schedule .rbc-time-gutter { flex: none; width: 56px !important; }
+.weekly-schedule .rbc-time-column { min-width: 0; }
+.weekly-schedule :is(.rbc-time-content, .rbc-timeslot-group), .weekly-schedule .rbc-time-content > * + * > * { border-color: var(--border); }
+.weekly-schedule .rbc-timeslot-group { min-height: 0; }
+.weekly-schedule .rbc-day-slot .rbc-time-slot { border-top: none; }
+.weekly-schedule .rbc-time-gutter .rbc-timeslot-group { color: var(--muted); font-size: var(--text-xs); text-align: right; }
+.weekly-schedule .rbc-today { background: color-mix(in srgb, var(--accent) 4%, transparent); }
+.weekly-schedule .rbc-current-time-indicator { height: 2px; background: var(--coral); }
+.weekly-schedule .rbc-current-time-indicator::before { content: ""; position: absolute; left: -4px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: inherit; }
+.weekly-schedule .rbc-slot-selection { background-color: color-mix(in srgb, var(--foreground) 16%, transparent); color: var(--foreground); }
 
-.weekly-schedule .rbc-allday-cell {
-  display: none;
-}
+/* A soft tint of its colour with a coloured edge, like the desktop's calendar. */
+.weekly-schedule .rbc-event, .cal-block { border: 0; border-left: 3px solid var(--event); border-radius: 6px; background: color-mix(in srgb, var(--event) 16%, var(--surface)); color: var(--foreground); font-size: var(--text-xs); }
+.weekly-schedule .rbc-event { padding: 3px 6px; line-height: 1.35; transition: background-color 160ms; }
+.weekly-schedule .rbc-day-slot .rbc-events-container { margin: 0 4px 0 3px; }
+.weekly-schedule .rbc-addons-dnd-resizable { display: flex; flex-direction: column; width: 100%; height: 100%; }
+.weekly-schedule .rbc-event:hover, .cal-block:hover { background: color-mix(in srgb, var(--event) 26%, var(--surface)); }
+.weekly-schedule .rbc-event.is-class { cursor: pointer; }
+.weekly-schedule .rbc-event-label { order: 2; flex: none; width: 100%; padding: 0; overflow: hidden; font-size: 10px; font-weight: 400; color: var(--muted); text-overflow: ellipsis; }
+.weekly-schedule .rbc-event-content { flex: 0 1 auto; height: auto; min-height: 0; }
+.weekly-schedule .rbc-event-content strong { display: block; font-weight: 600; }
+.weekly-schedule .rbc-event-content span { display: block; }
+.weekly-schedule .rbc-event:focus { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+:is(.weekly-schedule .rbc-event, .cal-block).is-settling { animation: cal-settle 420ms var(--ease-out); }
 
-.weekly-schedule .rbc-day-slot .rbc-time-slot {
-  border-top: none;
-}
+/* ───────────────────────── One day ───────────────────────── */
+.cal-single .week-days { gap: 5px; margin: 0 0 18px; }
+.cal-single .week-days button { min-height: 54px; padding: 6px 0 10px; font-weight: 500; }
+.cal-single .week-days b { display: block; font-size: var(--text-md); font-weight: 600; }
+.cal-single .week-days [aria-current="date"]:not([aria-pressed="true"]) { box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--accent); }
+.cal-swipe { min-height: 320px; touch-action: pan-y; transition: translate 220ms var(--ease-out); }
+.cal:has(.cal-swipe) { overflow-x: clip; }
+.cal-swipe h3 { margin: 0 0 14px; font-size: var(--text-md); font-weight: 600; }
+.cal-swipe h4 { margin: 0 0 6px; font-size: var(--text-xs); font-weight: 600; color: var(--muted); }
+.cal-due-list, .cal-agenda { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.cal-due-list { margin-bottom: 20px; }
+.cal-due-list .due-item { align-items: center; gap: 11px; padding: 11px 13px; font-size: var(--text-sm); }
+.cal-due-list .due-item input { width: 20px; height: 20px; margin: 0; }
+.cal-agenda li { display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: start; gap: 10px; }
+.cal-agenda time { padding-top: 11px; font-size: var(--text-xs); color: var(--muted); white-space: nowrap; }
+.cal-block { display: grid; gap: 1px; width: 100%; padding: 10px 13px; font-size: var(--text-sm); text-align: left; }
+.cal-block strong { font-weight: 600; }
+.cal-block small { font-size: var(--text-xs); color: var(--muted); }
+.cal-agenda .cal-now { align-items: center; }
+.cal-now time { padding: 0; font-weight: 600; color: var(--foreground); }
+.cal-now::after { content: ""; grid-row: 1; grid-column: 2; height: 2px; border-radius: 1px; background: var(--coral); }
+.cal-empty { padding: 26px 0; font-size: var(--text-sm); color: var(--muted); }
 
-.weekly-schedule .rbc-time-gutter .rbc-timeslot-group {
-  color: var(--muted);
-  font-size: 11px;
-}
+/* ───────────────────────── Windows ───────────────────────── */
+.assignment-sheet .cal-fields { grid-template-columns: 1.2fr 1fr 1fr; }
+.assignment-sheet .cal-colors { display: flex; gap: 10px; margin: 16px 0 0; }
+.assignment-sheet .cal-colors label { display: block; }
+.assignment-sheet .cal-colors input[type="radio"] { appearance: none; display: block; width: 26px; height: 26px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 50%; background: var(--event); cursor: pointer; }
+.assignment-sheet .cal-colors input:checked { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--foreground); }
+.assignment-sheet .cal-class-name { margin: 0; font-size: var(--text-md); color: var(--foreground); }
+.cal-class-facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 12px 0 0; font-size: var(--text-sm); }
+.cal-class-facts dt { color: var(--muted); }
+.cal-class-facts dd { margin: 0; }
+.assignment-sheet .cal-meets { margin: 18px 0 0; }
+.cal-meets legend { margin-bottom: 6px; font-size: var(--text-xs); font-weight: 600; color: var(--muted); }
 
-.weekly-schedule .rbc-today {
-  background: transparent;
+@media (prefers-reduced-motion: reduce) {
+  .cal-swipe, .cal-day { transition: none; }
+  .due-item.is-fresh, :is(.weekly-schedule .rbc-event, .cal-block).is-settling { animation: none; }
 }
-
-.weekly-schedule .rbc-current-time-indicator {
-  display: none;
-}
-
-.weekly-schedule .rbc-slot-selection {
-  background-color: color-mix(in srgb, var(--color-neutral-900) 16%, transparent);
-  color: var(--color-neutral-900);
-}
-
-.weekly-schedule .rbc-event {
-  padding: 2px 6px;
-  font-size: 12px;
-  border: 0;
-  border-left: 3px solid var(--event);
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--event) 16%, var(--surface));
-  color: var(--foreground);
-}
-
-.weekly-schedule .rbc-event.rbc-selected {
-  background: color-mix(in srgb, var(--event) 28%, var(--surface));
-}
-
-.weekly-schedule .rbc-event-label {
-  font-size: 10px;
-  font-weight: 400;
-  color: var(--muted);
-}
-
-.weekly-schedule .rbc-event:focus {
-  outline: 2px solid var(--color-neutral-900);
-  outline-offset: 1px;
+@media (max-width: 560px) {
+  .assignment-sheet .cal-fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .cal-fields label:first-child { grid-column: 1 / -1; }
 }

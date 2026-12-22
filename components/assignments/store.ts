@@ -69,6 +69,9 @@ export function createAssignmentStore() {
   let state = initialState;
   let source: AssignmentSource | null = null;
   let owner: string | null = null;
+  /** A list can be tapped a moment before the page has said where changes go. Those changes wait for it. */
+  let connected = () => {};
+  const ready = new Promise<void>((resolve) => { connected = resolve; });
   let barId = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let pending: { undo?: () => void; commit?: () => void } = {};
@@ -97,12 +100,12 @@ export function createAssignmentStore() {
 
   /** One item's saves go in order; only the newest one failing puts things back. */
   function save(id: string, job: (to: AssignmentSource) => Promise<unknown>, failed: () => void) {
-    const to = source;
-    const forOwner = owner;
+    let to = source;
+    let forOwner = owner;
     const last = tails.get(id);
     const op = (last?.op ?? 0) + 1;
     const done = (last?.done ?? Promise.resolve()).then(async () => {
-      if (!to) throw new Error("Not ready.");
+      if (!to) { await ready; to = source!; forOwner = owner; }
       await job(to);
     }).catch(() => { if (owner === forOwner && tails.get(id)?.op === op) failed(); });
     tails.set(id, { op, done });
@@ -139,15 +142,16 @@ export function createAssignmentStore() {
       }
       source = next;
       owner = nextOwner;
+      connected();
     },
     open(item: Assignment | null) { set({ sheet: { item } }); },
     closeSheet() { if (state.sheet) set({ sheet: null }); },
 
     /** Rejects when it can't be saved, so the window can stay open and say why. */
     async add(fields: AssignmentFields) {
-      if (!source) throw new Error("Couldn’t save this assignment.");
+      if (!source) await ready;
       const forOwner = owner;
-      const saved = await source.addTodoItem({ title: fields.title, dueDate: fields.dueDate, courseId: fields.courseId });
+      const saved = await source!.addTodoItem({ title: fields.title, dueDate: fields.dueDate, courseId: fields.courseId });
       if (owner !== forOwner) return;
       const item: Assignment = { id: saved.id, title: saved.title, dueDate: saved.dueDate, courseId: saved.courseId, course: fields.course, completed: saved.completed };
       close();
@@ -187,6 +191,8 @@ export function createAssignmentStore() {
       show("Deleted", item.title, { undo: () => unhide(item.id), commit: () => erase(item) });
     },
     say(label: string, title: string) { show(label, title); },
+    /** The bar, for changes kept elsewhere: the calendar's events. `commit` runs when it closes without Undo. */
+    offer: show,
 
     undo() {
       const { undo } = pending;

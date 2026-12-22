@@ -47,6 +47,16 @@ for (const wall of ["day", "night"]) {
     await scan("undo bar");
     await page.getByRole("button", { name: "Edit Lab 5 (5 PM)" }).click();
     await scan("edit an assignment");
+    // The calendar's windows, and a day with nothing on it.
+    await page.goto("/syllabus-tracker?tab=calendar");
+    await page.getByRole("button", { name: "Add event" }).click();
+    await scan("add an event");
+    await page.keyboard.press("Escape");
+    await page.getByRole("region", { name: "Calendar" }).getByRole("button", { name: /CS 146/ }).last().click();
+    await scan("a class's times");
+    await page.keyboard.press("Escape");
+    await page.getByRole("checkbox", { name: "Cache simulator" }).click();
+    await scan("calendar, one done");
     expect(problems).toEqual([]);
   });
 }

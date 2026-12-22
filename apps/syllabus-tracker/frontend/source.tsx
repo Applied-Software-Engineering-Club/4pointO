@@ -10,6 +10,8 @@ import { deleteUserCourse } from "@/apps/syllabus-tracker/backend/courses/delete
 import { listUserCourses } from "@/apps/syllabus-tracker/backend/courses/listUserCourses";
 import { updateCourseProgress } from "@/apps/syllabus-tracker/backend/courses/updateCourseProgress";
 import type { CourseProgress, UserCourse, UserCourseDraft } from "@/apps/syllabus-tracker/backend/courses/userCourse";
+import { meetingDays, type MeetingTime } from "@/apps/syllabus-tracker/backend/courses/meetingTimes";
+import { setClassTimes } from "@/apps/syllabus-tracker/backend/courses/setClassTimes";
 import { addScheduleEvent } from "@/apps/syllabus-tracker/backend/schedule/addScheduleEvent";
 import { deleteScheduleEvent } from "@/apps/syllabus-tracker/backend/schedule/deleteScheduleEvent";
 import { listScheduleEvents } from "@/apps/syllabus-tracker/backend/schedule/listScheduleEvents";
@@ -18,7 +20,7 @@ import { updateScheduleEvent } from "@/apps/syllabus-tracker/backend/schedule/up
 import { addTodoItem, deleteTodoItem, listTodoItems, updateTodoItem, type TodoItem, type TodoItemInput } from "@/apps/syllabus-tracker/backend/todo";
 import type { DashboardAssignment } from "@/components/dashboard/model";
 import { importedKey } from "@/components/os/SyllabusDrop";
-import { sampleCourses, sampleEvents, sampleTodos } from "@/utils/demo/student";
+import { isSampleClass, sampleCourses, sampleEvents, sampleTodos } from "@/utils/demo/student";
 
 export type CoursesSource = {
   sample: boolean;
@@ -32,6 +34,7 @@ export type CoursesSource = {
   addTodoItem(input: TodoItemInput): Promise<TodoItem>;
   updateTodoItem(id: string, input: TodoItemInput): Promise<TodoItem>;
   deleteTodoItem(id: string): Promise<void>;
+  setClassTimes(time: MeetingTime): Promise<void>;
   listScheduleEvents(): Promise<ScheduleEvent[]>;
   addScheduleEvent(input: ScheduleEventInput): Promise<ScheduleEvent>;
   updateScheduleEvent(event: ScheduleEvent): Promise<ScheduleEvent>;
@@ -42,6 +45,10 @@ export const liveSource: CoursesSource = {
   sample: false,
   listUserCourses, addUserCourse, deleteUserCourse, updateCourseProgress,
   listTodoItems, addTodoItem, updateTodoItem, deleteTodoItem,
+  async setClassTimes(time) {
+    const result = await setClassTimes([time]);
+    if (!result.ok || !result.saved) throw new Error("Couldn’t save these times.");
+  },
   listScheduleEvents, addScheduleEvent, updateScheduleEvent, deleteScheduleEvent,
 };
 
@@ -67,7 +74,9 @@ export function sampleSource(namespace: string, today: string): CoursesSource {
   // Classes and events turn with the week, so a new day starts them over from the sample.
   const load = (): Store => {
     const stored = read<Store | null>(storeKey, null);
-    return stored?.day === today ? stored : { day: today, courses: sampleCourses(today), events: sampleEvents(today), added: stored?.added ?? [], removed: stored?.removed ?? [], edits: stored?.edits ?? {} };
+    // Classes used to be stored as events too; now they come from the class list.
+    if (stored?.day === today) return { ...stored, events: stored.events.filter((event) => !isSampleClass(event.id)) };
+    return { day: today, courses: sampleCourses(today), events: sampleEvents(today), added: stored?.added ?? [], removed: stored?.removed ?? [], edits: stored?.edits ?? {} };
   };
   const save = (store: Store) => write(storeKey, store);
   const base = () => sampleTodos(today);
@@ -165,6 +174,11 @@ export function sampleSource(namespace: string, today: string): CoursesSource {
         : { ...store, removed: [...store.removed, id] };
       save(next);
       syncDesktop(next);
+      await after(null);
+    },
+    async setClassTimes(time) {
+      const store = load();
+      save({ ...store, courses: store.courses.map((course) => (course.id === time.id ? { ...course, courseDays: meetingDays(time.days), courseStart: time.start, courseEnd: time.end } : course)) });
       await after(null);
     },
     listScheduleEvents: () => after(load().events),
