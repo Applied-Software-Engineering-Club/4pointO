@@ -370,8 +370,6 @@ button, a, input, textarea, select { transition: background-color 180ms, color 1
 
 /* Grades are a workspace beneath the same shell, with no window treatment. */
 
-.task-message { font-size: var(--text-xs); line-height: 1.7; color: var(--muted); }
-.task-message:empty { display: none; }
 .empty-column { min-height: 160px; border: 1px dashed var(--border); border-radius: var(--radius-md); display: grid; place-items: center; font-size: var(--text-sm); color: var(--muted); }
 .column-drop-target { background: var(--soft-blue); }
 @media (min-width: 801px) and (max-width: 1400px) {
