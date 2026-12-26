@@ -263,6 +263,14 @@ test("a tool opens out of the dock icon that was tapped", async ({ page }) => {
   expect(Math.abs(origin - ((box.x + box.width / 2) / width) * 100)).toBeLessThan(1);
 });
 
+test("only the dock is frosted: the cards beside it stay sharp", async ({ page, isMobile }) => {
+  const strip = await page.locator(".os-dock-layer").evaluate((el) => [getComputedStyle(el).backdropFilter, getComputedStyle(el, "::before").backdropFilter || "none"]);
+  expect(strip).toEqual(["none", "none"]);
+  await expect(page.locator(".os-dock")).toHaveCSS("backdrop-filter", /blur/);
+  // The clock can sit over a card, so it has its own chip to stay readable.
+  if (!isMobile) await expect(page.locator(".os-clock")).toHaveCSS("backdrop-filter", /blur/);
+});
+
 test("widgets explain themselves in a line, not an i", async ({ page }) => {
   await expect(card(page, "priorities")).toContainText("Late work first, then by due date.");
   await page.goto("/?view=academic");
