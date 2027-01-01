@@ -20,7 +20,7 @@ const courses = (page: Page) => page.getByRole("region", { name: "Assignments" }
 
 test("one line adds an assignment with its class and day, on the desktop and in Courses", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Add an assignment" }).click();
+  await card(page, "priorities").getByRole("button", { name: "Add an assignment" }).click();
   await expect(line(page)).toBeFocused();
   await line(page).fill("Lab 5 CS 147 today 5pm");
   await expect(sheet(page).getByLabel("Class")).toHaveValue(/.+/);

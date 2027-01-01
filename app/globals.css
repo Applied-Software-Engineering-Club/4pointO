@@ -98,6 +98,8 @@ button, a, input, textarea, select { transition: background-color 180ms, color 1
 .dashboard-card:hover, .dashboard-card:focus-visible { box-shadow: 0 1px 2px #2223220d; }
 .dashboard-card h2 { font-size: var(--text-sm); font-weight: 500; margin: 0; }
 .card-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 17px; }
+.card-heading .button { min-height: 32px; padding: 5px 12px; font-size: var(--text-xs); }
+.card-heading .button .icon { width: 14px; height: 14px; }
 .card-link { color: var(--muted); display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; font-size: var(--text-xs); }
 .card-link .icon { width: 11px; height: 11px; }
 .card-link:hover { color: var(--foreground); }

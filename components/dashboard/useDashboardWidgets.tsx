@@ -138,7 +138,7 @@ export function useDashboardWidgets({ data, minute, view, preview, space, studyM
       {!completedView && pickedIds.size > 0 && <p className="assignment-note">{pickedIds.size} more {pickedIds.size === 1 ? "is" : "are"} in Do next</p>}
     </>,
     priorities: <>
-      <div className="card-heading"><h2>Do next</h2></div>
+      <div className="card-heading"><h2>Do next</h2><button type="button" className="button" aria-haspopup="dialog" aria-keyshortcuts="N" title="Add an assignment (N)" onClick={() => assignmentStore.open(null)}><Icon name="plus" />Add<span className="sr-only"> an assignment</span></button></div>
       {pickRows.length ? <ol className="assignment-list priority-list" ref={setPickList}>{pickRows.map(({ item: { task, reason, tone }, leaving }) => taskRow(task as Assignment, leaving, <span><b className={`priority-reason ${tone}`}>{reason}</b> · {task.course}</span>))}</ol> : <Empty>Nothing due in the next two weeks.</Empty>}
       {picks.length > 0 && <p className="card-note">Late work first, then by due date. Exams, projects and papers count a few days early.</p>}
     </>,
