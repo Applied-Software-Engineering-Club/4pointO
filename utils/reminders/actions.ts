@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/utils/supabase/server";
+import { isPushEndpoint } from "./endpoint";
 
 export type ReminderResult = { ok: true } | { ok: false; error: string };
 type Subscription = { endpoint?: unknown; keys?: { p256dh?: unknown; auth?: unknown } };
@@ -11,7 +12,7 @@ const base64url = /^[A-Za-z0-9_-]+={0,2}$/;
 export async function saveReminder(subscription: Subscription): Promise<ReminderResult> {
   const { endpoint, keys } = subscription ?? {};
   const p256dh = keys?.p256dh, auth = keys?.auth;
-  if (typeof endpoint !== "string" || !endpoint.startsWith("https://") || endpoint.length > 1000
+  if (typeof endpoint !== "string" || !isPushEndpoint(endpoint)
     || typeof p256dh !== "string" || !base64url.test(p256dh) || p256dh.length > 200
     || typeof auth !== "string" || !base64url.test(auth) || auth.length > 100) {
     return { ok: false, error: "This browser can't get reminders." };

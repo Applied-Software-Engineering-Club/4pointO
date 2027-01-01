@@ -3,6 +3,7 @@ import { timingSafeEqual } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { sendNotification, setVapidDetails, WebPushError } from "web-push";
 import { getSupabaseEnv } from "../supabase/env";
+import { isPushEndpoint } from "./endpoint";
 import { vapidPublicKey, vapidSubject } from "./keys";
 import { eveningReminder, morningReminder, type Reminder, type ReminderTask } from "./message";
 
@@ -56,6 +57,8 @@ export async function runReminderJob(request: Request, kind: ReminderKind) {
   // A few at a time, so one slow push service doesn't hold up the rest.
   for (let start = 0; start < rows.length; start += 10) {
     await Promise.all(rows.slice(start, start + 10).map(async (row) => {
+      // Old rows, or a direct table insert, can still hold a non-push URL. Never POST to those.
+      if (!isPushEndpoint(row.endpoint)) { gone.push(row.id); return; }
       const reminder = run.compose(row.tasks, today);
       if (!reminder) { quiet += 1; sent.push(row.id); return; }
       try {

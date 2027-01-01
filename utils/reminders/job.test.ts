@@ -19,7 +19,7 @@ vi.mock("web-push", () => ({
 
 const { runReminderJob } = await import("./job");
 
-const row = (id: string, tasks: { title: string; course: string | null; due: string }[]) => ({ id, endpoint: `https://push.example/${id}`, p256dh: "p", auth: "a", tasks });
+const row = (id: string, tasks: { title: string; course: string | null; due: string }[], endpoint = `https://fcm.googleapis.com/fcm/send/${id}`) => ({ id, endpoint, p256dh: "p", auth: "a", tasks });
 const call = () => runReminderJob(new Request("https://4pointo.test/api/reminders/evening", { headers: { authorization: "Bearer job-secret" } }), "evening");
 
 beforeEach(() => {
@@ -61,6 +61,15 @@ describe("the evening reminder job", () => {
     expect(createClient).not.toHaveBeenCalled();
     expect(rpc).not.toHaveBeenCalled();
   });
+
+  it("does not POST to a stored endpoint that is not a browser push service", async () => {
+    rpc.mockResolvedValueOnce({ data: [row("ssrf", [{ title: "Lab 4", course: "CS 147", due: "2026-12-08" }], "https://attacker.example/collect")], error: null })
+      .mockResolvedValueOnce({ error: null });
+    const response = await call();
+    expect(await response.json()).toEqual({ today: "2026-12-07", sent: 0, quiet: 0, gone: 1, failed: 0 });
+    expect(sendNotification).not.toHaveBeenCalled();
+    expect(rpc).toHaveBeenNthCalledWith(2, "evening_reminders_sent", { job_key: "job-secret", today: "2026-12-07", sent: [], gone: ["ssrf"] });
+  });
 });
 
 describe("reminder job database grants", () => {
@@ -71,5 +80,17 @@ describe("reminder job database grants", () => {
       expect(sql).toContain(`grant execute on function public.${name} to service_role;`);
     }
     expect(sql).not.toMatch(/grant execute on function public\.(evening_)?reminders_(due|sent).* to (anon|authenticated)/);
+  });
+});
+
+describe("push endpoint allowlist", () => {
+  it("keeps only real browser push hosts in the database", async () => {
+    const sql = await readFile(new URL("../../supabase/migrations/20270101010000_push_endpoint_allowlist.sql", import.meta.url), "utf8");
+    expect(sql).toContain("fcm\\.googleapis\\.com");
+    expect(sql).toContain("updates\\.push\\.services\\.mozilla\\.com");
+    expect(sql).toContain("push\\.apple\\.com");
+    expect(sql).toContain("notify\\.windows\\.com");
+    expect(sql).toContain('add constraint "push-subscriptions_endpoint_check"');
+    expect(sql).toContain('delete from public."push-subscriptions"');
   });
 });
