@@ -35,6 +35,7 @@ describe("blocks", () => {
     expect(classTimes(course({ courseStart: "" }))).toBeNull();
     expect(classTimes(course({ courseStart: "12:00", courseEnd: "11:00" }))).toBeNull();
     expect(classTimes(course({ courseDays: "TTh" }))).toEqual({ days: [1, 3], start: 600, end: 675 });
+    expect(classTimes(course({ courseDays: "TuTh" }))).toEqual({ days: [1, 3], start: 600, end: 675 });
   });
   it("draws 8 to 9, and further for an early or late class", () => {
     expect(hoursFor([])).toEqual({ from: 480, to: 1260 });

@@ -1,7 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { classCode, cleanMeetingTimes, cleanNewClasses, isBlank, meetingDays, meetingProblem, newClassProblem } from "./meetingTimes";
+import { classCode, cleanMeetingTimes, cleanNewClasses, courseDays, isBlank, meetingDays, meetingProblem, newClassProblem } from "./meetingTimes";
 
 const id = "8b0f6a52-3c55-4d7e-9a36-5b8f3f2d1c4e";
+
+describe("courseDays", () => {
+  it("reads the compact day strings classes are stored with, including TuTh", () => {
+    expect(courseDays("MWF")).toEqual([0, 2, 4]);
+    expect(courseDays("MW")).toEqual([0, 2]);
+    expect(courseDays("TTh")).toEqual([1, 3]);
+    expect(courseDays("TuTh")).toEqual([1, 3]);
+    expect(courseDays("TR")).toEqual([1, 3]);
+    expect(courseDays("Tue Thu")).toEqual([1, 3]);
+  });
+
+  it("leaves out a schedule it cannot read", () => {
+    expect(courseDays("")).toEqual([]);
+    expect(courseDays("by arrangement")).toEqual([]);
+  });
+});
 
 describe("meetingDays", () => {
   it("writes days the way the desktop reads them, in week order", () => {

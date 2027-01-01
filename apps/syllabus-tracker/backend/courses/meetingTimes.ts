@@ -13,9 +13,9 @@ const weekdayNumbers: Record<string, number> = {
   mon: 0, monday: 0, tue: 1, tues: 1, tuesday: 1, wed: 2, wednesday: 2,
   thu: 3, thurs: 3, thursday: 3, fri: 4, friday: 4, sat: 5, saturday: 5, sun: 6, sunday: 6,
 };
-/** "Mon Wed", "MW" or "TTh" → weekdays (Monday = 0, Sunday = 6). Anything ambiguous → none. */
+/** "Mon Wed", "MW", "TTh" or "TuTh" → weekdays (Monday = 0, Sunday = 6). Anything ambiguous → none. */
 export function courseDays(value: string) {
-  const compact: Record<string, number[]> = { mwf: [0, 2, 4], mw: [0, 2], tth: [1, 3], tr: [1, 3] };
+  const compact: Record<string, number[]> = { mwf: [0, 2, 4], mw: [0, 2], tth: [1, 3], tuth: [1, 3], tr: [1, 3] };
   if (compact[value.toLowerCase()]) return compact[value.toLowerCase()];
   const tokens = value.toLowerCase().split(/[\s,/;&]+/).filter(Boolean);
   // Free-form strings are accepted by the original form. Ignore ambiguous schedules.

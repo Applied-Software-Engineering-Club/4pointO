@@ -32,6 +32,8 @@ export type DashboardData = {
   semesterGpa: number | null;
   cumulativeGpa: number | null;
   nextClass: { title: string; code: string; professor: string; time: string; location: string; status: string } | null;
+  /** Classes saved in Courses, including ones with no meeting times. */
+  classCount: number;
   degree: { completed: number; total: number; label: string } | null;
   /** Professors from the student's own schedule, for one-tap Rate My Professor lookups. */
   professors: { name: string; course: string }[];
@@ -50,6 +52,6 @@ export function emptyDashboard(date: string): DashboardData {
   return {
     name: null, date, term: `${current.getMonth() < 6 ? "Spring" : "Fall"} ${current.getFullYear()}`,
     courses: [], assignments: [], events: [], semesterGpa: null, cumulativeGpa: null,
-    nextClass: null, degree: null, professors: [], signedIn: false,
+    nextClass: null, classCount: 0, degree: null, professors: [], signedIn: false,
   };
 }

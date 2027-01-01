@@ -7,6 +7,7 @@ describe("class invite links", () => {
   it("carry the class, its name, the professor and when it meets", () => {
     expect(inviteHref(course)).toBe("/join?class=CS+146&name=Data+Structures+and+Algorithms&prof=Elena+Rivera&days=MW&time=1000-1115");
     expect(inviteHref({ ...course, courseDays: "TTh" })).toContain("days=TR");
+    expect(inviteHref({ ...course, courseDays: "TuTh" })).toContain("days=TR");
   });
 
   it("leave out what isn't there, or doesn't make sense", () => {

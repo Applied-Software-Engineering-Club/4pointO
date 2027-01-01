@@ -66,6 +66,7 @@ export async function loadDashboard(): Promise<DashboardData> {
       seen.add(name.toLowerCase());
       return [{ name, course: course.courseNumber }];
     });
+    data.classCount = courses.value.length;
     const classSlots = courses.value.flatMap((course) => {
       const start = minutes(course.courseStart), end = minutes(course.courseEnd);
       if (start === null || end === null || end <= start) return [];

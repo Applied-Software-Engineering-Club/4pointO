@@ -64,6 +64,7 @@ export const demoDashboard: DashboardData = {
     { id: "demo-event-8", title: "Weekly review · King Library", day: 4, start: 900, end: 960, kind: "study" },
   ],
   nextClass: nextClassFrom(demoClassSlots, 0, demoMinute),
+  classCount: 5,
   degree: { completed: 60, total: 120, label: "B.S. Computer Science" },
   professors: [{ name: "Elena Rivera", course: "CS 146" }, { name: "Marcus Chen", course: "CS 147" }, { name: "Priya Natarajan", course: "MATH 129A" }],
   signedIn: true,
