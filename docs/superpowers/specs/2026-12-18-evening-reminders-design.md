@@ -26,6 +26,8 @@ planner app stays on a phone's Home Screen.
   key, same task window). The user runs it by hand.
 - `/api/reminders/evening` shares the morning route's sending code; `vercel.json` gets a second cron
   at `0 3 * * *` (03:00 UTC: 7 PM Pacific in winter, 8 PM in summer).
+- The reminder functions are executable only by the service role
+  (`20261231230000_reminder_job_service_role.sql`). The cron job uses `SUPABASE_SERVICE_ROLE_KEY`.
 - Copy: the switch, the setup offer and the privacy page say "reminders" instead of "morning reminders".
 
 **Not in scope:** choosing the time, per-class settings, email reminders.

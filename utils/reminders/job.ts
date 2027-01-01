@@ -1,3 +1,4 @@
+import "server-only";
 import { timingSafeEqual } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { sendNotification, setVapidDetails, WebPushError } from "web-push";
@@ -36,14 +37,15 @@ function sameSecret(given: string | null, secret: string) {
 export async function runReminderJob(request: Request, kind: ReminderKind) {
   const secret = process.env.CRON_SECRET;
   const privateKey = process.env.VAPID_PRIVATE_KEY;
+  const serviceRole = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const env = getSupabaseEnv();
-  if (!secret || !privateKey || !env) return Response.json({ error: "Reminders aren't set up on this server." }, { status: 503 });
+  if (!secret || !privateKey || !serviceRole || !env) return Response.json({ error: "Reminders aren't set up on this server." }, { status: 503 });
   if (!sameSecret(request.headers.get("authorization"), secret)) return Response.json({ error: "Not allowed." }, { status: 401 });
 
   const run = kinds[kind];
   const today = pacificToday();
-  // No session and no admin key: the database lets this key read only what reminders need.
-  const supabase = createClient(env.url, env.anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  // Service role only: the reminder functions are closed to the anon key (see the reminder job migration).
+  const supabase = createClient(env.url, serviceRole, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data, error } = await supabase.rpc(run.due, { job_key: secret, today });
   if (error) return Response.json({ error: "Couldn't load reminders." }, { status: 500 });
 
