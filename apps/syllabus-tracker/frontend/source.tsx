@@ -7,20 +7,20 @@
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { addUserCourse } from "@/apps/syllabus-tracker/backend/courses/addUserCourse";
 import { deleteUserCourse } from "@/apps/syllabus-tracker/backend/courses/deleteUserCourse";
-import { listUserCourses } from "@/apps/syllabus-tracker/backend/courses/listUserCourses";
 import { updateCourseProgress } from "@/apps/syllabus-tracker/backend/courses/updateCourseProgress";
 import type { CourseProgress, UserCourse, UserCourseDraft } from "@/apps/syllabus-tracker/backend/courses/userCourse";
 import { meetingDays, type MeetingTime } from "@/apps/syllabus-tracker/backend/courses/meetingTimes";
 import { setClassTimes } from "@/apps/syllabus-tracker/backend/courses/setClassTimes";
 import { addScheduleEvent } from "@/apps/syllabus-tracker/backend/schedule/addScheduleEvent";
 import { deleteScheduleEvent } from "@/apps/syllabus-tracker/backend/schedule/deleteScheduleEvent";
-import { listScheduleEvents } from "@/apps/syllabus-tracker/backend/schedule/listScheduleEvents";
 import type { ScheduleEvent, ScheduleEventInput } from "@/apps/syllabus-tracker/backend/schedule/scheduleEvent";
 import { updateScheduleEvent } from "@/apps/syllabus-tracker/backend/schedule/updateScheduleEvent";
-import { addTodoItem, deleteTodoItem, listTodoItems, updateTodoItem, type TodoItem, type TodoItemInput } from "@/apps/syllabus-tracker/backend/todo";
+import { addTodoItem, deleteTodoItem, updateTodoItem, type TodoItem, type TodoItemInput } from "@/apps/syllabus-tracker/backend/todo";
 import type { DashboardAssignment } from "@/components/dashboard/model";
 import { importedKey } from "@/components/os/SyllabusDrop";
 import { isSampleClass, sampleCourses, sampleEvents, sampleTodos } from "@/utils/demo/student";
+import { loadLists } from "@/apps/syllabus-tracker/backend/loadLists";
+import { createListLoader } from "./listLoader";
 
 export type CoursesSource = {
   sample: boolean;
@@ -41,15 +41,18 @@ export type CoursesSource = {
   deleteScheduleEvent(id: string): Promise<void>;
 };
 
+/** The student's own lists, from the database. */
+export const loadList = createListLoader(loadLists);
+
 export const liveSource: CoursesSource = {
   sample: false,
-  listUserCourses, addUserCourse, deleteUserCourse, updateCourseProgress,
-  listTodoItems, addTodoItem, updateTodoItem, deleteTodoItem,
+  listUserCourses: () => loadList("courses"), addUserCourse, deleteUserCourse, updateCourseProgress,
+  listTodoItems: () => loadList("todos"), addTodoItem, updateTodoItem, deleteTodoItem,
   async setClassTimes(time) {
     const result = await setClassTimes([time]);
     if (!result.ok || !result.saved) throw new Error("Couldn’t save these times.");
   },
-  listScheduleEvents, addScheduleEvent, updateScheduleEvent, deleteScheduleEvent,
+  listScheduleEvents: () => loadList("events"), addScheduleEvent, updateScheduleEvent, deleteScheduleEvent,
 };
 
 type Edit = { title: string; dueDate: string | null; courseId: string | null };

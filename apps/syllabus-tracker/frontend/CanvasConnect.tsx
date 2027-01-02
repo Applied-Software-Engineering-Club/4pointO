@@ -4,11 +4,11 @@ import { useEffect, useState, type FormEvent } from "react";
 import {
   connectCanvas,
   disconnectCanvas,
-  getCanvasStatus,
   syncCanvas,
   type CanvasResult,
   type CanvasStatus,
 } from "@/apps/syllabus-tracker/backend/canvas/actions";
+import { loadList } from "./source";
 
 function syncedAgo(value: string | null) {
   if (!value) return "Not synced yet";
@@ -35,7 +35,7 @@ export function CanvasConnect({ onImported }: { onImported: () => void }) {
 
   useEffect(() => {
     let active = true;
-    getCanvasStatus().then((loaded) => { if (active) setStatus(loaded); }).catch(() => { if (active) setStatus({ connected: false, lastSyncedAt: null }); });
+    loadList("canvas").then((loaded) => { if (active) setStatus(loaded); }).catch(() => { if (active) setStatus({ connected: false, lastSyncedAt: null }); });
     return () => { active = false; };
   }, []);
 
